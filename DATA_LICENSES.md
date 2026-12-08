@@ -1,0 +1,51 @@
+# Data licences
+
+Which data postalite learns from, under what terms, and why the trained model can ship under Apache-2.0.
+This page records the project's decision; it is not legal advice.
+
+## Approved sources
+
+| Country | Source | Licence | Share-alike | Attribution |
+|---|---|---|---|---|
+| US | National Address Database (USDOT), excluding areas USDOT flags as possibly not public domain | Public domain | no | none required ("U.S. Department of Transportation" given as courtesy) |
+| US | OpenAddresses sources marked `share-alike: false` | per source | no | per source, as recorded by OpenAddresses |
+| CA | National Address Register | Statistics Canada Open Licence | no | "Adapted from Statistics Canada, National Address Register, [date]. This does not constitute an endorsement by Statistics Canada of this product." |
+| CA | Open Database of Addresses | OGL-Canada | no | "Statistics Canada" |
+| AU | G-NAF Core (its mail-list restriction passed on) | G-NAF Core EULA v2.0 | no | "G-NAF © Geoscape Australia licensed by the Commonwealth of Australia" |
+| FR | Base Adresse Nationale | Licence Ouverte 2.0 | no | "Base Adresse Nationale (adresse.data.gouv.fr)", with the date |
+| ES | CartoCiudad; Catastro INSPIRE addresses | CC BY 4.0 | no | "CC BY 4.0 scne.es"; "Dirección General del Catastro" |
+| IT | ANNCSU | CC BY 4.0 | no | "Istat e Agenzia delle Entrate" |
+| DE | State open data (Datenlizenz Deutschland Zero/BY 2.0, CC BY 4.0); OpenStreetMap for Bavaria | as listed; ODbL | Bavaria only | per state, added here before use (e.g. "©GeoBasis-DE/LVermGeo SH"); "© OpenStreetMap contributors" |
+| GB | OpenStreetMap addresses; OS Open Names; Code-Point Open | ODbL; OGL v3 | OSM part | "© OpenStreetMap contributors"; OS, Royal Mail and National Statistics lines as in NOTICE |
+| IN | OpenStreetMap addresses; All India Pincode Directory | ODbL; GODL-India | OSM part | "© OpenStreetMap contributors"; "Department of Posts" |
+| BR | CNEFE 2022 (IBGE) once IBGE confirms terms, else OpenStreetMap | to confirm; ODbL | OSM part | "IBGE"; "© OpenStreetMap contributors" |
+| all | libpostal dictionaries; OpenCage address-formatting templates | MIT | no | keep each MIT notice (© 2015 openvenues; © 2020 Opencage GmbH) |
+
+Rejected: Royal Mail PAF (proprietary), BANO (an ODbL copy of what BAN offers openly), and any
+OpenAddresses source that is share-alike or whose terms are unclear.
+
+## The model's licence
+
+The trained model files ship under Apache-2.0 with the code. Reasoning:
+
+- The OpenStreetMap Foundation's Attribution Guidelines (adopted 2021-06-25) treat training sets extracted
+  from OpenStreetMap as Derivative Databases, and models trained on them as needing attribution in their
+  documentation; predictions are not covered. The Licensing Working Group's minutes of 2019-04-11 describe
+  resulting models as Produced Works.
+- libpostal's author has stated (libpostal issue #291) that its trained model files contain only learned
+  representations and are at most a Produced Work, while republishing the training data triggers share-alike.
+- ODbL section 4.6 asks that a publicly used Produced Work be accompanied by an offer of the Derivative
+  Database. So when a model trained partly on OpenStreetMap is published, postalite publishes the
+  OpenStreetMap-derived training data alongside it under the ODbL, credits OpenStreetMap in the README and
+  NOTICE, and tests that the model cannot reproduce training records verbatim.
+
+A lawyer should review this section before the first public release.
+
+## Sources
+
+openvenues/libpostal issue #291 · osmfoundation.org/wiki/Licence/Attribution_Guidelines ·
+osmfoundation.org/wiki/Licensing_Working_Group/Minutes/2019-04-11 · opendatacommons.org/licenses/odbl/1-0/ ·
+docs.overturemaps.org/attribution/ · github.com/openaddresses/openaddresses · statcan.gc.ca/en/developers/nar ·
+geoscape.com.au (G-NAF Core EULA v2.0) · data.gouv.fr/datasets/base-adresse-nationale · idee.es (CartoCiudad) ·
+catastro.hacienda.gob.es/webinspire/ · istat.it (ANNCSU) · ibge.gov.br (CNEFE 2022) ·
+ordnancesurvey.co.uk/products/os-open-names · github.com/OpenCageData/address-formatting

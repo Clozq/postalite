@@ -11,3 +11,35 @@ its source, license and retrieval date.
 - crates/postalite-core/data/dictionaries/en/*.txt: abbreviation dictionaries from libpostal
   (https://github.com/openvenues/libpostal), MIT License, Copyright (c) 2015 openvenues.
   Retrieved 2026-12-08. Licence text: crates/postalite-core/data/dictionaries/LICENSE.libpostal.
+
+Training and evaluation data
+----------------------------
+postalite's models are trained and evaluated only on the sources below (see DATA_LICENSES.md).
+Not every source is used in every release; each release's model card lists the ones it used and
+the extract date of each, which completes the dated attributions below.
+
+- US: National Address Database, U.S. Department of Transportation. Public domain.
+- US: OpenAddresses sources marked non-share-alike (https://openaddresses.io), with each source's
+  licence and attribution as recorded by OpenAddresses.
+- CA: Adapted from Statistics Canada, National Address Register, [extract date]. This does not
+  constitute an endorsement by Statistics Canada of this product. Statistics Canada Open Licence.
+- CA: Statistics Canada, Open Database of Addresses. Open Government Licence - Canada.
+- AU: G-NAF © Geoscape Australia licensed by the Commonwealth of Australia, under the G-NAF Core
+  End User Licence Agreement v2.0, including its restriction on use for mail address lists, which
+  downstream users must also respect.
+- FR: Base Adresse Nationale (adresse.data.gouv.fr), [extract date]. Licence Ouverte / Open Licence 2.0.
+- ES: CartoCiudad, CC BY 4.0 scne.es. Dirección General del Catastro, CC BY 4.0.
+- IT: ANNCSU, Istat e Agenzia delle Entrate. CC BY 4.0.
+- DE: State open address data under Datenlizenz Deutschland (Zero 2.0 or Namensnennung 2.0) or
+  CC BY 4.0. Each state's attribution line is added to DATA_LICENSES.md before its data is used.
+- BR: CNEFE 2022, IBGE (used only once IBGE confirms its terms; otherwise OpenStreetMap).
+- GB: Contains OS data © Crown copyright and database right [year] (OS Open Names, Code-Point Open),
+  Open Government Licence v3.0. Contains Royal Mail data © Royal Mail copyright and database right
+  [year]. Contains National Statistics data © Crown copyright and database right [year].
+- IN: All India Pincode Directory, Department of Posts. Government Open Data License - India.
+- GB, IN, DE (Bavaria), BR (fallback): © OpenStreetMap contributors, Open Database License (ODbL) 1.0.
+  When a model trained on OpenStreetMap data is published, the OpenStreetMap-derived training data is
+  published alongside it under the ODbL.
+- Address formatting templates: OpenCage address-formatting
+  (https://github.com/OpenCageData/address-formatting), MIT License, Copyright (c) 2020 Opencage GmbH.
+  The full licence text is kept with the templates when they are bundled.
