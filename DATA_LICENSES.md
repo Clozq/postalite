@@ -21,8 +21,22 @@ This page records the project's decision; it is not legal advice.
 | BR | CNEFE 2022 (IBGE) once IBGE confirms terms, else OpenStreetMap | to confirm; ODbL | OSM part | "IBGE"; "© OpenStreetMap contributors" |
 | all | libpostal dictionaries; OpenCage address-formatting templates | MIT | no | keep each MIT notice (© 2015 openvenues; © 2020 Opencage GmbH) |
 
-Rejected: Royal Mail PAF (proprietary), BANO (an ODbL copy of what BAN offers openly), and any
-OpenAddresses source that is share-alike or whose terms are unclear.
+US rows are read through the Overture Maps Foundation's addresses theme (decision D-15), keeping only
+rows whose recorded source licence is approved here; credit "Overture Maps Foundation" alongside each
+row's own source.
+
+Rejected: Royal Mail PAF (proprietary), BANO (an ODbL copy of what BAN offers openly), any
+OpenAddresses source that is share-alike or whose terms are unclear, and Overture rows marked
+`LicenseRef-Proprietary`.
+
+## Benchmark eval sets
+
+`bench/data/` holds held-out evaluation records, never shipped in a package:
+
+- `bench/data/us/`: approved US rows (NAD and non-share-alike OpenAddresses, via Overture); each record
+  names its source and licence.
+- `bench/data/gb/`: OpenStreetMap addresses; a Derivative Database under the ODbL 1.0, ©
+  OpenStreetMap contributors.
 
 ## The model's licence
 

@@ -24,6 +24,8 @@ manifest-path = "bindings/python/Cargo.toml"
 python-source = "python"
 module-name = "postalite._core"
 features = ["pyo3/extension-module"]
+# Eval sets, results and training scripts never ship in a package.
+exclude = ["bench/**", "training/**"]
 
 [tool.uv]
 cache-keys = [{ file = "pyproject.toml" }, { file = "Cargo.toml" }, { file = "**/*.rs" }]
@@ -36,10 +38,11 @@ target-version = "py39"
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM"]
 
 [tool.mypy]
-files = ["python", "tests/python"]
-mypy_path = "python:tests/python"
+files = ["python", "tests/python", "bench"]
+mypy_path = "python:tests/python:."
 explicit_package_bases = true
 strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests/python"]
+pythonpath = ["."]

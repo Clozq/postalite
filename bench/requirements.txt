@@ -1,0 +1,8 @@
+# The benchmark's own environment. Never part of postalite's dependencies.
+# postal needs libpostal built first (bench/setup_remote.sh does both).
+duckdb==2.0.1
+osmium==4.3.2
+usaddress==0.5.16
+deepparse==1.0.0
+torch==2.15.0
+postal==1.1.11

@@ -1,5 +1,5 @@
 # One command checks every layer: `make check`. Run from the repo root.
-.PHONY: check rust python
+.PHONY: check rust python bench
 
 check: rust python
 
@@ -15,3 +15,9 @@ python:
 	uv run --no-sync ruff format --check .
 	uv run --no-sync mypy
 	uv run --no-sync pytest -q
+
+# Benchmark every installed parser on bench/data (see bench/README.md). Heavy tools run on the
+# heavy-work machine: make bench PYTHON=~/postalite-work/venv/bin/python BENCH_ARGS="--label m3ultra2"
+PYTHON ?= uv run --no-sync python
+bench:
+	$(PYTHON) -m bench.run $(BENCH_ARGS)
