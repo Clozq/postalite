@@ -1,0 +1,6 @@
+{"fn": "normalize_whitespace", "input": "221B  Baker   Street", "expected": "221B Baker Street"}
+{"fn": "normalize_whitespace", "input": "", "expected": ""}
+{"fn": "normalize_whitespace", "input": " \t\n ", "expected": ""}
+{"fn": "normalize_whitespace", "input": "\t10 Downing St\nLondon ", "expected": "10 Downing St London"}
+{"fn": "normalize_whitespace", "input": "Calle Mayor 5,  28013  Madrid", "expected": "Calle Mayor 5, 28013 Madrid"}
+{"fn": "normalize_whitespace", "input": "Straße der Pariser Kommune 1", "expected": "Straße der Pariser Kommune 1"}

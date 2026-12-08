@@ -1,0 +1,3 @@
+__version__: str
+
+def normalize_whitespace(text: str) -> str: ...
