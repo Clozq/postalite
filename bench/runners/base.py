@@ -40,15 +40,16 @@ class Runner(ABC):
         return self.countries is None or country.upper() in self.countries
 
 
-def map_tags(tokens: Iterable[tuple[str, str]], table: Mapping[str, str]) -> list[Pair]:
-    """Map token-level (token, tag) output to (value, label) pairs; unmapped tags are dropped.
+def map_tags(tokens: Iterable[tuple[str | None, str]], table: Mapping[str, str]) -> list[Pair]:
+    """Map token-level (token, tag) output to (value, label) pairs; unmapped tags and empty
+    tokens are dropped.
 
     Neighbouring tokens that map to the same label become one value.
     """
     out: list[Pair] = []
     for token, tag in tokens:
         label = table.get(tag)
-        value = token.strip().strip(",;")
+        value = (token or "").strip().strip(",;")
         if label is None or not value:
             continue
         if out and out[-1][1] == label:

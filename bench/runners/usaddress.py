@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.metadata as md
 import importlib.util
+from collections.abc import Sequence
 from typing import Any
 
 from bench.runners.base import Pair, Runner, dist_bytes, dist_closure, map_tags
@@ -40,7 +41,7 @@ USADDRESS_LABELS: dict[str, str] = {
 }
 
 
-def map_usaddress(tokens: list[tuple[str, str]]) -> list[Pair]:
+def map_usaddress(tokens: Sequence[tuple[str | None, str]]) -> list[Pair]:
     return map_tags(tokens, USADDRESS_LABELS)
 
 

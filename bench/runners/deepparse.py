@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.metadata as md
 import importlib.util
+from collections.abc import Sequence
 from typing import Any
 
 from bench.runners.base import Pair, Runner, dir_bytes, dist_bytes, dist_closure, env_path, map_tags
@@ -23,7 +24,7 @@ DEEPPARSE_LABELS: dict[str, str] = {
 MODEL = "bpemb"
 
 
-def map_deepparse(tokens: list[tuple[str, str]]) -> list[Pair]:
+def map_deepparse(tokens: Sequence[tuple[str | None, str]]) -> list[Pair]:
     return map_tags(tokens, DEEPPARSE_LABELS)
 
 
@@ -60,4 +61,5 @@ class DeepparseRunner(Runner):
         if self._parser is None:
             self.setup()
         parsed = self._parser(text)
-        return map_deepparse(list(parsed.to_list_of_tuples()))
+        # Token-level and in reading order; to_list_of_tuples() groups by tag and loses the order.
+        return map_deepparse(list(parsed.address_parsed_components))

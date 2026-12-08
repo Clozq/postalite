@@ -82,6 +82,12 @@ def test_deepparse_mapping() -> None:
     }
 
 
+def test_deepparse_empty_tags_are_dropped() -> None:
+    # deepparse 1.0 reports tags it did not use with a None token.
+    tokens = [("123", "StreetNumber"), (None, "Orientation"), (None, "EOS")]
+    assert map_deepparse(tokens) == [("123", "house_number")]
+
+
 def test_maps_only_target_known_labels() -> None:
     assert set(USADDRESS_LABELS.values()) <= KNOWN_LABELS
     assert set(DEEPPARSE_LABELS.values()) <= KNOWN_LABELS
