@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from bench.evalset import LABELS, load, parse_record
-from bench.split import bucket, bucket_number
+from bench.split import address_key, bucket, bucket_number, held_out_keys, usable_for_training
 
 ROOT = Path(__file__).resolve().parents[2]
 EVAL_FILES = sorted((ROOT / "bench" / "data").glob("*/*.jsonl"))
@@ -64,3 +64,30 @@ def test_committed_records_are_well_formed(path: Path) -> None:
         assert r.country == path.parent.name.upper()
         assert r.components and set(r.components) <= set(LABELS)
         assert r.licence and r.source
+
+
+def test_address_key_ignores_source_spelling() -> None:
+    a = {"house_number": "12", "road": "Main Street", "city": "Austin", "postcode": "78701"}
+    b = {"house_number": "12", "road": "MAIN ST", "postcode": "78701"}
+    assert address_key(a) == address_key(b)
+    assert address_key(a) != address_key({**a, "house_number": "14"})
+    assert address_key(a) != address_key({**a, "unit": "Apt 4"})
+
+
+def test_training_rule_drops_held_out_addresses(tmp_path: Path) -> None:
+    """The same address under a train-bucket id (another source, another OSM object) is refused."""
+    from bench.evalset import Record, write
+
+    comps = {"house_number": "12", "road": "Main Street", "postcode": "78701"}
+    path = tmp_path / "us" / "eval.jsonl"
+    write(path, [Record("id18", "US", "12 Main Street 78701", comps, "s", "CC0-1.0")])
+    held = held_out_keys([path])
+    assert not usable_for_training("id18", comps, held)  # eval bucket
+    assert not usable_for_training("a", {**comps, "road": "Main St"}, held)  # same address
+    assert usable_for_training("a", {**comps, "house_number": "14"}, held)
+
+
+def test_every_committed_record_is_held_out() -> None:
+    held = held_out_keys(EVAL_FILES)
+    for path in EVAL_FILES:
+        assert all(address_key(r.components) in held for r in load(path))

@@ -7,7 +7,16 @@ import importlib.util
 from collections.abc import Sequence
 from typing import Any
 
-from bench.runners.base import Pair, Runner, dir_bytes, dist_bytes, dist_closure, env_path, map_tags
+from bench.runners.base import (
+    Pair,
+    Runner,
+    dir_bytes,
+    dist_bytes,
+    dist_closure,
+    env_path,
+    map_tags,
+    required_dirs,
+)
 
 #: deepparse tag -> libpostal label. EOS is dropped.
 DEEPPARSE_LABELS: dict[str, str] = {
@@ -42,8 +51,11 @@ class DeepparseRunner(Runner):
     def version(self) -> str:
         return f"deepparse {md.version('deepparse')} ({MODEL}, torch {md.version('torch')})"
 
-    def install_bytes(self) -> int:
-        return dist_bytes(dist_closure("deepparse")) + dir_bytes(env_path("BENCH_DEEPPARSE_CACHE"))
+    def install_bytes(self) -> int | None:
+        dirs = required_dirs("BENCH_DEEPPARSE_CACHE")
+        if dirs is None:
+            return None
+        return dist_bytes(dist_closure("deepparse")) + dir_bytes(dirs[0])
 
     def setup(self) -> None:
         import torch  # type: ignore[import-not-found,unused-ignore]

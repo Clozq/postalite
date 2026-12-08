@@ -99,7 +99,7 @@ def check_render(text: str, components: dict[str, str]) -> list[str]:
                 break
         else:
             problems.append(f"{label} {value!r} not found in input")
-    leftover = [t for t, u in zip(tokens, used, strict=True) if not u]
+    leftover = [t for t, u in zip(tokens, used) if not u]
     if leftover:
         problems.append(f"unlabelled tokens {leftover}")
     return problems

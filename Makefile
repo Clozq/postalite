@@ -17,7 +17,7 @@ python:
 	uv run --no-sync pytest -q
 
 # Benchmark every installed parser on bench/data (see bench/README.md). Heavy tools run on the
-# heavy-work machine: make bench PYTHON=~/postalite-work/venv/bin/python BENCH_ARGS="--label m3ultra2"
+# heavy-work machine: make bench PYTHON=~/postalite-work/venv/bin/python BENCH_ARGS="--label m3-ultra"
 PYTHON ?= uv run --no-sync python
 bench:
 	$(PYTHON) -m bench.run $(BENCH_ARGS)

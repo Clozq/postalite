@@ -26,8 +26,11 @@ class Runner(ABC):
     def version(self) -> str: ...
 
     @abstractmethod
-    def install_bytes(self) -> int:
-        """Bytes on disk for the tool, its Python dependencies and any model data it loads."""
+    def install_bytes(self) -> int | None:
+        """Bytes on disk for the tool, its Python dependencies and any model data it loads.
+
+        None when the model data cannot be located, so a partial size is never reported.
+        """
 
     def setup(self) -> None:  # noqa: B027 - optional hook
         """Load models once, before timing starts."""
@@ -117,6 +120,14 @@ def dir_bytes(path: Path | None) -> int:
             if p.is_file() and not p.is_symlink():
                 total += p.stat().st_size
     return total
+
+
+def required_dirs(*variables: str) -> list[Path] | None:
+    """The folders named by these environment variables, or None if any is unset or missing."""
+    paths = [env_path(v) for v in variables]
+    if any(p is None or not p.is_dir() for p in paths):
+        return None
+    return [p for p in paths if p is not None]
 
 
 def env_path(var: str) -> Path | None:

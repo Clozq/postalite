@@ -41,4 +41,4 @@ export CFLAGS="-I$W/libpostal/include" LDFLAGS="-L$W/libpostal/lib -Wl,-rpath,$W
 nice -n 15 uv pip install -q -r "$REPO/bench/requirements.txt"
 echo "SETUP-DONE. Run from $REPO:"
 echo "  BENCH_LIBPOSTAL_PREFIX=$W/libpostal BENCH_LIBPOSTAL_DATA=$W/libpostal-data BENCH_DEEPPARSE_CACHE=$W/cache/deepparse \\"
-echo "  nice -n 15 make bench PYTHON=$W/venv/bin/python BENCH_ARGS='--label m3ultra2'"
+echo "  nice -n 15 make bench PYTHON=$W/venv/bin/python BENCH_ARGS='--label m3-ultra'"

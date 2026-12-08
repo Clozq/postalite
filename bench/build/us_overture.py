@@ -23,10 +23,13 @@ from bench.split import SQL_EVAL_FILTER, bucket
 ROOT = Path(__file__).resolve().parents[2]
 BUCKET = "s3://overturemaps-us-west-2/release/{release}/theme=addresses/type=address/*.parquet"
 
-#: National Address Database rows (public domain), minus states USDOT flags as possibly not
-#: public domain. USDOT also flags parts of some other states; those cannot be told apart here.
+#: National Address Database rows (public domain), minus every state USDOT has flagged, wholly or
+#: in part, as possibly not public domain in any list we found (2021, older and June 2025 status
+#: pages). Partly flagged states are dropped whole, because the parts cannot be told apart here.
 NAD_PROVIDER = "us_dot"
-NAD_EXCLUDED_STATES = ("HI", "MI", "NH", "OR")
+NAD_EXCLUDED_STATES = (
+    "CO", "HI", "IL", "KS", "KY", "MD", "MI", "MN", "ND", "NH", "OR", "SC", "SD",
+)  # fmt: skip
 
 #: OpenAddresses rows: licences that are not share-alike (DATA_LICENSES.md, US rows).
 OA_LICENCES = (
@@ -95,7 +98,7 @@ def main() -> int:
     records: list[Record] = []
     licences: Counter[str] = Counter()
     states: Counter[str] = Counter()
-    for raw in sorted((dict(zip(cols, r, strict=True)) for r in rows), key=lambda r: str(r["id"])):
+    for raw in sorted((dict(zip(cols, r)) for r in rows), key=lambda r: str(r["id"])):
         rid = f"overture:{raw['id']}"
         assert bucket(rid) == "eval", rid  # the SQL filter and the Python rule must agree
         parts = {

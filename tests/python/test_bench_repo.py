@@ -4,15 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import tomllib
-
 from bench.runners.deepparse import DEEPPARSE_LABELS
 from bench.runners.usaddress import USADDRESS_LABELS
 
 
 def test_bench_never_ships_in_a_package(root: Path) -> None:
-    config = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    assert "bench/**" in config["tool"]["maturin"]["exclude"]
+    text = (root / "pyproject.toml").read_text(encoding="utf-8")
+    maturin = text.split("[tool.maturin]", 1)[1].split("\n[", 1)[0]
+    assert 'exclude = ["bench/**", "training/**"]' in maturin
 
 
 def test_gb_data_carries_the_odbl(root: Path) -> None:
@@ -48,3 +47,13 @@ def test_bench_requirements_are_pinned(root: Path) -> None:
     lines = (root / "bench" / "requirements.txt").read_text(encoding="utf-8").splitlines()
     reqs = [line for line in lines if line and not line.startswith("#")]
     assert reqs and all("==" in line for line in reqs)
+
+
+def test_no_nad_rows_from_flagged_states(root: Path) -> None:
+    from bench.build.us_overture import NAD_EXCLUDED_STATES
+    from bench.evalset import load
+
+    for name in ("eval.jsonl", "messy.jsonl"):
+        for r in load(root / "bench" / "data" / "us" / name):
+            if r.source.startswith("NAD"):
+                assert r.components.get("state", "XX").upper()[:2] not in NAD_EXCLUDED_STATES, r.id

@@ -7,6 +7,8 @@ be trained on.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Iterable, Mapping
+from pathlib import Path
 from typing import Literal
 
 Split = Literal["eval", "train"]
@@ -31,3 +33,38 @@ def bucket(source_id: str) -> Split:
 #: The same rule in DuckDB SQL, for builders that filter rows before they reach Python.
 #: ``{col}`` is the SQL expression that yields the source id.
 SQL_EVAL_FILTER = "(('0x' || substr(md5({col}), 1, 8))::UBIGINT % " + str(EVAL_MODULUS) + ") = 0"
+
+
+def address_key(components: Mapping[str, str]) -> str:
+    """The address itself, independent of which source or id carries it.
+
+    House number, street (canonicalized with postalite's normalizer, so "Main Street" and "Main St"
+    agree), unit and postcode. Two records of the same address from different sources, or under
+    different ids (an OSM building and the node inside it), share a key.
+    """
+    from postalite import expand_address
+
+    street = " ".join(x for x in (components.get("house_number"), components.get("road")) if x)
+    variants = expand_address(street) if street else [""]
+    parts = [variants[0] if variants else street.lower()]
+    for label in ("unit", "postcode"):
+        value = components.get(label, "")
+        parts.append(" ".join("".join(c if c.isalnum() else " " for c in value.casefold()).split()))
+    return "|".join(parts)
+
+
+def held_out_keys(paths: Iterable[Path]) -> frozenset[str]:
+    """Address keys of every record in the given eval sets."""
+    from bench.evalset import load
+
+    return frozenset(address_key(r.components) for path in paths for r in load(path))
+
+
+def usable_for_training(
+    source_id: str, components: Mapping[str, str], held_out: frozenset[str]
+) -> bool:
+    """The rule training (F05) must apply: train bucket, and not an address that is held out.
+
+    ``held_out`` comes from ``held_out_keys`` over every committed eval set.
+    """
+    return bucket(source_id) == "train" and address_key(components) not in held_out

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from bench.runners import ALL, get
 from bench.runners.base import components, map_tags
 from bench.runners.deepparse import DEEPPARSE_LABELS, map_deepparse
@@ -22,7 +24,7 @@ KNOWN_LABELS = {
 
 
 def test_libpostal_is_identity() -> None:
-    # Captured from postal 1.1.11 on m3ultra2.
+    # Captured from postal 1.1.11 on an M3 Ultra.
     out = [
         ("781", "house_number"),
         ("franklin ave", "road"),
@@ -110,3 +112,12 @@ def test_postalite_slot_waits_for_the_parser() -> None:
     import postalite
 
     assert get("postalite").available() == hasattr(postalite, "parse_address")
+
+
+def test_install_size_is_none_without_model_folders(monkeypatch: pytest.MonkeyPatch) -> None:
+    for var in ("BENCH_LIBPOSTAL_PREFIX", "BENCH_LIBPOSTAL_DATA", "BENCH_DEEPPARSE_CACHE"):
+        monkeypatch.delenv(var, raising=False)
+    assert get("libpostal").install_bytes() is None
+    assert get("deepparse").install_bytes() is None
+    monkeypatch.setenv("BENCH_LIBPOSTAL_PREFIX", "/nonexistent")
+    assert get("libpostal").install_bytes() is None

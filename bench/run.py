@@ -1,7 +1,7 @@
 """Run every available parser over the eval sets; write a dated JSON result and a markdown table.
 
     python -m bench.run [--tools libpostal,usaddress] [--sets bench/data/us/eval.jsonl ...]
-                        [--label m3ultra2]
+                        [--label m3-ultra]
 
 Each tool runs in its own subprocess so its peak memory is measured alone. A tool that is not
 installed is listed as skipped with the reason.
@@ -185,7 +185,7 @@ def collect(
     in_process: bool = False,
 ) -> dict[str, Any]:
     result: dict[str, Any] = {
-        "date": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "date": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "label": label,
         "seed": seed,
         "limit": limit,
@@ -282,7 +282,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--sets", nargs="+", type=Path, default=DEFAULT_SETS)
     ap.add_argument("--limit", type=int, help="score a seeded sample of this many records per set")
     ap.add_argument("--seed", type=int, default=SEED)
-    ap.add_argument("--label", default="local", help="machine tag used in the file name")
+    ap.add_argument(
+        "--label", default="local", help="machine tag for the file name (a model, not a host name)"
+    )
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--worker", help=argparse.SUPPRESS)
     args = ap.parse_args(argv)

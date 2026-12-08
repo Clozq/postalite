@@ -6,7 +6,7 @@ import importlib.metadata as md
 import importlib.util
 from typing import Any
 
-from bench.runners.base import Pair, Runner, dir_bytes, dist_bytes, dist_closure, env_path
+from bench.runners.base import Pair, Runner, dir_bytes, dist_bytes, dist_closure, required_dirs
 
 
 def map_libpostal(output: list[tuple[str, str]]) -> list[Pair]:
@@ -28,12 +28,11 @@ class LibpostalRunner(Runner):
     def version(self) -> str:
         return f"postal {md.version('postal')} (libpostal 1.1, commit 25099c5)"
 
-    def install_bytes(self) -> int:
-        return (
-            dist_bytes(dist_closure("postal"))
-            + dir_bytes(env_path("BENCH_LIBPOSTAL_PREFIX"))
-            + dir_bytes(env_path("BENCH_LIBPOSTAL_DATA"))
-        )
+    def install_bytes(self) -> int | None:
+        dirs = required_dirs("BENCH_LIBPOSTAL_PREFIX", "BENCH_LIBPOSTAL_DATA")
+        if dirs is None:
+            return None
+        return dist_bytes(dist_closure("postal")) + sum(dir_bytes(d) for d in dirs)
 
     def setup(self) -> None:
         from postal.parser import parse_address  # type: ignore[import-not-found,unused-ignore]

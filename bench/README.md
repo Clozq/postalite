@@ -10,6 +10,8 @@ make bench BENCH_ARGS="--tools usaddress --limit 500"
 Heavy parsers (libpostal with its 1.8 GB model, deepparse with PyTorch) run in their own folder on a
 separate machine: `bench/setup_remote.sh` builds libpostal and a venv from `bench/requirements.txt`
 there, then prints the `make bench` line to run. None of these tools is a postalite dependency.
+Install sizes need the model folders named in `BENCH_LIBPOSTAL_PREFIX`, `BENCH_LIBPOSTAL_DATA` and
+`BENCH_DEEPPARSE_CACHE`; without them the size is reported as n/a rather than a partial number.
 
 ## Eval sets (`bench/data/`)
 
@@ -25,8 +27,11 @@ components (`bench/render.py`), so every label can be found in it; capitals from
 softened to title case.
 
 A record is in an eval set only if its source id falls in the eval bucket: the md5 of the id, first 8
-hex digits, mod 100 equals 0 (`bench/split.py`). Training uses the same rule, so eval records are
-never trained on; `tests/python/test_bench_split.py` fails if any committed record breaks it.
+hex digits, mod 100 equals 0 (`bench/split.py`). Training also drops any record whose address
+(house number, canonical street, unit, postcode) matches an eval record, because one address can
+sit under several ids (an OSM building and the node inside it; NAD and OpenAddresses):
+`usable_for_training(id, components, held_out_keys(eval files))`. `tests/python/test_bench_split.py`
+fails if any committed record breaks the bucket rule.
 
 ## Scoring (`bench/metrics.py`)
 
