@@ -50,10 +50,13 @@ def test_bench_requirements_are_pinned(root: Path) -> None:
 
 
 def test_no_nad_rows_from_flagged_states(root: Path) -> None:
+    from bench.build.messy import US_STATES
     from bench.build.us_overture import NAD_EXCLUDED_STATES
     from bench.evalset import load
 
+    codes = {name.upper(): code for code, name in US_STATES.items()}
     for name in ("eval.jsonl", "messy.jsonl"):
         for r in load(root / "bench" / "data" / "us" / name):
+            state = r.components.get("state", "").upper()
             if r.source.startswith("NAD"):
-                assert r.components.get("state", "XX").upper()[:2] not in NAD_EXCLUDED_STATES, r.id
+                assert codes.get(state, state) not in NAD_EXCLUDED_STATES, r.id
