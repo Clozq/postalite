@@ -42,6 +42,10 @@ the extract date of each, which completes the dated attributions below.
 - GB, IN, DE (Bavaria), BR (fallback): © OpenStreetMap contributors, Open Database License (ODbL) 1.0.
   When a model trained on OpenStreetMap data is published, the OpenStreetMap-derived training data is
   published alongside it under the ODbL.
+- Benchmark eval sets in bench/data/ (never shipped in a package): us/ from the National Address
+  Database and non-share-alike OpenAddresses rows via Overture Maps release 2026-11-18.0, each
+  record naming its source and licence; gb/ © OpenStreetMap contributors, ODbL 1.0, from
+  Geofabrik's Great Britain extract of 2026-12-07 (see bench/data/*/LICENSE.md).
 - Address formatting templates: OpenCage address-formatting
   (https://github.com/OpenCageData/address-formatting), MIT License, Copyright (c) 2020 Opencage GmbH.
   The full licence text is kept with the templates when they are bundled.

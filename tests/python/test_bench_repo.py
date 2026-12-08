@@ -27,6 +27,12 @@ def test_us_data_names_its_sources(root: Path) -> None:
         assert name in text
 
 
+def test_notice_lists_the_eval_sets_with_dates(root: Path) -> None:
+    notice = (root / "NOTICE").read_text(encoding="utf-8")
+    assert "bench/data/" in notice
+    assert "2026-11-18.0" in notice and "2026-12-07" in notice
+
+
 def test_overture_is_credited(root: Path) -> None:
     assert "Overture Maps Foundation" in (root / "NOTICE").read_text(encoding="utf-8")
     assert "Overture Maps Foundation" in (root / "DATA_LICENSES.md").read_text(encoding="utf-8")
