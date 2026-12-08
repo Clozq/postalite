@@ -1,0 +1,6 @@
+# source: https://github.com/openvenues/libpostal/blob/25099c506612b34b23b1bfe286ca6321fcf06f35/resources/dictionaries/en/level_types_numbered.txt
+# license: MIT, Copyright (c) 2015 openvenues (see crates/postalite-core/data/dictionaries/LICENSE.libpostal); retrieved 2026-12-08; unmodified below
+floor|fl|flr|/ f
+level|lev|levl|lvel|lvl|l|/ l
+platform|pf
+storey

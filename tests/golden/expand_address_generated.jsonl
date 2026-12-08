@@ -1,0 +1,330 @@
+{"fn": "expand_address", "country": "us", "input": "8373 Nth. Magnolia Plac., Spokane, Florida 61403", "expected": {"first": "8373 north magnolia place spokane florida 61403", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1090 So Church TRL SUITE 749, Boston, Oregon 34592", "expected": {"first": "1090 south church trail suite 749 boston oregon 34592", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2799 EAST Main dv., Columbus, Colorado 59175", "expected": {"first": "2799 east main drive columbus colorado 59175", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "991 Sycamore lane UNT. 429, Madison, Nevada 86065", "expected": {"first": "991 sycamore lane unit 429 madison nevada 86065", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5648 Highland Plac., Fresno, Utah 12044", "expected": {"first": "5648 highland place fresno utah 12044", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9265 Lincoln Hw, Omaha, Illinois 52848", "expected": {"first": "9265 lincoln highway omaha illinois 52848", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7891 Aspen Blvde., Madison, Texas 24998", "expected": {"first": "7891 aspen boulevard madison texas 24998", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2330 Water Stre., Raleigh, Colorado 30753", "expected": {"first": "2330 water street raleigh colorado 30753", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "703 Birch Parkway APRT 614, Denver, Utah 79517", "expected": {"first": "703 birch parkway apartment 614 denver utah 79517", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4842 So. Jackson Road, Madison, Colorado 99785", "expected": {"first": "4842 south jackson road madison colorado 99785", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9965 Spruce HWAY. Suite 499, Springfield, Texas 35717", "expected": {"first": "9965 spruce highway suite 499 springfield texas 35717", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7170 Jackson Pky., Eugene, Colorado 71303", "expected": {"first": "7170 jackson parkway eugene colorado 71303", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6555 Jackson Court, Dayton, Colorado 32414", "expected": {"first": "6555 jackson court dayton colorado 32414", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2731 NTH Franklin HIGHWAY, Dayton, Georgia 56392", "expected": {"first": "2731 north franklin highway dayton georgia 56392", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5786 wst. Maple Lane, Columbus, Utah 91842", "expected": {"first": "5786 west maple lane columbus utah 91842", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "182 Church Street, Lansing, 47956", "expected": {"first": "182 church street lansing 47956", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5503 EAST Spruce Court Suite 395, Denver, Arizona 30011", "expected": {"first": "5503 east spruce court suite 395 denver arizona 30011", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7380 Birch Stre, Seattle, Illinois 81667", "expected": {"first": "7380 birch street seattle illinois 81667", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3342 NRTH. Lincoln AVN suite 531a, Omaha, Georgia 21778", "expected": {"first": "3342 north lincoln avenue suite 531a omaha georgia 21778", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1980 Willow Court, Provo, Illinois 33839", "expected": {"first": "1980 willow court provo illinois 33839", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9054 Magnolia COURT, Springfield, Utah 88970", "expected": {"first": "9054 magnolia court springfield utah 88970", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7170 Cherry Way, Springfield, Illinois 91140", "expected": {"first": "7170 cherry way springfield illinois 91140", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6956 East Magnolia WAY, Seattle, Utah 97337", "expected": {"first": "6956 east magnolia way seattle utah 97337", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3822 EAST Poplar Raod, Austin, Texas 66265", "expected": {"first": "3822 east poplar road austin texas 66265", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3987 Laurel Place, Toledo, Utah 81422", "expected": {"first": "3987 laurel place toledo utah 81422", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8866 Chestnut Court, Atlanta, Nevada 62915", "expected": {"first": "8866 chestnut court atlanta nevada 62915", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8906 Cherry Boulevard Ap. 189, Atlanta, 80217", "expected": {"first": "8906 cherry boulevard apartment 189 atlanta 80217", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3721 Hickory Way, Spokane, 32168", "expected": {"first": "3721 hickory way spokane 32168", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7769 East Main Stree, Austin, Illinois 15320", "expected": {"first": "7769 east main street austin illinois 15320", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2752 Spruce bvd, Denver, Nevada 81747", "expected": {"first": "2752 spruce boulevard denver nevada 81747", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4400 Birch Cirlce, Raleigh, Colorado 45154", "expected": {"first": "4400 birch circle raleigh colorado 45154", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "750 East Chestnut highway, Seattle, 85115", "expected": {"first": "750 east chestnut highway seattle 85115", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4580 Main Ave., Atlanta, Illinois 72274", "expected": {"first": "4580 main avenue atlanta illinois 72274", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6969 norh Sunset cirlce., Denver, 84291", "expected": {"first": "6969 north sunset circle denver 84291", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5849 East Jackson Lane suite 820, Fresno, Florida 46931", "expected": {"first": "5849 east jackson lane suite 820 fresno florida 46931", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7423 Water Hway, Akron, Utah 42197", "expected": {"first": "7423 water highway akron utah 42197", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7630 Highland Terrasse., Eugene, Florida 28490", "expected": {"first": "7630 highland terrace eugene florida 28490", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "523 Cedar avnue, Tacoma, Texas 89717", "expected": {"first": "523 cedar avenue tacoma texas 89717", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "604 Chestnut Dv, Akron, Nevada 22867", "expected": {"first": "604 chestnut drive akron nevada 22867", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7098 EAST Aspen Circle, Omaha, Nevada 92430", "expected": {"first": "7098 east aspen circle omaha nevada 92430", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2724 Lincoln Av., Topeka, Ohio 10455", "expected": {"first": "2724 lincoln avenue topeka ohio 10455", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9720 Water Stre., Fresno, Ohio 64601", "expected": {"first": "9720 water street fresno ohio 64601", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7936 Church Stree., Provo, Nevada 16866", "expected": {"first": "7936 church street provo nevada 16866", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6815 Juniper Stre., Salem, Texas 15773", "expected": {"first": "6815 juniper street salem texas 15773", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "570 Juniper Dve, Orlando, Colorado 28297", "expected": {"first": "570 juniper drive orlando colorado 28297", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4458 wst. Juniper BOULEVARD, Austin, Utah 73958", "expected": {"first": "4458 west juniper boulevard austin utah 73958", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6535 Oak Boulevarde., Boston, Texas 30728", "expected": {"first": "6535 oak boulevard boston texas 30728", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4003 Lincoln DRV. APRT. 520, Madison, Nevada 21737", "expected": {"first": "4003 lincoln drive apartment 520 madison nevada 21737", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2918 Cedar Way Suite 308a, Lansing, Florida 69700", "expected": {"first": "2918 cedar way suite 308a lansing florida 69700", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4620 Chestnut Plc, Fresno, Nevada 10194", "expected": {"first": "4620 chestnut place fresno nevada 10194", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "874 WEST Main Stree., Topeka, Arizona 68685", "expected": {"first": "874 west main street topeka arizona 68685", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7284 Chestnut Road Apartment 921, Denver, Arizona 21364", "expected": {"first": "7284 chestnut road apartment 921 denver arizona 21364", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3759 Willow Prkwy. Suite 754b, Boise, Illinois 57707", "expected": {"first": "3759 willow parkway suite 754b boise illinois 57707", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9321 Hickory AVENU ap 585a, Wichita, Nevada 20946", "expected": {"first": "9321 hickory avenue apartment 585a wichita nevada 20946", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9581 Hickory Drive, Tacoma, Colorado 32800", "expected": {"first": "9581 hickory drive tacoma colorado 32800", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2423 Poplar Way SUITE 502a, Wichita, Illinois 58374", "expected": {"first": "2423 poplar way suite 502a wichita illinois 58374", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8720 Poplar blvd, Austin, Ohio 11889", "expected": {"first": "8720 poplar boulevard austin ohio 11889", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8710 Cedar Trl., Atlanta, Illinois 35434", "expected": {"first": "8710 cedar trail atlanta illinois 35434", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6145 Liberty Court, Atlanta, 39262", "expected": {"first": "6145 liberty court atlanta 39262", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1987 West Liberty AVENUE, Columbus, Nevada 46897", "expected": {"first": "1987 west liberty avenue columbus nevada 46897", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5236 Maple av., Wichita, Utah 84037", "expected": {"first": "5236 maple avenue wichita utah 84037", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3245 So. Liberty Court, Topeka, Florida 78625", "expected": {"first": "3245 south liberty court topeka florida 78625", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "916 Jackson drive, Tulsa, Texas 42095", "expected": {"first": "916 jackson drive tulsa texas 42095", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8851 Cherry TERRACE, Salem, Arizona 27283", "expected": {"first": "8851 cherry terrace salem arizona 27283", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2511 Water Trl, Reno, Illinois 20672", "expected": {"first": "2511 water trail reno illinois 20672", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2812 WST. Walnut Cir., Toledo, Utah 46370", "expected": {"first": "2812 west walnut circle toledo utah 46370", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9860 Sycamore Trl, Wichita, Nevada 47949", "expected": {"first": "9860 sycamore trail wichita nevada 47949", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7543 Highland Way Unt. 288, Omaha, Colorado 97999", "expected": {"first": "7543 highland way unit 288 omaha colorado 97999", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4371 Cedar Pla. Unt. 134b, Boise, Texas 22045", "expected": {"first": "4371 cedar place unit 134b boise texas 22045", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7318 Nrt. Aspen way, Atlanta, 96204", "expected": {"first": "7318 north aspen way atlanta 96204", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4425 Spruce CIR. Ap 556, Spokane, Utah 88465", "expected": {"first": "4425 spruce circle apartment 556 spokane utah 88465", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9261 East Sycamore CIRCLE, Tampa, Ohio 71173", "expected": {"first": "9261 east sycamore circle tampa ohio 71173", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1340 Cherry Court, Springfield, Utah 70538", "expected": {"first": "1340 cherry court springfield utah 70538", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7521 Water AV, Austin, Florida 80344", "expected": {"first": "7521 water avenue austin florida 80344", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6553 Cherry boulevard, Raleigh, Arizona 92095", "expected": {"first": "6553 cherry boulevard raleigh arizona 92095", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1330 Main highway Unit 888b, Columbus, Ohio 65010", "expected": {"first": "1330 main highway unit 888b columbus ohio 65010", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2891 Juniper TRL., Reno, 57307", "expected": {"first": "2891 juniper trail reno 57307", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "382 Laurel TERACE, Provo, Oregon 16868", "expected": {"first": "382 laurel terrace provo oregon 16868", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5448 Chestnut Lane, Lansing, Illinois 33548", "expected": {"first": "5448 chestnut lane lansing illinois 33548", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6543 Aspen avenue, Tacoma, 36622", "expected": {"first": "6543 aspen avenue tacoma 36622", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7625 Laurel HWY. Ap 219, Seattle, Ohio 98068", "expected": {"first": "7625 laurel highway apartment 219 seattle ohio 98068", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1139 EAST Willow blvd., Boise, 17709", "expected": {"first": "1139 east willow boulevard boise 17709", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3581 Oak trl. UNT. 421, Reno, Utah 71186", "expected": {"first": "3581 oak trail unit 421 reno utah 71186", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "728 Cherry Street, Portland, Ohio 28358", "expected": {"first": "728 cherry street portland ohio 28358", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1295 Chestnut Avnu., Toledo, Oregon 76437", "expected": {"first": "1295 chestnut avenue toledo oregon 76437", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1466 Spruce dv, Fresno, Arizona 86460", "expected": {"first": "1466 spruce drive fresno arizona 86460", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8961 Liberty Hway, Toledo, 51531", "expected": {"first": "8961 liberty highway toledo 51531", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6642 Wst. Church PARKWAY, Lansing, Utah 60118", "expected": {"first": "6642 west church parkway lansing utah 60118", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "345 Birch TCE Unit 311a, Dayton, Arizona 42678", "expected": {"first": "345 birch terrace unit 311a dayton arizona 42678", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3527 Church Blvrd., Seattle, Florida 45801", "expected": {"first": "3527 church boulevard seattle florida 45801", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9467 Water Court, Tampa, Colorado 44933", "expected": {"first": "9467 water court tampa colorado 44933", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9893 Aspen Terr, Wichita, Utah 12996", "expected": {"first": "9893 aspen terrace wichita utah 12996", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3180 NORT Cedar tsse Unit 685, Eugene, Nevada 25295", "expected": {"first": "3180 north cedar terrace unit 685 eugene nevada 25295", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "769 Juniper hway Aptmnt 954b, Atlanta, Nevada 15083", "expected": {"first": "769 juniper highway apartment 954b atlanta nevada 15083", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1702 Franklin LANE, Topeka, Illinois 52680", "expected": {"first": "1702 franklin lane topeka illinois 52680", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9687 Cherry drive, Wichita, Ohio 90090", "expected": {"first": "9687 cherry drive wichita ohio 90090", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "610 Chestnut Drive APRT. 910, Seattle, Georgia 61127", "expected": {"first": "610 chestnut drive apartment 910 seattle georgia 61127", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "391 Main Avnue., Madison, Texas 87173", "expected": {"first": "391 main avenue madison texas 87173", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7453 Maple AVENUE, Reno, Illinois 31890", "expected": {"first": "7453 maple avenue reno illinois 31890", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9415 Spruce Circle suite 532a, Atlanta, Florida 23607", "expected": {"first": "9415 spruce circle suite 532a atlanta florida 23607", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3817 Main dv., Tacoma, Utah 73037", "expected": {"first": "3817 main drive tacoma utah 73037", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9547 Chestnut trl APARTMENT 527b, Reno, 57900", "expected": {"first": "9547 chestnut trail apartment 527b reno 57900", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4937 Water COURT, Omaha, Colorado 51666", "expected": {"first": "4937 water court omaha colorado 51666", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2171 Water Stre., Dayton, Arizona 26216", "expected": {"first": "2171 water street dayton arizona 26216", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9503 Walnut lane suite 659b, Orlando, Arizona 86762", "expected": {"first": "9503 walnut lane suite 659b orlando arizona 86762", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4399 Cedar Rd SUITE 181, Lansing, Arizona 22261", "expected": {"first": "4399 cedar road suite 181 lansing arizona 22261", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9907 Highland court, Tampa, 17410", "expected": {"first": "9907 highland court tampa 17410", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5591 Jefferson way, Tacoma, Arizona 15922", "expected": {"first": "5591 jefferson way tacoma arizona 15922", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4832 Lincoln TER, Spokane, Ohio 97658", "expected": {"first": "4832 lincoln terrace spokane ohio 97658", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8356 Chestnut hway., Seattle, Illinois 44068", "expected": {"first": "8356 chestnut highway seattle illinois 44068", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "711 Cedar Hway APRT. 225a, Tampa, Texas 96766", "expected": {"first": "711 cedar highway apartment 225a tampa texas 96766", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8982 SO. Sunset PLAC. Aptmnt. 536b, Orlando, Nevada 97007", "expected": {"first": "8982 south sunset place apartment 536b orlando nevada 97007", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7457 Laurel CIRCEL. Aptmnt 874a, Boise, Utah 14652", "expected": {"first": "7457 laurel circle apartment 874a boise utah 14652", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3660 nth Franklin TERRAC. Suite 356b, Seattle, Texas 25488", "expected": {"first": "3660 north franklin terrace suite 356b seattle texas 25488", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4843 Wst. Liberty cir, Wichita, Ohio 19343", "expected": {"first": "4843 west liberty circle wichita ohio 19343", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4883 Nrth Cherry AVN., Boise, Nevada 32386", "expected": {"first": "4883 north cherry avenue boise nevada 32386", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3691 Laurel PARKWAY, Tampa, Nevada 56236", "expected": {"first": "3691 laurel parkway tampa nevada 56236", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3010 Liberty Trl., Fresno, Illinois 54850", "expected": {"first": "3010 liberty trail fresno illinois 54850", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1668 Willow court Ap 305, Seattle, Utah 57815", "expected": {"first": "1668 willow court apartment 305 seattle utah 57815", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "222 Walnut Highway Unt 985b, Omaha, Utah 28289", "expected": {"first": "222 walnut highway unit 985b omaha utah 28289", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "462 Lincoln PARKWY., Atlanta, 33758", "expected": {"first": "462 lincoln parkway atlanta 33758", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1281 So Cherry Avenue, Dayton, Georgia 89043", "expected": {"first": "1281 south cherry avenue dayton georgia 89043", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8153 Cherry PARKWY aprt 559b, Boise, Oregon 46677", "expected": {"first": "8153 cherry parkway apartment 559b boise oregon 46677", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1840 Cherry Pla, Atlanta, Ohio 98551", "expected": {"first": "1840 cherry place atlanta ohio 98551", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9663 Birch COURT, Omaha, 46495", "expected": {"first": "9663 birch court omaha 46495", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3677 Wst. Juniper Street, Seattle, Ohio 19082", "expected": {"first": "3677 west juniper street seattle ohio 19082", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4093 Lincoln TRL., Lansing, Nevada 53230", "expected": {"first": "4093 lincoln trail lansing nevada 53230", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5648 west Water blvd., Wichita, Illinois 56974", "expected": {"first": "5648 west water boulevard wichita illinois 56974", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6361 Willow cirlce. suite 51, Austin, Ohio 84917", "expected": {"first": "6361 willow circle suite 51 austin ohio 84917", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4763 Juniper way, Dayton, Georgia 17314", "expected": {"first": "4763 juniper way dayton georgia 17314", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6151 Magnolia prkw suite 920a, Madison, 57502", "expected": {"first": "6151 magnolia parkway suite 920a madison 57502", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6701 East Main Roa, Spokane, Nevada 55177", "expected": {"first": "6701 east main road spokane nevada 55177", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1227 nort Jefferson dve, Omaha, Texas 98031", "expected": {"first": "1227 north jefferson drive omaha texas 98031", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "150 Sycamore circle suite 403b, Wichita, Georgia 40948", "expected": {"first": "150 sycamore circle suite 403b wichita georgia 40948", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6547 Lincoln Ave., Tacoma, Georgia 47143", "expected": {"first": "6547 lincoln avenue tacoma georgia 47143", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8821 wst Walnut Place UNIT 670b, Lansing, Ohio 96223", "expected": {"first": "8821 west walnut place unit 670b lansing ohio 96223", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9988 Nort Poplar lane Suite 748a, Denver, Texas 10620", "expected": {"first": "9988 north poplar lane suite 748a denver texas 10620", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "93 Magnolia Stre UNT 270, Springfield, Utah 15799", "expected": {"first": "93 magnolia street unit 270 springfield utah 15799", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7962 Magnolia Avenue apartment 898a, Salem, Ohio 46406", "expected": {"first": "7962 magnolia avenue apartment 898a salem ohio 46406", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8889 WEST Main AVENUE Suite 884, Tulsa, 35359", "expected": {"first": "8889 west main avenue suite 884 tulsa 35359", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8916 Hickory PLA., Columbus, Illinois 43184", "expected": {"first": "8916 hickory place columbus illinois 43184", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8279 Dogwood avenue UNT. 351, Fresno, Utah 60226", "expected": {"first": "8279 dogwood avenue unit 351 fresno utah 60226", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5887 Lincoln Way, Toledo, Oregon 90366", "expected": {"first": "5887 lincoln way toledo oregon 90366", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5457 WEST Birch LANE, Austin, Illinois 29892", "expected": {"first": "5457 west birch lane austin illinois 29892", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5721 Water LANE, Springfield, Oregon 49240", "expected": {"first": "5721 water lane springfield oregon 49240", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9383 EAST Cherry LANE, Tacoma, Nevada 43013", "expected": {"first": "9383 east cherry lane tacoma nevada 43013", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "914 Wst Hickory Rd., Toledo, Georgia 16517", "expected": {"first": "914 west hickory road toledo georgia 16517", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8029 Church Place UNIT 502, Seattle, Florida 36749", "expected": {"first": "8029 church place unit 502 seattle florida 36749", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2515 Water Lane, Fresno, Georgia 27344", "expected": {"first": "2515 water lane fresno georgia 27344", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4931 North Willow CIRCLE, Tulsa, Ohio 62818", "expected": {"first": "4931 north willow circle tulsa ohio 62818", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2604 Highland stre, Provo, Florida 36465", "expected": {"first": "2604 highland street provo florida 36465", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "514 EAST Franklin Drv., Atlanta, Georgia 12653", "expected": {"first": "514 east franklin drive atlanta georgia 12653", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8971 So. Hickory CIRCEL., Reno, Florida 47704", "expected": {"first": "8971 south hickory circle reno florida 47704", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "948 Magnolia lane, Austin, Texas 83256", "expected": {"first": "948 magnolia lane austin texas 83256", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4344 Birch Road, Austin, Florida 37457", "expected": {"first": "4344 birch road austin florida 37457", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4423 Nrth Franklin Lane aprt. 649a, Toledo, 63605", "expected": {"first": "4423 north franklin lane apartment 649a toledo 63605", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2500 Juniper RAOD, Portland, Texas 68112", "expected": {"first": "2500 juniper road portland texas 68112", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "65 west Dogwood RD, Reno, 28838", "expected": {"first": "65 west dogwood road reno 28838", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1597 SO Cherry Plc., Tampa, Illinois 20173", "expected": {"first": "1597 south cherry place tampa illinois 20173", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5970 Liberty aven., Wichita, 37024", "expected": {"first": "5970 liberty avenue wichita 37024", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "606 Hickory STREE UNIT 248b, Columbus, Colorado 41405", "expected": {"first": "606 hickory street unit 248b columbus colorado 41405", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "527 Birch Terrace Unit 913, Portland, Georgia 41208", "expected": {"first": "527 birch terrace unit 913 portland georgia 41208", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6154 Laurel raod., Denver, Georgia 94686", "expected": {"first": "6154 laurel road denver georgia 94686", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1123 Walnut LANE Unt. 819a, Boise, Georgia 81821", "expected": {"first": "1123 walnut lane unit 819a boise georgia 81821", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7528 Willow Boulevarde., Tacoma, Oregon 82775", "expected": {"first": "7528 willow boulevard tacoma oregon 82775", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4013 So Cherry Place, Tampa, Illinois 22430", "expected": {"first": "4013 south cherry place tampa illinois 22430", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3950 Magnolia Lane, Portland, Illinois 22429", "expected": {"first": "3950 magnolia lane portland illinois 22429", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4639 Magnolia Parkway, Tampa, Utah 89420", "expected": {"first": "4639 magnolia parkway tampa utah 89420", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9535 Water AVENUE, Seattle, Georgia 13645", "expected": {"first": "9535 water avenue seattle georgia 13645", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9587 Spruce Lane, Portland, Utah 50898", "expected": {"first": "9587 spruce lane portland utah 50898", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7066 Franklin Lane Apartment 453a, Topeka, Texas 76130", "expected": {"first": "7066 franklin lane apartment 453a topeka texas 76130", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3009 Wst Willow Stre. Aptmnt. 9, Madison, Georgia 20384", "expected": {"first": "3009 west willow street apartment 9 madison georgia 20384", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4218 Poplar hwye Suite 785, Madison, Oregon 16342", "expected": {"first": "4218 poplar highway suite 785 madison oregon 16342", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3593 Nort Maple PLACE, Fresno, Utah 84759", "expected": {"first": "3593 north maple place fresno utah 84759", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6223 Hickory lane, Portland, Colorado 32807", "expected": {"first": "6223 hickory lane portland colorado 32807", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2122 Poplar CIR., Seattle, Ohio 78949", "expected": {"first": "2122 poplar circle seattle ohio 78949", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4637 Jackson AVENUE AP. 832a, Tampa, Arizona 87855", "expected": {"first": "4637 jackson avenue apartment 832a tampa arizona 87855", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6502 Water street, Toledo, Utah 91900", "expected": {"first": "6502 water street toledo utah 91900", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3709 Sycamore trl., Tampa, Arizona 73625", "expected": {"first": "3709 sycamore trail tampa arizona 73625", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4071 Cherry TERRACE Suite 649a, Atlanta, Georgia 42186", "expected": {"first": "4071 cherry terrace suite 649a atlanta georgia 42186", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "359 Laurel Court, Reno, Georgia 85823", "expected": {"first": "359 laurel court reno georgia 85823", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1245 so. Spruce Road, Reno, Ohio 44965", "expected": {"first": "1245 south spruce road reno ohio 44965", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4516 Hickory Trl., Tampa, Texas 26745", "expected": {"first": "4516 hickory trail tampa texas 26745", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2559 North Sunset roa, Orlando, Colorado 56991", "expected": {"first": "2559 north sunset road orlando colorado 56991", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "6055 East Lincoln Way, Dayton, Illinois 29595", "expected": {"first": "6055 east lincoln way dayton illinois 29595", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8047 Magnolia highway, Wichita, Oregon 23608", "expected": {"first": "8047 magnolia highway wichita oregon 23608", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7348 East Spruce Lane, Eugene, Utah 47688", "expected": {"first": "7348 east spruce lane eugene utah 47688", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2013 so. Aspen Street Ap 56a, Columbus, Florida 69169", "expected": {"first": "2013 south aspen street apartment 56a columbus florida 69169", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "805 so Hickory Lane Unit 610b, Orlando, Ohio 23302", "expected": {"first": "805 south hickory lane unit 610b orlando ohio 23302", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7313 Spruce Highway, Tampa, Florida 37066", "expected": {"first": "7313 spruce highway tampa florida 37066", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4480 Lincoln Plac., Orlando, 39142", "expected": {"first": "4480 lincoln place orlando 39142", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2313 Nth. Cherry circle suite 556, Portland, Texas 89659", "expected": {"first": "2313 north cherry circle suite 556 portland texas 89659", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4301 North Spruce PLAC, Tampa, Ohio 30069", "expected": {"first": "4301 north spruce place tampa ohio 30069", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5470 Sunset Cirlce., Columbus, 65797", "expected": {"first": "5470 sunset circle columbus 65797", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1557 So Poplar Terrac unt. 177b, Dayton, Georgia 49944", "expected": {"first": "1557 south poplar terrace unit 177b dayton georgia 49944", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3103 Lincoln Pkw, Wichita, Georgia 88272", "expected": {"first": "3103 lincoln parkway wichita georgia 88272", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8732 Liberty HWAY., Akron, Florida 78050", "expected": {"first": "8732 liberty highway akron florida 78050", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3941 Magnolia Way SUITE 497b, Wichita, Texas 53636", "expected": {"first": "3941 magnolia way suite 497b wichita texas 53636", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9195 Walnut Highway, Provo, Colorado 16578", "expected": {"first": "9195 walnut highway provo colorado 16578", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1736 Cedar trl., Wichita, Utah 51981", "expected": {"first": "1736 cedar trail wichita utah 51981", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "1206 Wst Laurel Lane, Spokane, Utah 13790", "expected": {"first": "1206 west laurel lane spokane utah 13790", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "2112 Cherry Dv., Tampa, Colorado 79452", "expected": {"first": "2112 cherry drive tampa colorado 79452", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "512 Oak Way Suite 543a, Omaha, Colorado 50379", "expected": {"first": "512 oak way suite 543a omaha colorado 50379", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8430 Spruce Boulevard, Spokane, Nevada 11758", "expected": {"first": "8430 spruce boulevard spokane nevada 11758", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8842 Sycamore trl., Austin, Florida 22093", "expected": {"first": "8842 sycamore trail austin florida 22093", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "564 Sycamore terr. Suite 126a, Portland, Ohio 43990", "expected": {"first": "564 sycamore terrace suite 126a portland ohio 43990", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3370 EAST Sycamore TRL, Tacoma, Arizona 16124", "expected": {"first": "3370 east sycamore trail tacoma arizona 16124", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8462 Birch Terrace, Provo, Ohio 93211", "expected": {"first": "8462 birch terrace provo ohio 93211", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "45 Chestnut Prkway, Eugene, Georgia 76754", "expected": {"first": "45 chestnut parkway eugene georgia 76754", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7627 East Oak PLAC., Tampa, Florida 14984", "expected": {"first": "7627 east oak place tampa florida 14984", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3979 Wst. Birch street, Boise, 74268", "expected": {"first": "3979 west birch street boise 74268", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "5422 So Liberty Trail, Boise, Colorado 67458", "expected": {"first": "5422 south liberty trail boise colorado 67458", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4101 Cherry Lane, Wichita, Illinois 70433", "expected": {"first": "4101 cherry lane wichita illinois 70433", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "8778 Birch TRL, Dayton, Oregon 33385", "expected": {"first": "8778 birch trail dayton oregon 33385", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "3118 Jefferson Drive, Eugene, Oregon 16872", "expected": {"first": "3118 jefferson drive eugene oregon 16872", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "7151 Laurel Court, Tampa, Utah 26142", "expected": {"first": "7151 laurel court tampa utah 26142", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4338 Jackson Lane, Austin, Texas 53315", "expected": {"first": "4338 jackson lane austin texas 53315", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9159 Magnolia Drv, Madison, Texas 74505", "expected": {"first": "9159 magnolia drive madison texas 74505", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "4061 Walnut DRV., Fresno, Oregon 66453", "expected": {"first": "4061 walnut drive fresno oregon 66453", "contains": []}}
+{"fn": "expand_address", "country": "us", "input": "9430 Jefferson HWYE. Unit 595, Lansing, Utah 31837", "expected": {"first": "9430 jefferson highway unit 595 lansing utah 31837", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "flat 3, 190 Richmond Close, Roath, Leicester NR20 0PF", "expected": {"first": "flat 3 190 richmond close roath leicester nr20 0pf", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt. 5, 2 Wellington Street, Reading DH5 3SZ", "expected": {"first": "flat 5 2 wellington street reading dh5 3sz", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "241 Chapel PRDE, Brighton EX12 2DB", "expected": {"first": "241 chapel parade brighton ex12 2db", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flat 26, 70 Nelson Way, Clifton, Chester PR17 8XQ", "expected": {"first": "flat 26 70 nelson way clifton chester pr17 8xq", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flat 8, 52 Nelson sq, Reading NR13 8EJ", "expected": {"first": "flat 8 52 nelson square reading nr13 8ej", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "flt 28, 144 Nelson cls, Glasgow DE20 2NQ", "expected": {"first": "flat 28 144 nelson close glasgow de20 2nq", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "92 Windsor CRESCENT, Sheffield S1 0YE", "expected": {"first": "92 windsor crescent sheffield s1 0ye", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "167 Nelson Drive, Morningside, Durham DE12 4QT", "expected": {"first": "167 nelson drive morningside durham de12 4qt", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "231 Church GR., Fulwood, Brighton EX2 4EB", "expected": {"first": "231 church grove fulwood brighton ex2 4eb", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "86 Cromwell Way, Leeds OX1 2DX", "expected": {"first": "86 cromwell way leeds ox1 2dx", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "220 Clarence Grds., Brighton NR4 7TF", "expected": {"first": "220 clarence gardens brighton nr4 7tf", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "58 Albert mws, Headington, Preston CB4 0NQ", "expected": {"first": "58 albert mews headington preston cb4 0nq", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "201 Richmond Wk, Cardiff G7 6WN", "expected": {"first": "201 richmond walk cardiff g7 6wn", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flat 15, 79 Clarence stree., Glasgow EX6 7SW", "expected": {"first": "flat 15 79 clarence street glasgow ex6 7sw", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "225 Cromwell Close, Swansea LE20 3EP", "expected": {"first": "225 cromwell close swansea le20 3ep", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "224 Richmond rw, Sheffield SA18 6DB", "expected": {"first": "224 richmond row sheffield sa18 6db", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "153 Cromwell ave., Clifton, Oxford DE16 5UX", "expected": {"first": "153 cromwell avenue clifton oxford de16 5ux", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "156 Wellington prde., Exeter OX12 9TE", "expected": {"first": "156 wellington parade exeter ox12 9te", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt 4, 230 Windsor Lane, Oxford RG1 2FX", "expected": {"first": "flat 4 230 windsor lane oxford rg1 2fx", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt. 24, 113 Richmond PRDE., Glasgow RG20 1BR", "expected": {"first": "flat 24 113 richmond parade glasgow rg20 1br", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "56 Cromwell Mws., Bristol EX13 4EZ", "expected": {"first": "56 cromwell mews bristol ex13 4ez", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "flt 16, 131 School LANE, Leeds DE18 1DG", "expected": {"first": "flat 16 131 school lane leeds de18 1dg", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "166 Albert rw., Oxford CB2 8NY", "expected": {"first": "166 albert row oxford cb2 8ny", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flat 19, 139 Wellington TSSE, Headington, Durham PR9 7XE", "expected": {"first": "flat 19 139 wellington terrace headington durham pr9 7xe", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "FLT 23, 101 Cromwell Way, Clifton, Bristol OX19 7JZ", "expected": {"first": "flat 23 101 cromwell way clifton bristol ox19 7jz", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "27 Richmond Ter., Swansea EX14 8JR", "expected": {"first": "27 richmond terrace swansea ex14 8jr", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "174 Albert Prde, Chapeltown, Sheffield EH2 4DY", "expected": {"first": "174 albert parade chapeltown sheffield eh2 4dy", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "150 Wellington RW., Exeter EH8 4JH", "expected": {"first": "150 wellington row exeter eh8 4jh", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "140 School Stree., Reading LS4 4WG", "expected": {"first": "140 school street reading ls4 4wg", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "238 Windsor road, Clifton, Glasgow RG18 1AN", "expected": {"first": "238 windsor road clifton glasgow rg18 1an", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "157 Church TER, Swansea DE7 0UE", "expected": {"first": "157 church terrace swansea de7 0ue", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "26 Albert Terrac, Fulwood, Cardiff G19 5YL", "expected": {"first": "26 albert terrace fulwood cardiff g19 5yl", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "flt. 12, 156 Windsor lane, Sheffield NR13 9DB", "expected": {"first": "flat 12 156 windsor lane sheffield nr13 9db", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "154 Nelson DVE, Leeds EH11 4TB", "expected": {"first": "154 nelson drive leeds eh11 4tb", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "135 Chapel Wk., Jericho, Reading DE18 7JR", "expected": {"first": "135 chapel walk jericho reading de18 7jr", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "210 Church GRO, Exeter LS4 1LP", "expected": {"first": "210 church grove exeter ls4 1lp", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "171 Church Drive, Morningside, Bristol G15 2EU", "expected": {"first": "171 church drive morningside bristol g15 2eu", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "flt. 4, 162 Clarence Prd., Heaton, Leeds BN13 6GH", "expected": {"first": "flat 4 162 clarence parade heaton leeds bn13 6gh", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "16 Clarence Rw., Heaton, Durham PR6 8XT", "expected": {"first": "16 clarence row heaton durham pr6 8xt", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "197 Wellington gdns., Clifton, Edinburgh LS3 3SS", "expected": {"first": "197 wellington gardens clifton edinburgh ls3 3ss", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "40 School Dv., Swansea OX2 9UJ", "expected": {"first": "40 school drive swansea ox2 9uj", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "FLT 15, 92 Cromwell AVENUE, Durham DE13 0RX", "expected": {"first": "flat 15 92 cromwell avenue durham de13 0rx", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "179 Clarence close, Jericho, Cambridge OX1 2NW", "expected": {"first": "179 clarence close jericho cambridge ox1 2nw", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "127 Nelson WAY, Morningside, Oxford BS18 4ZZ", "expected": {"first": "127 nelson way morningside oxford bs18 4zz", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt 36, 231 Nelson drive, Heaton, Cardiff LE4 8XD", "expected": {"first": "flat 36 231 nelson drive heaton cardiff le4 8xd", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "203 Chapel roa, Heaton, Derby CF17 4TJ", "expected": {"first": "203 chapel road heaton derby cf17 4tj", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "FLAT 19, 209 Nelson Mws., Clifton, Preston CF2 7AR", "expected": {"first": "flat 19 209 nelson mews clifton preston cf2 7ar", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "7 School Avn, Leicester EX11 2UF", "expected": {"first": "7 school avenue leicester ex11 2uf", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "149 Richmond grve, Jericho, Chester G1 1YJ", "expected": {"first": "149 richmond grove jericho chester g1 1yj", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "1 Windsor mws., Leeds SA14 8ER", "expected": {"first": "1 windsor mews leeds sa14 8er", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "flt 12, 8 School CL., Heaton, Norwich DH18 5SN", "expected": {"first": "flat 12 8 school close heaton norwich dh18 5sn", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "239 Windsor Cl., Fulwood, Swansea DH11 7QD", "expected": {"first": "239 windsor close fulwood swansea dh11 7qd", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "124 Cromwell Avn, Derby CB5 6LB", "expected": {"first": "124 cromwell avenue derby cb5 6lb", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flat 5, 88 Wellington Square, Reading SA11 5PR", "expected": {"first": "flat 5 88 wellington square reading sa11 5pr", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "226 Richmond grdns, Edinburgh BN10 6BF", "expected": {"first": "226 richmond gardens edinburgh bn10 6bf", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "185 Richmond Grove, Swansea SA2 2NW", "expected": {"first": "185 richmond grove swansea sa2 2nw", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "103 Richmond Lane, Reading LE1 6RX", "expected": {"first": "103 richmond lane reading le1 6rx", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "62 Richmond LANE, Chester LS8 4PD", "expected": {"first": "62 richmond lane chester ls8 4pd", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt 40, 249 Wellington plac, Clifton, Chester S9 4RT", "expected": {"first": "flat 40 249 wellington place clifton chester s9 4rt", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "127 Wellington Place, Leicester CH20 9SE", "expected": {"first": "127 wellington place leicester ch20 9se", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "213 Albert PRDE., Swansea SA14 4YY", "expected": {"first": "213 albert parade swansea sa14 4yy", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "1 Richmond TERRAC, Leeds CB6 7LF", "expected": {"first": "1 richmond terrace leeds cb6 7lf", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt 39, 68 Albert Ave, Roath, Sheffield CF20 6FA", "expected": {"first": "flat 39 68 albert avenue roath sheffield cf20 6fa", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "204 Clarence Avenu., Heaton, Leicester CH15 0SH", "expected": {"first": "204 clarence avenue heaton leicester ch15 0sh", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt 37, 223 Wellington STRE., Chapeltown, Swansea EX1 1ZT", "expected": {"first": "flat 37 223 wellington street chapeltown swansea ex1 1zt", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "100 Richmond close, Cardiff SA1 3GA", "expected": {"first": "100 richmond close cardiff sa1 3ga", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt 26, 58 Wellington RD, Headington, Glasgow OX5 8AE", "expected": {"first": "flat 26 58 wellington road headington glasgow ox5 8ae", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "flat 24, 127 Cromwell rw., Heaton, Edinburgh OX15 3FJ", "expected": {"first": "flat 24 127 cromwell row heaton edinburgh ox15 3fj", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "36 Cromwell aven, Preston CB16 4NQ", "expected": {"first": "36 cromwell avenue preston cb16 4nq", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "177 Chapel Stree, Derby BS4 2RW", "expected": {"first": "177 chapel street derby bs4 2rw", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "55 Clarence LANE, Jericho, Brighton DE12 5RE", "expected": {"first": "55 clarence lane jericho brighton de12 5re", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "38 Chapel WLK., Heaton, Leeds CH14 7DR", "expected": {"first": "38 chapel walk heaton leeds ch14 7dr", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "flt 5, 159 School Grdns, Bristol RG10 1RH", "expected": {"first": "flat 5 159 school gardens bristol rg10 1rh", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "25 Nelson Way, Oxford CF5 3ZS", "expected": {"first": "25 nelson way oxford cf5 3zs", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt. 34, 208 Wellington Terrace, Cambridge G3 2UP", "expected": {"first": "flat 34 208 wellington terrace cambridge g3 2up", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "2 School cl, Reading CF16 8YZ", "expected": {"first": "2 school close reading cf16 8yz", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "205 Cromwell Clse., Derby CH7 0HJ", "expected": {"first": "205 cromwell close derby ch7 0hj", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flat 19, 134 Clarence RAOD, Headington, Reading G11 1ZT", "expected": {"first": "flat 19 134 clarence road headington reading g11 1zt", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "200 Albert Way, Chapeltown, Chester LE20 4RU", "expected": {"first": "200 albert way chapeltown chester le20 4ru", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flat 33, 75 School Plc, Chapeltown, Edinburgh G16 9AR", "expected": {"first": "flat 33 75 school place chapeltown edinburgh g16 9ar", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt. 23, 112 School Grds, Clifton, Durham CF15 0BF", "expected": {"first": "flat 23 112 school gardens clifton durham cf15 0bf", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "141 Wellington Terrac., Leicester LE13 7UE", "expected": {"first": "141 wellington terrace leicester le13 7ue", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "54 Church Gdns, Headington, Leicester PR1 1LX", "expected": {"first": "54 church gardens headington leicester pr1 1lx", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "FLAT 5, 56 Nelson Grdns., Derby G16 5HP", "expected": {"first": "flat 5 56 nelson gardens derby g16 5hp", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "150 Wellington Mews, Preston OX3 6LN", "expected": {"first": "150 wellington mews preston ox3 6ln", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "105 School lane, Exeter CB12 7RA", "expected": {"first": "105 school lane exeter cb12 7ra", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "122 Windsor Stree., Cardiff LE16 3SZ", "expected": {"first": "122 windsor street cardiff le16 3sz", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "flt. 13, 19 Wellington drive, Jericho, Leeds EH18 6RR", "expected": {"first": "flat 13 19 wellington drive jericho leeds eh18 6rr", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt. 28, 214 Nelson cres, Chester PR16 2GB", "expected": {"first": "flat 28 214 nelson crescent chester pr16 2gb", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "122 Church Ter, Clifton, Swansea BS13 7YD", "expected": {"first": "122 church terrace clifton swansea bs13 7yd", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "103 School PLACE, Chester BN17 6QN", "expected": {"first": "103 school place chester bn17 6qn", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt. 36, 212 Nelson Pla., Chapeltown, Reading G17 6TD", "expected": {"first": "flat 36 212 nelson place chapeltown reading g17 6td", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt 7, 62 Richmond Prd., Durham CF7 7XD", "expected": {"first": "flat 7 62 richmond parade durham cf7 7xd", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "100 Wellington Mws., Leicester SA7 3RQ", "expected": {"first": "100 wellington mews leicester sa7 3rq", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "4 Albert CLOSE, Cardiff S16 1BX", "expected": {"first": "4 albert close cardiff s16 1bx", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "179 Windsor rw, Chester DE7 2BW", "expected": {"first": "179 windsor row chester de7 2bw", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "42 Chapel Dv., Clifton, Glasgow DE19 8PS", "expected": {"first": "42 chapel drive clifton glasgow de19 8ps", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "flt 8, 139 Albert WAY, Roath, Reading EH3 5TS", "expected": {"first": "flat 8 139 albert way roath reading eh3 5ts", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flat 35, 208 Richmond terrace, Exeter DE7 4SJ", "expected": {"first": "flat 35 208 richmond terrace exeter de7 4sj", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "177 Nelson square, Sheffield CB14 4WT", "expected": {"first": "177 nelson square sheffield cb14 4wt", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flat 14, 117 Chapel DVE., Clifton, Leicester EH13 1EH", "expected": {"first": "flat 14 117 chapel drive clifton leicester eh13 1eh", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "14 Clarence Lane, Fulwood, Cambridge PR5 6HX", "expected": {"first": "14 clarence lane fulwood cambridge pr5 6hx", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "32 Church GARDENS, Edinburgh G14 9GH", "expected": {"first": "32 church gardens edinburgh g14 9gh", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "174 Church WAY, Fulwood, Derby PR2 1HB", "expected": {"first": "174 church way fulwood derby pr2 1hb", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "48 Nelson grdns, Chapeltown, Preston CF16 0TR", "expected": {"first": "48 nelson gardens chapeltown preston cf16 0tr", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "101 Nelson Lane, Derby LE10 4NP", "expected": {"first": "101 nelson lane derby le10 4np", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "flt. 16, 61 Richmond Gdns., Chapeltown, Cardiff CH13 6WH", "expected": {"first": "flat 16 61 richmond gardens chapeltown cardiff ch13 6wh", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "31 Nelson Plac., Reading OX18 0LU", "expected": {"first": "31 nelson place reading ox18 0lu", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "243 Cromwell Avenu, Heaton, Reading S4 5QF", "expected": {"first": "243 cromwell avenue heaton reading s4 5qf", "contains": []}}
+{"fn": "expand_address", "country": "gb", "input": "Flt 23, 224 Richmond grove, Cambridge CB4 3XJ", "expected": {"first": "flat 23 224 richmond grove cambridge cb4 3xj", "contains": []}}

@@ -8,4 +8,6 @@ Data sources
 Every dictionary, template, dataset or model file bundled with postalite is listed here with
 its source, license and retrieval date.
 
-(none yet)
+- crates/postalite-core/data/dictionaries/en/*.txt: abbreviation dictionaries from libpostal
+  (https://github.com/openvenues/libpostal), MIT License, Copyright (c) 2015 openvenues.
+  Retrieved 2026-12-08. Licence text: crates/postalite-core/data/dictionaries/LICENSE.libpostal.

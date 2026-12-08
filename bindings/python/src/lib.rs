@@ -8,9 +8,21 @@ fn normalize_whitespace(text: &str) -> String {
     postalite_core::normalize_whitespace(text)
 }
 
+/// Normalized variants of an address, best first (libpostal's `expand_address` shape).
+#[pyfunction]
+#[pyo3(signature = (text, languages=None))]
+fn expand_address(text: &str, languages: Option<Vec<String>>) -> Vec<String> {
+    let options = postalite_core::ExpandOptions {
+        languages: languages.unwrap_or_default(),
+        ..postalite_core::ExpandOptions::default()
+    };
+    postalite_core::expand_address(text, &options)
+}
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", postalite_core::VERSION)?;
     m.add_function(wrap_pyfunction!(normalize_whitespace, m)?)?;
+    m.add_function(wrap_pyfunction!(expand_address, m)?)?;
     Ok(())
 }

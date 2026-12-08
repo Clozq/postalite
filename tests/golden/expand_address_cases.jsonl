@@ -1,0 +1,50 @@
+{"fn": "expand_address", "input": "123 Main St", "expected": {"first": "123 main street", "contains": ["123 main saint"]}}
+{"fn": "expand_address", "input": "12 St Johns Rd", "expected": {"first": "12 saint johns road", "contains": ["12 street johns road"]}}
+{"fn": "expand_address", "input": "100 5th St", "expected": {"first": "100 5th street", "contains": []}}
+{"fn": "expand_address", "input": "St Marys Pl", "expected": {"first": "saint marys place", "contains": []}}
+{"fn": "expand_address", "input": "Church St, Oxford", "expected": {"first": "church street oxford", "contains": []}}
+{"fn": "expand_address", "input": "45 Oak Dr", "expected": {"first": "45 oak drive", "contains": ["45 oak doctor"]}}
+{"fn": "expand_address", "input": "123 Dr Martin Luther King Jr Blvd", "expected": {"first": "123 doctor martin luther king jr boulevard", "contains": []}}
+{"fn": "expand_address", "input": "123 N Main St", "expected": {"first": "123 north main street", "contains": ["123 n main street"]}}
+{"fn": "expand_address", "input": "1600 Pennsylvania Ave NW", "expected": {"first": "1600 pennsylvania avenue northwest", "contains": ["1600 pennsylvania avenue nw"]}}
+{"fn": "expand_address", "input": "500 S. Broadway", "expected": {"first": "500 south broadway", "contains": []}}
+{"fn": "expand_address", "input": "10 E 42nd St", "expected": {"first": "10 east 42nd street", "contains": []}}
+{"fn": "expand_address", "input": "Apt N", "expected": {"first": "apartment n", "contains": []}}
+{"fn": "expand_address", "input": "123 Main St Apt 4B", "expected": {"first": "123 main street apartment 4b", "contains": ["123 main street apt 4b"]}}
+{"fn": "expand_address", "input": "350 5th Ave Fl 34", "expected": {"first": "350 5th avenue floor 34", "contains": []}}
+{"fn": "expand_address", "input": "200 Market St Ste 1200", "expected": {"first": "200 market street suite 1200", "contains": []}}
+{"fn": "expand_address", "input": "Flat 3, 12 Church Rd, Leeds LS6 2AB", "expected": {"first": "flat 3 12 church road leeds ls6 2ab", "contains": []}}
+{"fn": "expand_address", "input": "P.O. Box 12", "expected": {"first": "post office box 12", "contains": []}}
+{"fn": "expand_address", "input": "PO Box 4521, Austin, TX 78701", "expected": {"first": "post office box 4521 austin texas 78701", "contains": ["post office box 4521 austin tx 78701"]}}
+{"fn": "expand_address", "input": "Unit 7, 40 Station Rd", "expected": {"first": "unit 7 40 station road", "contains": []}}
+{"fn": "expand_address", "input": "123 Main St #4", "expected": {"first": "123 main street 4", "contains": []}}
+{"fn": "expand_address", "input": "Hartford CT 06103", "expected": {"first": "hartford connecticut 06103", "contains": ["hartford ct 06103"]}}
+{"fn": "expand_address", "input": "Miami FL 33101", "expected": {"first": "miami florida 33101", "contains": []}}
+{"fn": "expand_address", "input": "Springfield, IL 62704", "expected": {"first": "springfield illinois 62704", "contains": ["springfield il 62704"]}}
+{"fn": "expand_address", "input": "1600 Pennsylvania Ave NW, Washington, DC 20500", "expected": {"first": "1600 pennsylvania avenue northwest washington district of columbia 20500", "contains": []}}
+{"fn": "expand_address", "input": "Sydney NSW 2000", "expected": {"first": "sydney new south wales 2000", "contains": []}}
+{"fn": "expand_address", "input": "Toronto ON M5V 2T6", "expected": {"first": "toronto ontario m5v 2t6", "contains": []}}
+{"fn": "expand_address", "input": "4 Kings Cres", "expected": {"first": "4 kings crescent", "contains": []}}
+{"fn": "expand_address", "input": "9 Albert Gdns", "expected": {"first": "9 albert gardens", "contains": []}}
+{"fn": "expand_address", "input": "22 Park Ln", "expected": {"first": "22 park lane", "contains": []}}
+{"fn": "expand_address", "input": "7 Mill Cl", "expected": {"first": "7 mill close", "contains": []}}
+{"fn": "expand_address", "input": "221B BAKER STREET", "expected": {"first": "221b baker street", "contains": []}}
+{"fn": "expand_address", "input": "St. Mary's Rd.", "expected": {"first": "saint marys road", "contains": []}}
+{"fn": "expand_address", "input": "Champs-Élysées", "expected": {"first": "champs elysees", "contains": []}}
+{"fn": "expand_address", "input": "Straße der Pariser Kommune 1", "expected": {"first": "strasse der pariser kommune 1", "contains": []}}
+{"fn": "expand_address", "input": "１２３ Ｍａｉｎ Ｓｔ", "expected": {"first": "123 main street", "contains": []}}
+{"fn": "expand_address", "input": "12-14 High St", "expected": {"first": "12-14 high street", "contains": []}}
+{"fn": "expand_address", "input": "O'Neil Ave", "expected": {"first": "oneil avenue", "contains": []}}
+{"fn": "expand_address", "input": "Smith & Sons, 5 Mill Rd", "expected": {"first": "smith & sons 5 mill road", "contains": []}}
+{"fn": "expand_address", "input": "10 Downing Street, London SW1A 2AA", "expected": {"first": "10 downing street london sw1a 2aa", "contains": []}}
+{"fn": "expand_address", "input": "hello world", "expected": {"first": "hello world", "contains": []}}
+{"fn": "expand_address", "input": "", "expected": {"first": "", "contains": []}}
+{"fn": "expand_address", "input": "   ", "expected": {"first": "", "contains": []}}
+{"fn": "expand_address", "input": ",.;:!?", "expected": {"first": "", "contains": []}}
+{"fn": "expand_address", "input": "📦📦", "expected": {"first": "", "contains": []}}
+{"fn": "expand_address", "input": "123 Main St Apt#4", "expected": {"first": "123 main street apartment 4", "contains": []}}
+{"fn": "expand_address", "input": "200 Market St Ste#200", "expected": {"first": "200 market street suite 200", "contains": []}}
+{"fn": "expand_address", "input": "Unit#5, 40 Station Rd", "expected": {"first": "unit 5 40 station road", "contains": []}}
+{"fn": "expand_address", "input": "12 S.Main St", "expected": {"first": "12 south main street", "contains": []}}
+{"fn": "expand_address", "input": "N.Main St", "expected": {"first": "north main street", "contains": []}}
+{"fn": "expand_address", "input": "P.O.Box 7", "expected": {"first": "post office box 7", "contains": []}}

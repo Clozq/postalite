@@ -28,3 +28,14 @@ def test_every_package_ships_license_and_notice(root: Path) -> None:
     for package in [root, root / "crates/postalite-core"]:
         for name in ["LICENSE", "NOTICE"]:
             assert (package / name).is_file(), f"{package.name} is missing {name}"
+
+
+def test_dictionaries_carry_provenance(root: Path) -> None:
+    files = sorted((root / "crates/postalite-core/data/dictionaries/en").glob("*.txt"))
+    assert files
+    for f in files:
+        head = f.read_text(encoding="utf-8").splitlines()[:2]
+        assert head[0].startswith("# source: https://github.com/openvenues/libpostal/"), f.name
+        assert "MIT" in head[1], f.name
+    assert (root / "crates/postalite-core/data/dictionaries/LICENSE.libpostal").is_file()
+    assert "libpostal" in (root / "NOTICE").read_text(encoding="utf-8")

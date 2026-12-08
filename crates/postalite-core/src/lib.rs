@@ -6,6 +6,12 @@
 // Core logic never needs unsafe; bindings may (generated FFI glue), so the ban is per crate.
 #![forbid(unsafe_code)]
 
+pub mod clean;
+pub mod dictionary;
+mod expand;
+
+pub use expand::{expand_address, ExpandOptions};
+
 /// The library version, shared by every binding.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 

@@ -1,0 +1,18 @@
+# source: https://github.com/openvenues/libpostal/blob/25099c506612b34b23b1bfe286ca6321fcf06f35/resources/dictionaries/en/unit_types_standalone.txt
+# license: MIT, Copyright (c) 2015 openvenues (see crates/postalite-core/data/dictionaries/LICENSE.libpostal); retrieved 2026-12-08; unmodified below
+front|frnt
+garage|grge
+lobby|lby|lbby
+lower left|lower l|lwr l
+lower right|lower r|lwr r
+maisonette|msnt
+penthouse|pths|ph|pent house
+rear
+rear lower|rear lwr
+side|sd
+top floor left|tfl|t f l|t.f.l|t / f / l
+top floor right|tfr|t f r|t.f.r|t / f / r
+top left|tl|t l|t.l|t / l
+top right|tr|t r|t.r|t / r
+upper left|upper l|upr left|uppr left|upr l|uppr l
+upper right|upper r|upr right|uppr right|upr r|uppr r

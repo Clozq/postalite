@@ -1,0 +1,7 @@
+# source: https://github.com/openvenues/libpostal/blob/25099c506612b34b23b1bfe286ca6321fcf06f35/resources/dictionaries/en/qualifiers.txt
+# license: MIT, Copyright (c) 2015 openvenues (see crates/postalite-core/data/dictionaries/LICENSE.libpostal); retrieved 2026-12-08; unmodified below
+block|blk|bl|blck
+quadrant|qd|quad
+section|sec|sect|sxn
+township|twp|tshp
+village|vil|vge|vill|villag|villg|vlg|vlge|vllg|vl
