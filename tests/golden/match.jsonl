@@ -1,0 +1,44 @@
+{"fn": "match", "a": "123 Main Street, Springfield, IL 62704", "b": "123 Main St, Springfield, IL 62704", "expected": "same"}
+{"fn": "match", "a": "123 Main Street, Springfield, IL 62704", "b": "123 main st springfield illinois 62704-1234", "expected": "same"}
+{"fn": "match", "a": "123 Main Street, Springfield, IL 62704", "b": "125 Main Street, Springfield, IL 62704", "expected": "different"}
+{"fn": "match", "a": "500 N Michigan Ave Apt 4B, Chicago, IL 60611", "b": "500 North Michigan Avenue #4B, Chicago, IL 60611", "expected": "same"}
+{"fn": "match", "a": "500 N Michigan Ave Apt 4B, Chicago, IL 60611", "b": "500 N Michigan Ave Apt 5C, Chicago, IL 60611", "expected": "different"}
+{"fn": "match", "a": "500 N Michigan Ave Apt 4B, Chicago, IL 60611", "b": "500 N Michigan Ave, Chicago, IL 60611", "expected": "unsure"}
+{"fn": "match", "a": "1600 Pennsylvania Ave NW, Washington, DC 20500", "b": "1600 Pennsylvania Avenue Northwest, Washington, DC 20500", "expected": "same"}
+{"fn": "match", "a": "350 5th Ave, New York, NY 10118", "b": "350 Madison Ave, New York, NY 10017", "expected": "different"}
+{"fn": "match", "a": "PO Box 123, Austin, TX 78701", "b": "P.O. Box 123, Austin, Texas 78701", "expected": "same"}
+{"fn": "match", "a": "PO Box 123, Austin, TX 78701", "b": "PO Box 124, Austin, TX 78701", "expected": "different"}
+{"fn": "match", "a": "10 Downing Street, London, SW1A 2AA", "b": "10 downing st london sw1a2aa", "expected": "same"}
+{"fn": "match", "a": "10 Downing Street, London, SW1A 2AA", "b": "11 Downing Street, London, SW1A 2AB", "expected": "different"}
+{"fn": "match", "a": "Flat 3, 12 High Street, Cambridge, CB2 1TN", "b": "Flat 3 12 High St Cambridge CB2 1TN", "expected": "same"}
+{"fn": "match", "a": "Flat 3, 12 High Street, Cambridge, CB2 1TN", "b": "Flat 4, 12 High Street, Cambridge, CB2 1TN", "expected": "different"}
+{"fn": "match", "a": "221B Baker Street, London, NW1 6XE", "b": "221B Baker St, London NW1 6XE", "expected": "same"}
+{"fn": "match", "a": "24 Sussex Drive, Ottawa, ON K1M 1M4", "b": "24 Sussex Dr, Ottawa, Ontario K1M1M4", "country": "CA", "expected": "same"}
+{"fn": "match", "a": "24 Sussex Drive, Ottawa, ON K1M 1M4", "b": "26 Sussex Drive, Ottawa, ON K1M 1M4", "country": "CA", "expected": "different"}
+{"fn": "match", "a": "1200 rue Sherbrooke Ouest, Montréal, QC H3A 1H6", "b": "1200 Rue Sherbrooke Ouest, Montreal, Quebec H3A 1H6", "country": "CA", "expected": "same"}
+{"fn": "match", "a": "Unit 5, 100 King Street West, Toronto, ON M5X 1A9", "b": "Unit 7, 100 King Street West, Toronto, ON M5X 1A9", "country": "CA", "expected": "different"}
+{"fn": "match", "a": "Unit 5, 15 Hargrave Street, Scullin ACT 2614", "b": "Unit 5 15 Hargrave St Scullin ACT 2614", "expected": "same"}
+{"fn": "match", "a": "Unit 5, 15 Hargrave Street, Scullin ACT 2614", "b": "Unit 6, 15 Hargrave Street, Scullin ACT 2614", "expected": "different"}
+{"fn": "match", "a": "10 Smith St, Fitzroy VIC 3065", "b": "10 Smith Street, Fitzroy, Victoria 3065", "country": "AU", "expected": "same"}
+{"fn": "match", "a": "10 Smith St, Fitzroy VIC 3065", "b": "12 Smith St, Fitzroy VIC 3065", "country": "AU", "expected": "different"}
+{"fn": "match", "a": "Hauptstraße 5, 10115 Berlin", "b": "Hauptstraße 5, 10115 Berlin", "country": "DE", "expected": "same"}
+{"fn": "match", "a": "Hauptstraße 5, 10115 Berlin", "b": "hauptstrasse 5 10115 berlin", "country": "DE", "expected": "same"}
+{"fn": "match", "a": "Hauptstraße 5, 10115 Berlin", "b": "Hauptstraße 7, 10115 Berlin", "country": "DE", "expected": "different"}
+{"fn": "match", "a": "Unter den Linden 77, 10117 Berlin", "b": "Friedrichstraße 77, 10117 Berlin", "country": "DE", "expected": "different"}
+{"fn": "match", "a": "12 Rue de Rivoli, 75001 Paris", "b": "12 rue de rivoli 75001 paris", "country": "FR", "expected": "same"}
+{"fn": "match", "a": "12 Rue de Rivoli, 75001 Paris", "b": "14 Rue de Rivoli, 75001 Paris", "country": "FR", "expected": "different"}
+{"fn": "match", "a": "55 Rue du Faubourg Saint-Honoré, 75008 Paris", "b": "55 Rue du Faubourg Saint Honore, 75008 Paris", "country": "FR", "expected": "same"}
+{"fn": "match", "a": "Calle Mayor 3, 28013 Madrid", "b": "calle mayor 3, 28013 madrid", "country": "ES", "expected": "same"}
+{"fn": "match", "a": "Calle Mayor 3, 28013 Madrid", "b": "Calle Mayor 5, 28013 Madrid", "country": "ES", "expected": "different"}
+{"fn": "match", "a": "Avenida de la Constitución 21, 41004 Sevilla", "b": "Avenida de la Constitucion 21, 41004 Sevilla", "country": "ES", "expected": "same"}
+{"fn": "match", "a": "Via Roma 10, Cotignola", "b": "via roma 10 cotignola", "country": "IT", "expected": "same"}
+{"fn": "match", "a": "Via Roma 10, Cotignola", "b": "Via Roma 12, Cotignola", "country": "IT", "expected": "different"}
+{"fn": "match", "a": "Via del Corso 123, Roma", "b": "Via Nazionale 123, Roma", "country": "IT", "expected": "different"}
+{"fn": "match", "a": "Avenida Paulista, 1578, Bela Vista, São Paulo SP, 01310-200", "b": "Avenida Paulista 1578, Bela Vista, Sao Paulo, SP, 01310200", "country": "BR", "expected": "same"}
+{"fn": "match", "a": "Avenida Paulista, 1578, São Paulo SP, 01310-200", "b": "Avenida Paulista, 1580, São Paulo SP, 01310-200", "country": "BR", "expected": "different"}
+{"fn": "match", "a": "Rua Augusta, 500, São Paulo, 01305-000", "b": "rua augusta 500 sao paulo 01305-000", "country": "BR", "expected": "same"}
+{"fn": "match", "a": "42, MG Road, Bengaluru, Karnataka 560001", "b": "42 MG Road, Bengaluru 560001", "country": "IN", "expected": "same"}
+{"fn": "match", "a": "42, MG Road, Bengaluru, Karnataka 560001", "b": "44, MG Road, Bengaluru, Karnataka 560001", "country": "IN", "expected": "different"}
+{"fn": "match", "a": "12, Park Street, Kolkata, 700016", "b": "12 Park Street Kolkata 700016", "country": "IN", "expected": "same"}
+{"fn": "match", "a": "", "b": "123 Main St, Springfield, IL 62704", "expected": "unsure"}
+{"fn": "match", "a": "!!!", "b": "???", "expected": "unsure"}

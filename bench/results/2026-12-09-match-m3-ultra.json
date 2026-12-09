@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-09",
+  "label": "m3-ultra",
+  "postalite": "0.0.1",
+  "machine": {
+    "cpu": "arm",
+    "python": "3.12.12"
+  },
+  "pairs": {
+    "count": 9159,
+    "sha256": "59fffc8a85fb0ea3242478c76b0dfeccc659df2035740c40e832812ac302690d",
+    "dev": 4554,
+    "test": 4605
+  },
+  "threshold": 0.7,
+  "test": {
+    "precision": 1.0,
+    "recall": 0.9815,
+    "tp": 1485,
+    "fp": 0,
+    "fn": 28
+  },
+  "dev": {
+    "precision": 1.0,
+    "recall": 0.9866,
+    "tp": 1467,
+    "fp": 0,
+    "fn": 20
+  },
+  "per_country": {
+    "AU": {
+      "precision": 1.0,
+      "recall": 0.9875,
+      "tp": 158,
+      "fp": 0,
+      "fn": 2
+    },
+    "BR": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 142,
+      "fp": 0,
+      "fn": 0
+    },
+    "CA": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 149,
+      "fp": 0,
+      "fn": 0
+    },
+    "DE": {
+      "precision": 1.0,
+      "recall": 0.9673,
+      "tp": 148,
+      "fp": 0,
+      "fn": 5
+    },
+    "ES": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 149,
+      "fp": 0,
+      "fn": 0
+    },
+    "FR": {
+      "precision": 1.0,
+      "recall": 0.9557,
+      "tp": 151,
+      "fp": 0,
+      "fn": 7
+    },
+    "GB": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 158,
+      "fp": 0,
+      "fn": 0
+    },
+    "IN": {
+      "precision": 1.0,
+      "recall": 0.9116,
+      "tp": 134,
+      "fp": 0,
+      "fn": 13
+    },
+    "IT": {
+      "precision": 1.0,
+      "recall": 0.9933,
+      "tp": 148,
+      "fp": 0,
+      "fn": 1
+    },
+    "US": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 148,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "decisive_mismatches_called_same": 0,
+  "dedupe": {
+    "addresses": 100000,
+    "seconds": 1.86,
+    "duplicate_groups": 16853,
+    "groups_kept_together": 0.9923,
+    "clusters": 76832
+  }
+}

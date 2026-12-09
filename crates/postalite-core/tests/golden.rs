@@ -1,7 +1,8 @@
 //! Runs every case in `tests/golden/*.jsonl` against the core.
 
 use postalite_core::{
-    expand_address, normalize_whitespace, parse_address, ExpandOptions, ParseOptions,
+    expand_address, match_addresses, normalize_whitespace, parse_address, ExpandOptions,
+    MatchOptions, ParseOptions,
 };
 use serde::Deserialize;
 use std::fs;
@@ -11,7 +12,12 @@ use std::path::PathBuf;
 struct Case {
     #[serde(rename = "fn")]
     function: String,
+    #[serde(default)]
     input: String,
+    #[serde(default)]
+    a: String,
+    #[serde(default)]
+    b: String,
     #[serde(default)]
     country: Option<String>,
     expected: serde_json::Value,
@@ -92,6 +98,24 @@ fn golden() {
                     serde_json::from_value(case.expected.clone()).unwrap_or_default();
                 if got != want {
                     failures.push(format!("{at} {:?}: got {got:?}", case.input));
+                }
+            }
+            "match" => {
+                let options = MatchOptions {
+                    country: case.country.clone(),
+                    ..MatchOptions::default()
+                };
+                let got = match_addresses(&case.a, &case.b, &options);
+                let flipped = match_addresses(&case.b, &case.a, &options);
+                let want = case.expected.as_str().unwrap_or_default();
+                if got.verdict.as_str() != want || flipped.verdict != got.verdict {
+                    failures.push(format!(
+                        "{at} {:?} vs {:?}: got {} (flipped {})",
+                        case.a,
+                        case.b,
+                        got.verdict.as_str(),
+                        flipped.verdict.as_str()
+                    ));
                 }
             }
             other => failures.push(format!("{at}: unknown fn {other}")),

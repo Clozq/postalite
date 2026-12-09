@@ -17,3 +17,12 @@ def test_parse_address(case: dict[str, object]) -> None:
     expected = [tuple(pair) for pair in case["expected"]]  # type: ignore[attr-defined]
     country = str(case["country"]) if case.get("country") else None
     assert postalite.parse_address(str(case["input"]), country=country) == expected
+
+
+@pytest.mark.parametrize("case", cases("match.jsonl"), ids=lambda c: f"{c['a']!r} vs {c['b']!r}")
+def test_match(case: dict[str, object]) -> None:
+    assert case["fn"] == "match"
+    country = str(case["country"]) if case.get("country") else None
+    a, b = str(case["a"]), str(case["b"])
+    assert postalite.match(a, b, country=country).verdict == case["expected"]
+    assert postalite.match(b, a, country=country).verdict == case["expected"]

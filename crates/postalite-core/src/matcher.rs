@@ -1,0 +1,715 @@
+//! `match_addresses` and `dedupe`: are two addresses the same place?
+//!
+//! Both addresses are parsed, each component is normalized (dictionary expansion for streets and
+//! house names, designators dropped from units, light cleaning for the rest), and the components
+//! are compared one by one. A house number, unit or PO box that differs, or a clearly different
+//! street, is decisive: the verdict is `Different`. Otherwise agreeing and differing components add up to a score, and the verdict
+//! is `Same`, `Different` or `Unsure`.
+
+use crate::clean::clean;
+use crate::expand::{expand_address, ExpandOptions};
+use crate::parser::{parse_address, ParseOptions};
+use std::collections::HashMap;
+
+/// The verdict on a pair of addresses.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    Same,
+    Different,
+    Unsure,
+}
+
+impl Verdict {
+    /// `"same"`, `"different"` or `"unsure"`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Verdict::Same => "same",
+            Verdict::Different => "different",
+            Verdict::Unsure => "unsure",
+        }
+    }
+}
+
+/// How one component compared.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Outcome {
+    /// Equal after normalization.
+    Agree,
+    /// Close (a typo, a missing word, a nearby postcode); weaker agreement.
+    Similar,
+    /// Present on both sides and different.
+    Differ,
+    /// Present on one side only.
+    OneSided,
+}
+
+impl Outcome {
+    /// `"agree"`, `"similar"`, `"differ"` or `"one_sided"`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Outcome::Agree => "agree",
+            Outcome::Similar => "similar",
+            Outcome::Differ => "differ",
+            Outcome::OneSided => "one_sided",
+        }
+    }
+}
+
+/// One line of the explanation: a component, how it compared, and the two normalized values
+/// (empty when that side has none).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Reason {
+    pub component: String,
+    pub outcome: Outcome,
+    pub left: String,
+    pub right: String,
+}
+
+/// The answer for one pair.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MatchResult {
+    pub verdict: Verdict,
+    /// 0 (certainly different) to 1 (certainly the same).
+    pub score: f32,
+    pub reasons: Vec<Reason>,
+}
+
+/// Options for [`match_addresses`] and [`dedupe`].
+#[derive(Clone, Debug)]
+pub struct MatchOptions {
+    /// Country hint for the parser (ISO code, any case), as in [`ParseOptions`].
+    pub country: Option<String>,
+    /// A score at or above this, with the street and the place agreeing, is `Same`.
+    pub same_threshold: f32,
+    /// A score below this is `Different`.
+    pub different_threshold: f32,
+}
+
+impl Default for MatchOptions {
+    fn default() -> Self {
+        Self {
+            country: None,
+            same_threshold: DEFAULT_SAME_THRESHOLD,
+            different_threshold: DEFAULT_DIFFERENT_THRESHOLD,
+        }
+    }
+}
+
+/// Default thresholds. The `same` threshold is the one bench/match_report.py tunes on the pair
+/// set's dev half (the lowest in 0.70-1.00 reaching precision 0.99); the structural rules
+/// (decisive components, street and place agreeing, no one-sided unit) do most of the work.
+pub const DEFAULT_SAME_THRESHOLD: f32 = 0.70;
+pub const DEFAULT_DIFFERENT_THRESHOLD: f32 = 0.5;
+
+/// A parsed address with its components normalized for comparison.
+#[derive(Clone, Debug, Default)]
+pub struct Normalized {
+    /// One normalized value per label; roads and house names may have several expansions.
+    parts: HashMap<String, Vec<String>>,
+}
+
+/// Components compared, with their weight in the score.
+const WEIGHTS: [(&str, f32); 9] = [
+    ("house_number", 3.0),
+    ("road", 3.0),
+    ("unit", 2.0),
+    ("po_box", 3.0),
+    ("house", 1.0),
+    ("postcode", 2.0),
+    ("suburb", 0.5),
+    ("city", 1.5),
+    ("state", 0.5),
+];
+/// A difference in one of these means two different places, whatever else agrees.
+const DECISIVE: [&str; 3] = ["house_number", "unit", "po_box"];
+/// Components whose clear difference (not a typo or a missing word) is also decisive: the same
+/// number on another street is another place.
+const DECISIVE_WHEN_CLEAR: [&str; 1] = ["road"];
+/// Expansions kept per road or house name.
+const MAX_EXPANSIONS: usize = 4;
+/// Blocks larger than this are keys too common to tell anything; their pairs are skipped.
+const MAX_BLOCK: usize = 200;
+
+fn compact(text: &str) -> String {
+    clean(text, true)
+        .chars()
+        .filter(|c| c.is_alphanumeric())
+        .collect()
+}
+
+/// Drops unit designators and spaces: "Apt 4B" and "#4b" both become "4b".
+fn unit_value(text: &str) -> String {
+    const WORDS: [&str; 18] = [
+        "apt",
+        "apartment",
+        "unit",
+        "ste",
+        "suite",
+        "flat",
+        "fl",
+        "floor",
+        "rm",
+        "room",
+        "bldg",
+        "building",
+        "no",
+        "number",
+        "apto",
+        "sala",
+        "u",
+        "appartement",
+    ];
+    clean(text, true)
+        .split(' ')
+        .filter(|w| !WORDS.contains(w))
+        .collect::<Vec<_>>()
+        .join("")
+}
+
+fn digits(text: &str) -> String {
+    text.chars().filter(char::is_ascii_digit).collect()
+}
+
+/// Region names to the codes people also write, so "Texas" and "TX" agree (US, CA, AU, BR).
+fn region_code(state: &str) -> String {
+    const REGIONS: [(&str, &str); 96] = [
+        ("alabama", "al"),
+        ("alaska", "ak"),
+        ("arizona", "az"),
+        ("arkansas", "ar"),
+        ("california", "ca"),
+        ("colorado", "co"),
+        ("connecticut", "ct"),
+        ("delaware", "de"),
+        ("district of columbia", "dc"),
+        ("florida", "fl"),
+        ("georgia", "ga"),
+        ("hawaii", "hi"),
+        ("idaho", "id"),
+        ("illinois", "il"),
+        ("indiana", "in"),
+        ("iowa", "ia"),
+        ("kansas", "ks"),
+        ("kentucky", "ky"),
+        ("louisiana", "la"),
+        ("maine", "me"),
+        ("maryland", "md"),
+        ("massachusetts", "ma"),
+        ("michigan", "mi"),
+        ("minnesota", "mn"),
+        ("mississippi", "ms"),
+        ("missouri", "mo"),
+        ("montana", "mt"),
+        ("nebraska", "ne"),
+        ("nevada", "nv"),
+        ("new hampshire", "nh"),
+        ("new jersey", "nj"),
+        ("new mexico", "nm"),
+        ("new york", "ny"),
+        ("north carolina", "nc"),
+        ("north dakota", "nd"),
+        ("ohio", "oh"),
+        ("oklahoma", "ok"),
+        ("oregon", "or"),
+        ("pennsylvania", "pa"),
+        ("rhode island", "ri"),
+        ("south carolina", "sc"),
+        ("south dakota", "sd"),
+        ("tennessee", "tn"),
+        ("texas", "tx"),
+        ("utah", "ut"),
+        ("vermont", "vt"),
+        ("virginia", "va"),
+        ("washington", "wa"),
+        ("west virginia", "wv"),
+        ("wisconsin", "wi"),
+        ("wyoming", "wy"),
+        ("puerto rico", "pr"),
+        ("alberta", "ab"),
+        ("british columbia", "bc"),
+        ("manitoba", "mb"),
+        ("new brunswick", "nb"),
+        ("newfoundland and labrador", "nl"),
+        ("nova scotia", "ns"),
+        ("ontario", "on"),
+        ("prince edward island", "pe"),
+        ("quebec", "qc"),
+        ("saskatchewan", "sk"),
+        ("northwest territories", "nt"),
+        ("nunavut", "nu"),
+        ("yukon", "yt"),
+        ("new south wales", "nsw"),
+        ("victoria", "vic"),
+        ("queensland", "qld"),
+        ("western australia", "wa"),
+        ("south australia", "sa"),
+        ("tasmania", "tas"),
+        ("australian capital territory", "act"),
+        ("northern territory", "nt"),
+        ("acre", "ac"),
+        ("alagoas", "al"),
+        ("amapa", "ap"),
+        ("amazonas", "am"),
+        ("bahia", "ba"),
+        ("ceara", "ce"),
+        ("distrito federal", "df"),
+        ("espirito santo", "es"),
+        ("goias", "go"),
+        ("maranhao", "ma"),
+        ("mato grosso", "mt"),
+        ("mato grosso do sul", "ms"),
+        ("minas gerais", "mg"),
+        ("para", "pa"),
+        ("paraiba", "pb"),
+        ("parana", "pr"),
+        ("pernambuco", "pe"),
+        ("piaui", "pi"),
+        ("rio de janeiro", "rj"),
+        ("rio grande do norte", "rn"),
+        ("rio grande do sul", "rs"),
+        ("sao paulo", "sp"),
+        ("santa catarina", "sc"),
+    ];
+    REGIONS
+        .iter()
+        .find(|(name, _)| *name == state)
+        .map_or_else(|| state.to_string(), |(_, code)| (*code).to_string())
+}
+
+fn normalize(label: &str, value: &str) -> Vec<String> {
+    let one = |s: String| if s.is_empty() { Vec::new() } else { vec![s] };
+    match label {
+        "road" | "house" => {
+            let options = ExpandOptions {
+                max: MAX_EXPANSIONS,
+                ..ExpandOptions::default()
+            };
+            expand_address(value, &options)
+        }
+        "unit" => one(unit_value(value)),
+        "po_box" => one(digits(value)),
+        "postcode" => {
+            let c = compact(value);
+            // A ZIP+4 is the same place as its ZIP.
+            if c.len() == 9 && c.chars().all(|ch| ch.is_ascii_digit()) {
+                one(c[..5].to_string())
+            } else {
+                one(c)
+            }
+        }
+        "house_number" => one(compact(value)),
+        "state" => one(region_code(&clean(value, true))),
+        _ => one(clean(value, true)),
+    }
+}
+
+impl Normalized {
+    /// Parses `text` (with an optional country hint) and normalizes each component.
+    pub fn new(text: &str, country: Option<&str>) -> Normalized {
+        let options = ParseOptions {
+            language: None,
+            country: country.map(str::to_string),
+        };
+        let mut parts: HashMap<String, Vec<String>> = HashMap::new();
+        for (value, label) in parse_address(text, &options) {
+            let norm = normalize(&label, &value);
+            if norm.is_empty() {
+                continue;
+            }
+            match parts.get_mut(&label) {
+                // A repeated label (rare) keeps the first value.
+                Some(_) => {}
+                None => {
+                    parts.insert(label, norm);
+                }
+            }
+        }
+        Normalized { parts }
+    }
+
+    /// The best normalized value of `label`, if the address has one.
+    pub fn get(&self, label: &str) -> Option<&str> {
+        self.parts
+            .get(label)
+            .and_then(|v| v.first())
+            .map(String::as_str)
+    }
+
+    fn all(&self, label: &str) -> &[String] {
+        self.parts.get(label).map_or(&[], Vec::as_slice)
+    }
+
+    fn is_empty(&self) -> bool {
+        self.parts.is_empty()
+    }
+
+    /// Keys a matching address shares with this one, for blocking in `dedupe`.
+    fn blocking_keys(&self) -> Vec<String> {
+        let number = self
+            .get("house_number")
+            .or(self.get("po_box"))
+            .unwrap_or("");
+        let mut keys = Vec::new();
+        if let Some(pc) = self.get("postcode") {
+            keys.push(format!("p|{pc}|{number}"));
+        }
+        if let Some(city) = self.get("city") {
+            keys.push(format!("c|{city}|{number}"));
+        }
+        if let Some(word) = self
+            .get("road")
+            .and_then(|r| r.split(' ').max_by_key(|w| w.len()))
+        {
+            keys.push(format!("r|{word}|{number}"));
+        }
+        keys
+    }
+}
+
+/// Similarity of two strings in [0, 1]: 1 - edit distance / longer length, where swapping two
+/// neighbouring characters counts as one edit (the commonest typo).
+fn similarity(a: &str, b: &str) -> f32 {
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+    let longest = a.len().max(b.len());
+    if longest == 0 {
+        return 1.0;
+    }
+    // Optimal string alignment distance, three rolling rows.
+    let mut before: Vec<usize> = vec![0; b.len() + 1];
+    let mut prev: Vec<usize> = (0..=b.len()).collect();
+    let mut cur = vec![0; b.len() + 1];
+    for i in 1..=a.len() {
+        cur[0] = i;
+        for j in 1..=b.len() {
+            let cost = usize::from(a[i - 1] != b[j - 1]);
+            let mut d = (prev[j] + 1).min(cur[j - 1] + 1).min(prev[j - 1] + cost);
+            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                d = d.min(before[j - 2] + 1);
+            }
+            cur[j] = d;
+        }
+        std::mem::swap(&mut before, &mut prev);
+        std::mem::swap(&mut prev, &mut cur);
+    }
+    1.0 - prev[b.len()] as f32 / longest as f32
+}
+
+/// The best similarity between any expansion of `a` and any of `b`, spaces ignored.
+fn best_similarity(a: &[String], b: &[String]) -> f32 {
+    let mut best = 0f32;
+    for x in a {
+        for y in b {
+            best = best.max(similarity(&x.replace(' ', ""), &y.replace(' ', "")));
+        }
+    }
+    best
+}
+
+/// True when every word of the shorter value appears in the longer ("main" in "main street").
+fn words_contained(a: &str, b: &str) -> bool {
+    let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
+    let long: Vec<&str> = long.split(' ').collect();
+    let short: Vec<&str> = short.split(' ').collect();
+    short.len() < long.len() && short.iter().all(|w| long.contains(w))
+}
+
+fn compare(label: &str, a: &[String], b: &[String]) -> Outcome {
+    if a.iter().any(|x| b.contains(x)) {
+        return Outcome::Agree;
+    }
+    if DECISIVE.contains(&label) {
+        return Outcome::Differ;
+    }
+    let (x, y) = (&a[0], &b[0]);
+    match label {
+        "road" | "city" | "house" | "suburb" => {
+            if digits(x) == digits(y) && (best_similarity(a, b) >= 0.85 || words_contained(x, y)) {
+                Outcome::Similar
+            } else {
+                Outcome::Differ
+            }
+        }
+        "postcode" if similarity(x, y) >= 0.8 => Outcome::Similar,
+        _ => Outcome::Differ,
+    }
+}
+
+/// True when two differing streets are plainly different streets, not a typo: the numbers in
+/// their names differ ("Route 22", "Route 23"), or they share little.
+fn clearly_different(a: &[String], b: &[String]) -> bool {
+    let (x, y) = (&a[0], &b[0]);
+    digits(x) != digits(y) || (best_similarity(a, b) < 0.6 && !words_contained(x, y))
+}
+
+/// Compares two normalized addresses.
+pub fn match_normalized(a: &Normalized, b: &Normalized, options: &MatchOptions) -> MatchResult {
+    let mut reasons = Vec::new();
+    let (mut gained, mut possible) = (0f32, 0f32);
+    let mut decisive_differ = false;
+    let mut unit_one_sided = false;
+    let mut street_agrees = false;
+    let mut place_agrees = false;
+    for (label, weight) in WEIGHTS {
+        let (xa, xb) = (a.all(label), b.all(label));
+        let outcome = match (xa.is_empty(), xb.is_empty()) {
+            (false, false) => compare(label, xa, xb),
+            (true, true) => continue,
+            _ => Outcome::OneSided,
+        };
+        match outcome {
+            Outcome::Agree => {
+                gained += weight;
+                possible += weight;
+            }
+            Outcome::Similar => {
+                gained += weight * 0.7;
+                possible += weight;
+            }
+            Outcome::Differ => possible += weight,
+            Outcome::OneSided => possible += weight * 0.3,
+        }
+        let agrees = matches!(outcome, Outcome::Agree | Outcome::Similar);
+        decisive_differ |= outcome == Outcome::Differ
+            && (DECISIVE.contains(&label)
+                || (DECISIVE_WHEN_CLEAR.contains(&label) && clearly_different(xa, xb)));
+        unit_one_sided |= outcome == Outcome::OneSided && label == "unit";
+        street_agrees |= agrees && matches!(label, "road" | "po_box" | "house");
+        place_agrees |= agrees && matches!(label, "postcode" | "city");
+        reasons.push(Reason {
+            component: label.to_string(),
+            outcome,
+            left: a.get(label).unwrap_or("").to_string(),
+            right: b.get(label).unwrap_or("").to_string(),
+        });
+    }
+    let score = if possible > 0.0 {
+        gained / possible
+    } else {
+        0.0
+    };
+    let verdict = if decisive_differ {
+        Verdict::Different
+    } else if score >= options.same_threshold && street_agrees && place_agrees && !unit_one_sided {
+        Verdict::Same
+    } else if score < options.different_threshold {
+        Verdict::Different
+    } else {
+        Verdict::Unsure
+    };
+    let score = if decisive_differ {
+        score.min(0.3)
+    } else {
+        score
+    };
+    MatchResult {
+        verdict,
+        score,
+        reasons,
+    }
+}
+
+/// Are `a` and `b` the same place? Empty or unparseable input gives `Unsure` with score 0.
+pub fn match_addresses(a: &str, b: &str, options: &MatchOptions) -> MatchResult {
+    let country = options.country.as_deref();
+    let (na, nb) = (Normalized::new(a, country), Normalized::new(b, country));
+    if na.is_empty() || nb.is_empty() {
+        return MatchResult {
+            verdict: Verdict::Unsure,
+            score: 0.0,
+            reasons: Vec::new(),
+        };
+    }
+    match_normalized(&na, &nb, options)
+}
+
+fn find(parent: &mut [usize], mut i: usize) -> usize {
+    while parent[i] != i {
+        parent[i] = parent[parent[i]];
+        i = parent[i];
+    }
+    i
+}
+
+/// Groups addresses that are the same place. Returns clusters of input positions (each sorted,
+/// clusters ordered by their first position); every input appears in exactly one cluster. Only
+/// addresses sharing a blocking key (postcode, city or a street word, with the house number) are
+/// compared.
+pub fn dedupe<S: AsRef<str>>(addresses: &[S], options: &MatchOptions) -> Vec<Vec<usize>> {
+    let country = options.country.as_deref();
+    let normalized: Vec<Normalized> = addresses
+        .iter()
+        .map(|a| Normalized::new(a.as_ref(), country))
+        .collect();
+    let mut blocks: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, n) in normalized.iter().enumerate() {
+        for key in n.blocking_keys() {
+            blocks.entry(key).or_default().push(i);
+        }
+    }
+    let mut parent: Vec<usize> = (0..addresses.len()).collect();
+    let mut keys: Vec<&String> = blocks.keys().collect();
+    keys.sort();
+    for key in keys {
+        let members = &blocks[key];
+        if members.len() > MAX_BLOCK {
+            continue;
+        }
+        for (x, &i) in members.iter().enumerate() {
+            for &j in &members[x + 1..] {
+                let (ri, rj) = (find(&mut parent, i), find(&mut parent, j));
+                if ri == rj {
+                    continue;
+                }
+                let r = match_normalized(&normalized[i], &normalized[j], options);
+                if r.verdict == Verdict::Same {
+                    parent[ri.max(rj)] = ri.min(rj);
+                }
+            }
+        }
+    }
+    let mut clusters: HashMap<usize, Vec<usize>> = HashMap::new();
+    for i in 0..addresses.len() {
+        let root = find(&mut parent, i);
+        clusters.entry(root).or_default().push(i);
+    }
+    let mut out: Vec<Vec<usize>> = clusters.into_values().collect();
+    out.sort_by_key(|c| c[0]);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn m(a: &str, b: &str) -> MatchResult {
+        match_addresses(a, b, &MatchOptions::default())
+    }
+
+    #[test]
+    fn spelling_differences_are_the_same_place() {
+        let r = m(
+            "123 Main Street, Springfield, IL 62704",
+            "123 main st springfield illinois 62704-1234",
+        );
+        assert_eq!(r.verdict, Verdict::Same, "{r:?}");
+        assert!(r.score >= DEFAULT_SAME_THRESHOLD);
+    }
+
+    #[test]
+    fn a_different_number_or_unit_is_never_the_same() {
+        let a = "500 N Michigan Ave Apt 4B, Chicago, IL 60611";
+        assert_eq!(
+            m(a, "502 N Michigan Ave Apt 4B, Chicago, IL 60611").verdict,
+            Verdict::Different
+        );
+        let r = m(a, "500 N Michigan Ave Apt 5C, Chicago, IL 60611");
+        assert_eq!(r.verdict, Verdict::Different);
+        assert!(r.score <= 0.3);
+        assert!(r
+            .reasons
+            .iter()
+            .any(|x| x.component == "unit" && x.outcome == Outcome::Differ));
+        // The building and one flat in it: not the same, not certainly different.
+        let r = m(a, "500 N Michigan Ave, Chicago, IL 60611");
+        assert_ne!(r.verdict, Verdict::Same);
+    }
+
+    #[test]
+    fn unit_spellings_agree() {
+        let r = m(
+            "500 N Michigan Ave Apt 4B, Chicago, IL 60611",
+            "500 North Michigan Avenue #4b, Chicago IL 60611",
+        );
+        assert_eq!(r.verdict, Verdict::Same, "{r:?}");
+    }
+
+    #[test]
+    fn reasons_name_each_compared_component() {
+        let r = m(
+            "10 Downing Street, London, SW1A 2AA",
+            "10 Downing St, London SW1A 2AA",
+        );
+        let names: Vec<&str> = r.reasons.iter().map(|x| x.component.as_str()).collect();
+        assert!(names.contains(&"house_number") && names.contains(&"road"));
+        assert!(names.contains(&"postcode") && names.contains(&"city"));
+        let road = r
+            .reasons
+            .iter()
+            .find(|x| x.component == "road")
+            .expect("road compared");
+        assert_eq!(road.outcome, Outcome::Agree);
+        assert_eq!(road.left, "downing street");
+    }
+
+    #[test]
+    fn empty_or_garbage_input_is_unsure() {
+        assert_eq!(m("", "1 Main St").verdict, Verdict::Unsure);
+        assert_eq!(m(",,,", "").score, 0.0);
+        let _ = m("🏠🏠", "\u{0}\u{1}");
+    }
+
+    #[test]
+    fn thresholds_are_settings() {
+        let strict = MatchOptions {
+            same_threshold: 1.01,
+            ..MatchOptions::default()
+        };
+        let r = match_addresses(
+            "123 Main Street, Springfield, IL 62704",
+            "123 Main Street, Springfield, IL 62704",
+            &strict,
+        );
+        assert_ne!(r.verdict, Verdict::Same);
+    }
+
+    #[test]
+    fn region_names_and_codes_agree() {
+        assert_eq!(region_code("texas"), "tx");
+        assert_eq!(region_code("new south wales"), "nsw");
+        assert_eq!(region_code("sao paulo"), "sp");
+        assert_eq!(region_code("karnataka"), "karnataka");
+    }
+
+    #[test]
+    fn dedupe_groups_spellings_and_keeps_flats_apart() {
+        let list = [
+            "10 Downing Street, London, SW1A 2AA",
+            "12 High St, Cambridge CB2 1TN",
+            "10 downing st london sw1a2aa",
+            "Flat 3, 12 High Street, Cambridge, CB2 1TN",
+        ];
+        assert_eq!(
+            dedupe(&list, &MatchOptions::default()),
+            vec![vec![0, 2], vec![1], vec![3]]
+        );
+        assert!(dedupe::<&str>(&[], &MatchOptions::default()).is_empty());
+    }
+
+    #[test]
+    fn a_street_typo_is_not_another_street() {
+        let r = m(
+            "32 South Drive, Wirral, CH49 6LA",
+            "32 Suoth Dr, Wirral, CH49 6LA",
+        );
+        assert_ne!(r.verdict, Verdict::Different, "{r:?}");
+        let r = m(
+            "14 Route 22, New Lebanon, NY 12125",
+            "14 Route 23, New Lebanon, NY 12125",
+        );
+        assert_eq!(r.verdict, Verdict::Different, "{r:?}");
+        let r = m(
+            "350 5th Ave, New York, NY 10118",
+            "350 Madison Ave, New York, NY 10118",
+        );
+        assert_eq!(r.verdict, Verdict::Different, "{r:?}");
+    }
+
+    #[test]
+    fn similarity_bounds() {
+        assert!((similarity("main", "main") - 1.0).abs() < f32::EPSILON);
+        assert!((similarity("main", "mian") - 0.75).abs() < 1e-6); // one swap = one edit
+        assert!((similarity("abc", "xyz")).abs() < f32::EPSILON);
+        assert!(similarity("", "") >= 1.0);
+    }
+}
