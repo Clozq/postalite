@@ -276,6 +276,42 @@ fn region_code(state: &str) -> String {
         .map_or_else(|| state.to_string(), |(_, code)| (*code).to_string())
 }
 
+/// English ordinal words as numbers, so "Fifth Ave" and "5th Ave" agree.
+fn ordinals_as_numbers(text: &str) -> String {
+    const ORDINALS: [(&str, &str); 20] = [
+        ("first", "1st"),
+        ("second", "2nd"),
+        ("third", "3rd"),
+        ("fourth", "4th"),
+        ("fifth", "5th"),
+        ("sixth", "6th"),
+        ("seventh", "7th"),
+        ("eighth", "8th"),
+        ("ninth", "9th"),
+        ("tenth", "10th"),
+        ("eleventh", "11th"),
+        ("twelfth", "12th"),
+        ("thirteenth", "13th"),
+        ("fourteenth", "14th"),
+        ("fifteenth", "15th"),
+        ("sixteenth", "16th"),
+        ("seventeenth", "17th"),
+        ("eighteenth", "18th"),
+        ("nineteenth", "19th"),
+        ("twentieth", "20th"),
+    ];
+    clean(text, true)
+        .split(' ')
+        .map(|w| {
+            ORDINALS
+                .iter()
+                .find(|(word, _)| *word == w)
+                .map_or(w, |(_, n)| *n)
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 fn normalize(label: &str, value: &str) -> Vec<String> {
     let one = |s: String| if s.is_empty() { Vec::new() } else { vec![s] };
     match label {
@@ -284,7 +320,7 @@ fn normalize(label: &str, value: &str) -> Vec<String> {
                 max: MAX_EXPANSIONS,
                 ..ExpandOptions::default()
             };
-            expand_address(value, &options)
+            expand_address(&ordinals_as_numbers(value), &options)
         }
         "unit" => one(unit_value(value)),
         "po_box" => one(digits(value)),
@@ -408,9 +444,8 @@ fn best_similarity(a: &[String], b: &[String]) -> f32 {
 
 /// True when every word of the shorter value appears in the longer ("main" in "main street").
 fn words_contained(a: &str, b: &str) -> bool {
+    let (a, b): (Vec<&str>, Vec<&str>) = (a.split(' ').collect(), b.split(' ').collect());
     let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
-    let long: Vec<&str> = long.split(' ').collect();
-    let short: Vec<&str> = short.split(' ').collect();
     short.len() < long.len() && short.iter().all(|w| long.contains(w))
 }
 
@@ -423,14 +458,17 @@ fn compare(label: &str, a: &[String], b: &[String]) -> Outcome {
     }
     let (x, y) = (&a[0], &b[0]);
     match label {
-        "road" | "city" | "house" | "suburb" => {
+        // A street or house name may lose a word ("Main" for "Main Street").
+        "road" | "house" => {
             if digits(x) == digits(y) && (best_similarity(a, b) >= 0.85 || words_contained(x, y)) {
                 Outcome::Similar
             } else {
                 Outcome::Differ
             }
         }
-        "postcode" if similarity(x, y) >= 0.8 => Outcome::Similar,
+        // A place name may have a typo, but "York" is not "New York".
+        "city" | "suburb" if best_similarity(a, b) >= 0.85 => Outcome::Similar,
+        // Postcodes one character apart are different places ("10001", "90001").
         _ => Outcome::Differ,
     }
 }
@@ -447,9 +485,11 @@ pub fn match_normalized(a: &Normalized, b: &Normalized, options: &MatchOptions) 
     let mut reasons = Vec::new();
     let (mut gained, mut possible) = (0f32, 0f32);
     let mut decisive_differ = false;
-    let mut unit_one_sided = false;
+    let mut one_sided_blocks_same = false;
+    let mut place_differs = 0;
     let mut street_agrees = false;
     let mut place_agrees = false;
+    let mut street_word_missing = false;
     for (label, weight) in WEIGHTS {
         let (xa, xb) = (a.all(label), b.all(label));
         let outcome = match (xa.is_empty(), xb.is_empty()) {
@@ -473,9 +513,18 @@ pub fn match_normalized(a: &Normalized, b: &Normalized, options: &MatchOptions) 
         decisive_differ |= outcome == Outcome::Differ
             && (DECISIVE.contains(&label)
                 || (DECISIVE_WHEN_CLEAR.contains(&label) && clearly_different(xa, xb)));
-        unit_one_sided |= outcome == Outcome::OneSided && label == "unit";
+        // A unit, house number or PO box on one side only: a building and a flat, a street and a
+        // house on it. Never `Same`.
+        one_sided_blocks_same |= outcome == Outcome::OneSided && DECISIVE.contains(&label);
+        // "Via Costa" may be "Via Paolo Costa" or another street: a missing word, not a typo,
+        // leaves the street open.
+        street_word_missing |=
+            outcome == Outcome::Similar && label == "road" && best_similarity(xa, xb) < 0.85;
         street_agrees |= agrees && matches!(label, "road" | "po_box" | "house");
         place_agrees |= agrees && matches!(label, "postcode" | "city");
+        if outcome == Outcome::Differ && matches!(label, "postcode" | "city" | "state") {
+            place_differs += 1;
+        }
         reasons.push(Reason {
             component: label.to_string(),
             outcome,
@@ -488,9 +537,17 @@ pub fn match_normalized(a: &Normalized, b: &Normalized, options: &MatchOptions) 
     } else {
         0.0
     };
+    // Two place components that differ (postcode and city, city and state...) are two places.
+    let decisive_differ = decisive_differ || place_differs >= 2;
     let verdict = if decisive_differ {
         Verdict::Different
-    } else if score >= options.same_threshold && street_agrees && place_agrees && !unit_one_sided {
+    } else if score >= options.same_threshold
+        && street_agrees
+        && place_agrees
+        && place_differs == 0
+        && !one_sided_blocks_same
+        && !street_word_missing
+    {
         Verdict::Same
     } else if score < options.different_threshold {
         Verdict::Different
@@ -703,6 +760,58 @@ mod tests {
             "350 Madison Ave, New York, NY 10118",
         );
         assert_eq!(r.verdict, Verdict::Different, "{r:?}");
+    }
+
+    #[test]
+    fn a_different_place_is_never_the_same() {
+        let r = m(
+            "100 Main St, New York, NY 10001",
+            "100 Main St, Los Angeles, CA 90001",
+        );
+        assert_eq!(r.verdict, Verdict::Different, "{r:?}");
+        let r = m(
+            "100 Main St, Springfield, IL 62704",
+            "100 Main St, Springfield, IL 62705",
+        );
+        assert_ne!(r.verdict, Verdict::Same, "{r:?}");
+        let r = m(
+            "100 Main St, York, PA 17401",
+            "100 Main St, New York, PA 17401",
+        );
+        assert_ne!(r.verdict, Verdict::Same, "{r:?}");
+        let list = [
+            "100 Main St, New York, NY 10001",
+            "100 Main St, Los Angeles, CA 90001",
+        ];
+        assert_eq!(dedupe(&list, &MatchOptions::default()).len(), 2);
+    }
+
+    #[test]
+    fn a_street_is_not_a_house_on_it() {
+        let r = m(
+            "Main St, Springfield, IL 62704",
+            "123 Main St, Springfield, IL 62704",
+        );
+        assert_ne!(r.verdict, Verdict::Same, "{r:?}");
+    }
+
+    #[test]
+    fn a_street_missing_a_word_is_open() {
+        let r = m(
+            "Via Paolo Costa 4, 48121 Ravenna",
+            "Via Costa 4, 48121 Ravenna",
+        );
+        assert_eq!(r.verdict, Verdict::Unsure);
+    }
+
+    #[test]
+    fn ordinal_words_and_numbers_agree() {
+        let r = m(
+            "350 Fifth Avenue, New York, NY 10118",
+            "350 5th Ave, New York, NY 10118",
+        );
+        assert_eq!(r.verdict, Verdict::Same, "{r:?}");
+        assert_eq!(ordinals_as_numbers("West Twelfth St"), "west 12th st");
     }
 
     #[test]

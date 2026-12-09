@@ -2,10 +2,12 @@
 
 Positives are an eval record and a typed rewrite of it (``bench.build.messy``: lower case, no
 commas, street type, a typo in the street, a dropped city or postcode, unit format, state spelled
-out). Hard negatives are the same record with the house number moved a little, the unit changed or
-dropped, or the street swapped for another on the same number, and a neighbour on the same street;
-half of them are also rewritten, so a negative is not simply a different string. Records are split
-into dev and test halves by id, so tuning on dev never sees a test address.
+out), plus a ZIP+4 postcode (US) and a spelled-out ordinal street. Hard negatives are the same
+record with the house number moved a little or dropped, the unit changed or dropped, the street
+swapped for another on the same number, the place (city, postcode, state) swapped for another, and
+a neighbour on the same street; half of them are also rewritten, so a negative is not simply a
+different string. Records are split into dev and test halves by id, and a pair only ever uses
+records of one half, so tuning on dev never sees a test address.
 
 Nothing here touches training data: every input comes from ``bench/data/<cc>/eval.jsonl``.
 """
@@ -36,7 +38,8 @@ class Pair:
     a: str
     b: str
     same: bool
-    kind: str  # rewrite | number | unit | unit_dropped | street | neighbour
+    kind: str  # positives: rewrite, zip4, ordinal; negatives: number, number_dropped, unit,
+    # unit_dropped, street, place, neighbour
     half: str  # dev | test
 
 
@@ -80,8 +83,22 @@ def _variant(record: Record, comps: dict[str, str], rng: random.Random) -> str:
     return _rewrite(changed, rng) if rng.random() < 0.5 else changed.input
 
 
+ORDINAL_WORDS = {
+    "1st": "First", "2nd": "Second", "3rd": "Third", "4th": "Fourth", "5th": "Fifth",
+    "6th": "Sixth", "7th": "Seventh", "8th": "Eighth", "9th": "Ninth", "10th": "Tenth",
+    "11th": "Eleventh", "12th": "Twelfth",
+}  # fmt: skip
+
+
+def _spelled_ordinal(road: str) -> str | None:
+    words = road.split()
+    changed = [ORDINAL_WORDS.get(w.lower(), w) for w in words]
+    return " ".join(changed) if changed != words else None
+
+
 def pairs_for(records: list[Record], per_country: int, seed: int) -> Iterator[Pair]:
-    """The pairs one country's eval records give, in a fixed order."""
+    """The pairs one country's eval records give, in a fixed order. Every address in a pair
+    comes from records of the same half, so tuning on dev never sees a test address."""
     if not records:
         return
     cc = records[0].country
@@ -89,30 +106,51 @@ def pairs_for(records: list[Record], per_country: int, seed: int) -> Iterator[Pa
     by_road: dict[str, list[Record]] = defaultdict(list)
     for r in records:
         by_road[r.components.get("road", "").lower()].append(r)
-    for i, r in enumerate(picked):
+    same_half = {h: [r for r in picked if half(r.id) == h] for h in ("dev", "test")}
+    for r in picked:
         rng = random.Random(f"{seed}:{r.id}")
         h = half(r.id)
         c = dict(r.components)
-        yield Pair(cc, r.input, _rewrite(r, rng), True, "rewrite", h)
+        donors = [d for d in same_half[h] if d.id != r.id]
+        rewritten = _rewrite(r, rng)
+        if rewritten != r.input:
+            yield Pair(cc, r.input, rewritten, True, "rewrite", h)
+        if cc == "US" and re.fullmatch(r"\d{5}", c.get("postcode", "")):
+            zip4 = {**c, "postcode": f"{c['postcode']}-{rng.randint(1, 9999):04d}"}
+            yield Pair(cc, r.input, _variant(r, zip4, rng), True, "zip4", h)
+        spelled = _spelled_ordinal(c.get("road", ""))
+        if spelled:
+            yield Pair(cc, r.input, _variant(r, {**c, "road": spelled}, rng), True, "ordinal", h)
         number = c.get("house_number")
         moved = _moved_number(number, rng) if number else None
         if moved:
             yield Pair(
                 cc, r.input, _variant(r, {**c, "house_number": moved}, rng), False, "number", h
             )
+        if number and len(c) > 2:
+            no_number = {k: v for k, v in c.items() if k != "house_number"}
+            yield Pair(cc, r.input, _variant(r, no_number, rng), False, "number_dropped", h)
         if c.get("unit"):
             other = _other_unit(c["unit"])
             yield Pair(cc, r.input, _variant(r, {**c, "unit": other}, rng), False, "unit", h)
             dropped = {k: v for k, v in c.items() if k != "unit"}
             yield Pair(cc, r.input, _variant(r, dropped, rng), False, "unit_dropped", h)
-        donor = picked[(i + 1) % len(picked)]
+        if not donors:
+            continue
+        donor = donors[int(_key(r.id)[:8], 16) % len(donors)]
         road = donor.components.get("road")
         if road and number and road.lower() != c.get("road", "").lower():
             yield Pair(cc, r.input, _variant(r, {**c, "road": road}, rng), False, "street", h)
+        place_keys = ("city", "postcode", "state")
+        place = {k: donor.components[k] for k in place_keys if k in donor.components}
+        if number and place.get("city", "").lower() != c.get("city", "").lower():
+            moved_place = {k: v for k, v in c.items() if k not in place_keys}
+            yield Pair(cc, r.input, _variant(r, {**moved_place, **place}, rng), False, "place", h)
         neighbours = [
             n
             for n in by_road.get(c.get("road", "").lower(), [])
             if n.id != r.id
+            and half(n.id) == h
             and n.components.get("house_number") != number
             and n.components.get("city") == c.get("city")
         ]

@@ -42,3 +42,7 @@
 {"fn": "match", "a": "12, Park Street, Kolkata, 700016", "b": "12 Park Street Kolkata 700016", "country": "IN", "expected": "same"}
 {"fn": "match", "a": "", "b": "123 Main St, Springfield, IL 62704", "expected": "unsure"}
 {"fn": "match", "a": "!!!", "b": "???", "expected": "unsure"}
+{"fn": "match", "a": "350 Fifth Avenue, New York, NY 10118", "b": "350 Fifth Avenue, Los Angeles, CA 90001", "expected": "different"}
+{"fn": "match", "a": "350 Fifth Avenue, New York, NY 10118", "b": "350 5th Ave, New York, NY 10118", "expected": "same"}
+{"fn": "match", "a": "12 Oak Street, Portland, OR 97205", "b": "Oak Street, Portland, OR 97205", "expected": "unsure"}
+{"fn": "match", "a": "12 Oak Street, Portland, OR 97205", "b": "12 Oak Street, Portland, ME 04101", "expected": "different"}

@@ -7,94 +7,132 @@
     "python": "3.12.12"
   },
   "pairs": {
-    "count": 9159,
-    "sha256": "59fffc8a85fb0ea3242478c76b0dfeccc659df2035740c40e832812ac302690d",
-    "dev": 4554,
-    "test": 4605
+    "count": 14735,
+    "sha256": "3169d276614949e4650c2e50e31071bbd9c09b3e200c8867383503b14290b7f0",
+    "dev": 7321,
+    "test": 7414
   },
+  "tuned_threshold": 0.5,
   "threshold": 0.7,
+  "dev_curve": {
+    "0.5": {
+      "precision": 1.0,
+      "recall": 0.9772,
+      "tp": 1543,
+      "fp": 0,
+      "fn": 36
+    },
+    "0.6": {
+      "precision": 1.0,
+      "recall": 0.9772,
+      "tp": 1543,
+      "fp": 0,
+      "fn": 36
+    },
+    "0.7": {
+      "precision": 1.0,
+      "recall": 0.9772,
+      "tp": 1543,
+      "fp": 0,
+      "fn": 36
+    },
+    "0.8": {
+      "precision": 1.0,
+      "recall": 0.9709,
+      "tp": 1533,
+      "fp": 0,
+      "fn": 46
+    },
+    "0.9": {
+      "precision": 1.0,
+      "recall": 0.8068,
+      "tp": 1274,
+      "fp": 0,
+      "fn": 305
+    }
+  },
   "test": {
     "precision": 1.0,
-    "recall": 0.9815,
-    "tp": 1485,
+    "recall": 0.9748,
+    "tp": 1550,
     "fp": 0,
-    "fn": 28
+    "fn": 40
   },
   "dev": {
     "precision": 1.0,
-    "recall": 0.9866,
-    "tp": 1467,
+    "recall": 0.9772,
+    "tp": 1543,
     "fp": 0,
-    "fn": 20
+    "fn": 36
   },
   "per_country": {
     "AU": {
       "precision": 1.0,
-      "recall": 0.9875,
-      "tp": 158,
+      "recall": 0.9867,
+      "tp": 148,
       "fp": 0,
       "fn": 2
     },
     "BR": {
       "precision": 1.0,
-      "recall": 1.0,
-      "tp": 142,
+      "recall": 0.9929,
+      "tp": 139,
       "fp": 0,
-      "fn": 0
+      "fn": 1
     },
     "CA": {
       "precision": 1.0,
       "recall": 1.0,
-      "tp": 149,
+      "tp": 126,
       "fp": 0,
       "fn": 0
     },
     "DE": {
       "precision": 1.0,
-      "recall": 0.9673,
-      "tp": 148,
-      "fp": 0,
-      "fn": 5
-    },
-    "ES": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "tp": 149,
-      "fp": 0,
-      "fn": 0
-    },
-    "FR": {
-      "precision": 1.0,
-      "recall": 0.9557,
-      "tp": 151,
+      "recall": 0.9533,
+      "tp": 143,
       "fp": 0,
       "fn": 7
     },
+    "ES": {
+      "precision": 1.0,
+      "recall": 0.9932,
+      "tp": 147,
+      "fp": 0,
+      "fn": 1
+    },
+    "FR": {
+      "precision": 1.0,
+      "recall": 0.9427,
+      "tp": 148,
+      "fp": 0,
+      "fn": 9
+    },
     "GB": {
       "precision": 1.0,
-      "recall": 1.0,
-      "tp": 158,
+      "recall": 0.9936,
+      "tp": 155,
       "fp": 0,
-      "fn": 0
+      "fn": 1
     },
     "IN": {
       "precision": 1.0,
-      "recall": 0.9116,
-      "tp": 134,
+      "recall": 0.8792,
+      "tp": 131,
       "fp": 0,
-      "fn": 13
+      "fn": 18
     },
     "IT": {
       "precision": 1.0,
-      "recall": 0.9933,
-      "tp": 148,
+      "recall": 0.9922,
+      "tp": 127,
       "fp": 0,
       "fn": 1
     },
     "US": {
       "precision": 1.0,
       "recall": 1.0,
-      "tp": 148,
+      "tp": 286,
       "fp": 0,
       "fn": 0
     }
@@ -102,9 +140,9 @@
   "decisive_mismatches_called_same": 0,
   "dedupe": {
     "addresses": 100000,
-    "seconds": 1.86,
+    "seconds": 1.88,
     "duplicate_groups": 16853,
-    "groups_kept_together": 0.9923,
-    "clusters": 76832
+    "groups_kept_together": 0.9837,
+    "clusters": 76984
   }
 }

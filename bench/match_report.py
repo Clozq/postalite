@@ -24,8 +24,21 @@ from bench.pairs import Pair, build, synthetic_list
 ROOT = Path(__file__).resolve().parents[1]
 #: Dev precision the chosen threshold must reach (a margin over the 0.98 target on test).
 DEV_PRECISION = 0.99
-GRID = [round(0.70 + 0.01 * i, 2) for i in range(31)]
-DECISIVE_KINDS = ("number", "unit", "unit_dropped")
+#: postalite's own default (``DEFAULT_SAME_THRESHOLD`` in matcher.rs): test runs at it when the
+#: tuned value is lower, so the numbers describe what users get.
+SHIPPED_THRESHOLD = 0.70
+CURVE = (0.5, 0.6, 0.7, 0.8, 0.9)
+GRID = [round(0.50 + 0.01 * i, 2) for i in range(51)]
+#: Negative kinds that differ in a house number, unit, street or place: never `same`.
+DECISIVE_KINDS = (
+    "number",
+    "number_dropped",
+    "unit",
+    "unit_dropped",
+    "street",
+    "place",
+    "neighbour",
+)
 
 
 def precision_recall(rows: Sequence[tuple[Pair, float, str]], threshold: float) -> dict[str, Any]:
@@ -74,7 +87,8 @@ def report(label: str, dedupe_n: int) -> dict[str, Any]:
     scored = score_pairs(pairs)
     dev = [x for x in scored if x[0].half == "dev"]
     test = [x for x in scored if x[0].half == "test"]
-    threshold = tune(dev)
+    tuned = tune(dev)
+    threshold = max(tuned, SHIPPED_THRESHOLD)
     per_country: dict[str, list[tuple[Pair, float, str]]] = defaultdict(list)
     for x in test:
         per_country[x[0].country].append(x)
@@ -90,7 +104,9 @@ def report(label: str, dedupe_n: int) -> dict[str, Any]:
             "python": platform.python_version(),
         },
         "pairs": {"count": len(pairs), "sha256": digest, "dev": len(dev), "test": len(test)},
+        "tuned_threshold": tuned,
         "threshold": threshold,
+        "dev_curve": {str(c): precision_recall(dev, c) for c in CURVE},
         "test": precision_recall(test, threshold),
         "dev": precision_recall(dev, threshold),
         "per_country": {
@@ -117,17 +133,30 @@ def report(label: str, dedupe_n: int) -> dict[str, Any]:
 
 def markdown(r: dict[str, Any]) -> str:
     t, pairs = r["test"], r["pairs"]
+    curve = list(r["dev_curve"].values())
+    floor_note = (
+        " Dev precision reaches it at every threshold tried: the rules (a house number, unit,"
+        " street or place that differs, or one missing) decide `same`, not the score, and the"
+        " default keeps a margin."
+        if r["tuned_threshold"] == GRID[0]
+        else ""
+    )
     lines = [
         f"# postalite matching report, {r['date']} ({r['label']})",
         "",
         f"postalite {r['postalite']}; {pairs['count']} pairs (sha256 {pairs['sha256'][:12]}),"
-        f" {pairs['dev']} dev / {pairs['test']} test. Threshold {r['threshold']} tuned on dev"
-        f" (lowest in 0.70-1.00 reaching precision {DEV_PRECISION});"
-        " postalite's default is set to it.",
+        f" {pairs['dev']} dev / {pairs['test']} test. Lowest threshold in 0.50-1.00 reaching"
+        f" precision {DEV_PRECISION} on dev: {r['tuned_threshold']}; test runs at"
+        f" {r['threshold']}, postalite's default.{floor_note}",
+        "",
+        "| Threshold (dev) | " + " | ".join(r["dev_curve"]) + " |",
+        "|---|" + "---|" * len(r["dev_curve"]),
+        "| Precision | " + " | ".join(f"{v['precision']:.3f}" for v in curve) + " |",
+        "| Recall | " + " | ".join(f"{v['recall']:.3f}" for v in curve) + " |",
         "",
         f"**Test: precision {t['precision']:.3f}, recall {t['recall']:.3f}** for `same`"
-        f" (tp {t['tp']}, fp {t['fp']}, fn {t['fn']}). House-number or unit mismatches called"
-        f" `same`: {r['decisive_mismatches_called_same']}.",
+        f" (tp {t['tp']}, fp {t['fp']}, fn {t['fn']}). Number, unit, street or place mismatches"
+        f" called `same`: {r['decisive_mismatches_called_same']}.",
         "",
         "| Country | Precision | Recall | tp | fp | fn |",
         "|---|---|---|---|---|---|",
@@ -148,7 +177,8 @@ def markdown(r: dict[str, Any]) -> str:
     lines += [
         "",
         "Pairs come from the held-out eval sets (bench/pairs.py); their inputs share the eval sets'"
-        " layouts, so these numbers are an upper bound until the independent set (F11).",
+        " layouts, so these numbers are an upper bound until the independent set (F11). No country"
+        " hint is passed.",
     ]
     return "\n".join(lines) + "\n"
 
