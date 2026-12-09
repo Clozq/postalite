@@ -71,6 +71,8 @@ def test_a_single_column_needs_no_flag(tmp_path: Path, capsys: pytest.CaptureFix
         (["match", "--csv", "IN"], "say which column with --columns"),
         (["parse", "--csv", "MISSING"], "cannot read"),
         (["match", "only one"], "pairs"),
+        (["parse", "--csv", "IN", "--encoding", "nope"], "unknown encoding 'nope'"),
+        (["parse", "123 Main St", "--csv", "IN"], "not both"),
     ],
 )
 def test_errors_are_one_line(

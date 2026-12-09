@@ -1078,6 +1078,26 @@ mod tests {
     }
 
     #[test]
+    fn spanish_street_names_in_the_us_still_expand() {
+        for (a, b) in [
+            (
+                "1200 Via Verde Dr, San Dimas, CA 91773",
+                "1200 Via Verde Drive, San Dimas, CA 91773",
+            ),
+            (
+                "4000 El Camino Real, Palo Alto, CA 94306",
+                "4000 el camino real palo alto ca 94306",
+            ),
+            (
+                "39 Paseo Padre Pkwy, Fremont, CA 94538",
+                "39 Paseo Padre Parkway, Fremont, CA 94538",
+            ),
+        ] {
+            assert_eq!(m(a, b).verdict, Verdict::Same, "{a} / {b}");
+        }
+    }
+
+    #[test]
     fn a_street_missing_a_word_is_open() {
         let r = m(
             "Via Paolo Costa 4, 48121 Ravenna",

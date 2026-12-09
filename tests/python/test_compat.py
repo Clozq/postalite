@@ -63,7 +63,13 @@ def test_component_flags_match_libpostal() -> None:
     assert compat_expand.ADDRESS_ALL == (1 << 16) - 1
 
 
-def test_french_and_spanish_keep_their_words_without_languages() -> None:
+def test_other_languages_keep_their_words_and_us_spanish_names_expand() -> None:
     assert expand_address("12 Rue de la Paix, 75002 Paris")[0] == "12 rue de la paix 75002 paris"
+    paris = expand_address("35 Avenue de la République, 75011 Paris")[0]
+    assert paris == "35 avenue de la republique 75011 paris"
+    assert expand_address("Plaza de España 1")[0].startswith("plaza de espana")
+    camino = expand_address("4000 El Camino Real Ste 200, Palo Alto, CA 94306")[0]
+    assert camino == "4000 el camino real suite 200 palo alto california 94306"
+    assert expand_address("123 Main St", "en") == expand_address("123 Main St", ["en"])
     first = expand_address("Calle de Alcalá 45, 28014 Madrid")[0]
     assert first == "calle de alcala 45 28014 madrid"

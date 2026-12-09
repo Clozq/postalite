@@ -13,6 +13,7 @@ With a CSV, every input column is kept and the result columns are added: one per
 from __future__ import annotations
 
 import argparse
+import codecs
 import csv
 import io
 import os
@@ -92,8 +93,6 @@ def _open_in(path: str, encoding: str) -> Iterator[IO[str]]:
         f = open(path, newline="", encoding=encoding)  # noqa: SIM115 - closed below
     except OSError as e:
         raise CliError(f"cannot read {path}: {e.strerror or e}") from e
-    except LookupError as e:
-        raise CliError(f"unknown encoding {encoding!r}") from e
     with f:
         yield f
 
@@ -171,6 +170,12 @@ def _run_csv(
 def run(args: argparse.Namespace) -> int:
     fn, result_columns, needed = COMMANDS[args.command]
     country = args.country
+    try:
+        codecs.lookup(args.encoding)
+    except LookupError as e:
+        raise CliError(f"unknown encoding {args.encoding!r}") from e
+    if args.addresses and args.csv is not None:
+        raise CliError("give addresses or --csv, not both")
     to_file = args.out not in (None, "-") and args.csv not in (None, "-")
     if to_file and _same_file(args.csv, args.out):
         raise CliError("--out is the input file; write the results somewhere else")
@@ -221,7 +226,10 @@ def build_parser() -> argparse.ArgumentParser:
         else:
             p.add_argument("--column", metavar="NAME", help="the address column")
             p.set_defaults(columns=None)
-        p.add_argument("--country", metavar="CC", help="ISO country code hint")
+        if name != "expand":
+            p.add_argument("--country", metavar="CC", help="ISO country code hint")
+        else:
+            p.set_defaults(country=None)
         p.add_argument(
             "--encoding",
             default="utf-8-sig",

@@ -11,9 +11,7 @@ pub const MAX_VARIANTS: usize = 16;
 /// Options for [`expand_address`].
 #[derive(Clone, Debug)]
 pub struct ExpandOptions {
-    /// Language codes whose dictionaries to use. Empty means a guess: English, unless the address
-    /// has a French, Spanish, Catalan, Italian, German or Portuguese street word, for which no
-    /// dictionary is bundled yet (so "rue de la paix" never becomes "rue delaware lane paix").
+    /// Language codes whose dictionaries to use; empty means every bundled language (English).
     pub languages: Vec<String>,
     /// Strip accents to ASCII (default true, like libpostal).
     pub strip_accents: bool,
@@ -40,7 +38,7 @@ pub fn expand_address(text: &str, options: &ExpandOptions) -> Vec<String> {
         return Vec::new();
     }
     let dict = if options.languages.is_empty() {
-        (!looks_non_english(&cleaned)).then(dictionary::english)
+        Some(dictionary::english())
     } else {
         options
             .languages
@@ -56,43 +54,6 @@ pub fn expand_address(text: &str, options: &ExpandOptions) -> Vec<String> {
         .map(|i| candidates(&spans, i, dict))
         .collect();
     best_first(&choices, max)
-}
-
-/// Street words that mark an address as French, Spanish, Catalan, Italian, German or Portuguese,
-/// whole or as a German compound's ending ("hauptstrasse"). Words English addresses also use
-/// ("boulevard", "plaza", "place", "avenue") are left out.
-fn looks_non_english(cleaned: &str) -> bool {
-    const WORDS: [&str; 22] = [
-        "rue",
-        "chemin",
-        "impasse",
-        "allee",
-        "quai",
-        "calle",
-        "avenida",
-        "carrer",
-        "paseo",
-        "camino",
-        "carretera",
-        "via",
-        "viale",
-        "piazza",
-        "piazzale",
-        "corso",
-        "vicolo",
-        "rua",
-        "travessa",
-        "praca",
-        "estrada",
-        "rodovia",
-    ];
-    const ENDINGS: [&str; 5] = ["strasse", "str", "platz", "gasse", "weg"];
-    cleaned.split(' ').any(|w| {
-        WORDS.contains(&w)
-            || ENDINGS
-                .iter()
-                .any(|e| w.ends_with(e) && (w.len() > e.len() || *e != "str"))
-    })
 }
 
 /// A run of tokens matched as one dictionary phrase, or a single plain token.
@@ -146,6 +107,22 @@ fn is_postcode(text: &str) -> bool {
 }
 
 /// The variants for span `i`, best first, using its neighbours to choose among meanings.
+/// Short connecting words of French, Spanish, Italian, Portuguese and German names stay as
+/// written before another word: "Rue de la Paix", "De Anza Blvd", "La Jolla", "El Camino Real",
+/// "Calle al Mar". Before a number or at the end they may still be a region or a street type
+/// ("Wilmington, DE 19801", "Mobile AL").
+fn is_connector_before_word(text: &str, next: Option<&str>) -> bool {
+    const CONNECTORS: [&str; 20] = [
+        "de", "la", "le", "les", "du", "des", "del", "della", "di", "da", "do", "dos", "das", "el",
+        "los", "las", "der", "die", "von", "al",
+    ];
+    const COUNTRY: [&str; 4] = ["usa", "us", "united", "america"];
+    CONNECTORS.contains(&text)
+        && next.is_some_and(|n| {
+            n.chars().next().is_some_and(char::is_alphabetic) && !COUNTRY.contains(&n)
+        })
+}
+
 fn candidates(spans: &[Span<'_>], i: usize, dict: &Dictionary) -> Vec<String> {
     let span = &spans[i];
     let Some(meanings) = span.meanings else {
@@ -165,6 +142,9 @@ fn candidates(spans: &[Span<'_>], i: usize, dict: &Dictionary) -> Vec<String> {
         return vec![span.text.clone()];
     }
     let next = spans.get(i + 1).map(|n| n.text.as_str());
+    if is_connector_before_word(&span.text, next) {
+        return vec![span.text.clone()];
+    }
     let before_postcode = next.is_some_and(is_postcode);
     let before_unit_number = next.is_some_and(|n| is_number(n) && n.len() <= 4);
     let preference = |kind: Kind| -> u8 {
@@ -325,7 +305,7 @@ mod tests {
     }
 
     #[test]
-    fn other_languages_keep_their_words_without_a_hint() {
+    fn connecting_words_stay_before_a_word() {
         assert_eq!(
             first("12 Rue de la Paix, 75002 Paris"),
             "12 rue de la paix 75002 paris"
@@ -338,9 +318,17 @@ mod tests {
             first("Hauptstr. 5, 10115 Berlin"),
             "hauptstr 5 10115 berlin"
         );
-        assert_eq!(first("Via Roma 1, Milano"), "via roma 1 milano");
-        assert_eq!(first("12 Main St"), "12 main street");
-        assert!(!looks_non_english("10 downing street london"));
+        assert_eq!(
+            first("35 Avenue de la République, 75011 Paris"),
+            "35 avenue de la republique 75011 paris"
+        );
+        assert_eq!(first("12 De Anza Blvd"), "12 de anza boulevard");
+        assert_eq!(
+            first("4000 El Camino Real Ste 200"),
+            "4000 el camino real suite 200"
+        );
+        assert!(first("1 Main St, Wilmington, DE 19801").contains("delaware"));
+        assert!(first("1 Main St, Wilmington, DE, USA").contains("delaware"));
     }
 
     #[test]

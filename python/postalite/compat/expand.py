@@ -108,4 +108,6 @@ def expand_address(  # pypostal's signature, kept whole
     ``languages`` (ISO codes) picks the abbreviation dictionaries; every other option is
     accepted and ignored (``IGNORED_OPTIONS``).
     """
+    if isinstance(languages, str):  # "en" as well as ["en"]
+        languages = [languages]
     return _expand_address(address, list(languages) if languages is not None else None)

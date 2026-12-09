@@ -80,10 +80,10 @@ languages=None, ...)` take pypostal's arguments, and `postalite.compat.expand` h
 - `expand_address`'s text options (`latin_ascii`, `lowercase`, `expand_numex`, `roman_numerals`
   and the rest, listed in `postalite.compat.expand.IGNORED_OPTIONS`) are accepted and ignored:
   text is always cleaned one way (Unicode form, lower case, accents stripped).
-- Abbreviations expand from the English dictionary only ("St", "Ave", "Apt"...). Without
-  `languages`, an address with a French, Spanish, Italian, German or Portuguese street word
-  ("rue", "calle", "via", "-straße", "rua"...) keeps its words as written. Number words are not
-  turned into digits, so "Quatre vingt douze" stays words where libpostal gives "92".
+- Abbreviations expand from the English dictionary only ("St", "Ave", "Apt"...); short
+  connecting words before another word stay as written ("Rue de la Paix", "La Jolla", "El
+  Camino Real"), so other languages' names are kept. Number words are not turned into digits,
+  so "Quatre vingt douze" stays words where libpostal gives "92".
 - Parsing covers the ten launch countries; elsewhere it is a best effort. In pypostal's example
   above, "Shoreditch" (no comma before it) is read as part of the road, not a suburb.
 - `postal.near_dupe`, `postal.dedupe` and `postal.normalize` have no counterpart; use
