@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from bench import runners
-from bench.evalset import LABELS, Record, file_sha256, load
+from bench.evalset import LABELS, OPTIONAL_LABELS, Record, file_sha256, load, scored_labels
 from bench.metrics import Score, percentile, score_record
 from bench.runners.base import Runner, components
 
@@ -63,6 +63,7 @@ def run_tool(runner: Runner, sets: Sequence[Path], limit: int | None, seed: int)
             continue
         for r in records[:WARMUP]:
             runner.parse(r.input)
+        labels = scored_labels(records)
         score, times, errors = Score(), [], 0
         for r in records:
             start = time.perf_counter_ns()
@@ -71,7 +72,7 @@ def run_tool(runner: Runner, sets: Sequence[Path], limit: int | None, seed: int)
             except Exception:  # noqa: BLE001 - a crash on one address is scored as an empty answer
                 pairs, errors = [], errors + 1
             times.append((time.perf_counter_ns() - start) / 1e6)
-            score.add(*score_record(r.components, components(pairs)))
+            score.add(*score_record(r.components, components(pairs), labels))
         out[set_name(path)] = summarize(score, times, errors)
     return out
 
@@ -214,6 +215,7 @@ def collect(
         "seed": seed,
         "limit": limit,
         "labels_scored": list(LABELS),
+        "optional_labels": list(OPTIONAL_LABELS),  # scored only on sets whose records have them
         "machine": machine(),
         "sets": [
             {"name": set_name(p), "sha256": file_sha256(p), "records": sum(1 for _ in load(p))}
@@ -250,6 +252,14 @@ def _mb(n: int | None) -> str:
     return "n/a" if n is None else f"{n / 1e6:,.1f}"
 
 
+CAVEATS = (
+    "Read with care: eval inputs are written from their components in the same country layouts"
+    " postalite's training data uses, so postalite is favoured on clean sets; the messy sets and"
+    " an independent set (planned) are the fairer test. Each set's coverage limits are in"
+    " bench/README.md (CA is Québec only; IN's OSM labels are noisy)."
+)
+
+
 def markdown(result: dict[str, Any]) -> str:
     m = result["machine"]
     lines = [
@@ -258,6 +268,8 @@ def markdown(result: dict[str, Any]) -> str:
         f"Machine: {m['cpu']}, {m['cpu_count']} cores, {_mb(m['ram_bytes'])} MB RAM, "
         f"{m['os']}, Python {m['python']}. "
         f"Seed {result['seed']}. Latency is one address at a time on one thread.",
+        "",
+        CAVEATS,
         "",
         "| Tool | Version | Install MB | Peak RSS MB |",
         "|---|---|---|---|",
@@ -269,18 +281,21 @@ def markdown(result: dict[str, Any]) -> str:
         else:
             lines.append(f"| {name} | {t['status']}: {t.get('reason', '')} | | |")
     for s in result["sets"]:
+        scored = [t.get("sets", {}).get(s["name"]) for t in result["tools"].values()]
+        extra = [lab for lab in OPTIONAL_LABELS if any(r and lab in r["labels"] for r in scored)]
+        cols = [*LABELS, *extra]
         lines += [
             "",
             f"## {s['name']} ({s['records']} records, sha256 {s['sha256'][:12]})",
             "",
-            "| Tool | F1 | Exact | " + " | ".join(LABELS) + " | p50 ms | p95 ms |",
-            "|---|---|---|" + "---|" * len(LABELS) + "---|---|",
+            "| Tool | F1 | Exact | " + " | ".join(cols) + " | p50 ms | p95 ms |",
+            "|---|---|---|" + "---|" * len(cols) + "---|---|",
         ]
         for name, t in result["tools"].items():
             r = t.get("sets", {}).get(s["name"])
             if r is None:
                 continue
-            per = [_label_cell(r["labels"].get(lab)) for lab in LABELS]
+            per = [_label_cell(r["labels"].get(lab)) for lab in cols]
             lines.append(
                 f"| {name} | {r['micro']['f1']:.3f} | {r['exact_match']:.3f} | "
                 + " | ".join(per)

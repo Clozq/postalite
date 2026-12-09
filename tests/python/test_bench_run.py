@@ -118,3 +118,12 @@ def test_budgets_fail_the_run_when_broken() -> None:
     skipped = {"tools": {"postalite": {"status": "skipped", "reason": "not installed"}}}
     assert budget_failures(skipped) == ["postalite was not measured (skipped: not installed)"]
     assert budget_failures({"tools": {"libpostal": {"status": "ok"}}}) == []
+
+
+def test_optional_labels_are_scored_only_where_present() -> None:
+    from bench.evalset import LABELS, Record, scored_labels
+
+    plain = Record("a", "US", "x", {"road": "Main St"}, "s", "l")
+    district = Record("b", "BR", "x", {"road": "Rua A", "suburb": "Centro"}, "s", "l")
+    assert scored_labels([plain]) == LABELS
+    assert scored_labels([plain, district]) == (*LABELS, "suburb")

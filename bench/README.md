@@ -25,14 +25,15 @@ Install sizes need the model folders named in `BENCH_LIBPOSTAL_PREFIX`, `BENCH_L
 | `fr/eval.jsonl` | 2,000 | Base Adresse Nationale (Licence Ouverte 2.0) via Overture |
 | `es/eval.jsonl` | 2,000 | CartoCiudad (CC BY 4.0) via Overture |
 | `it/eval.jsonl` | 2,000 | ANNCSU (CC BY 4.0) via Overture; the rows carry no postcode |
-| `br/eval.jsonl` | 2,000 | OpenStreetMap addresses in Brazil (ODbL); no city over a tenth of the set |
-| `in/eval.jsonl` | 900 | OpenStreetMap addresses in India (ODbL); OSM has few complete Indian addresses, and their tags are noisy (a landmark tagged as the street) |
+| `br/eval.jsonl` | 2,000 | OpenStreetMap addresses in Brazil (ODbL), with the district (`suburb`) where tagged; no city over a tenth of the set |
+| `in/eval.jsonl` | 900 | OpenStreetMap addresses in India (ODbL), with the district (`suburb`) where tagged; short of 2,000 because OSM has few complete Indian addresses, and their tags are noisy (a locality or landmark tagged as the street) |
 | `<cc>/messy.jsonl` | 200 each | typed variants of eval records: lower case, no commas, street type shortened or spelled out, a typo, a missing city or postcode, another unit format, a state spelled out |
 
 One record per line: `{"id", "country", "input", "components": {label: value}, "source", "licence"}`.
-Labels are `house_number`, `road`, `unit`, `city`, `state`, `postcode`. The input is written from the
-components (`bench/render.py`), so every label can be found in it; capitals from government files are
-softened to title case.
+Labels are `house_number`, `road`, `unit`, `city`, `state`, `postcode`, and `suburb` (a district) in
+BR and IN; a set scores `suburb` only when its records carry it, so other sets' numbers are unchanged.
+The input is written from the components (`bench/render.py`), so every label can be found in it;
+capitals from government files are softened to title case.
 
 A record is in an eval set only if its source id falls in the eval bucket: the md5 of the id, first 8
 hex digits, mod 100 equals 0 (`bench/split.py`). Training also drops any record whose address

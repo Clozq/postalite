@@ -26,23 +26,28 @@ the extract date of each, which completes the dated attributions below.
 - CA: Statistics Canada National Address Register and Open Database of Addresses (approved; not
   used in this release). "Adapted from Statistics Canada, National Address Register, [extract date].
   This does not constitute an endorsement by Statistics Canada of this product." when used.
-- CA: Adresses Québec, Gouvernement du Québec, CC BY 4.0, via OpenAddresses (ca/qc/province) and
-  Overture Maps release 2026-11-18.0.
+- CA: Référentiel québécois des adresses, Le ministère des Ressources naturelles et des Forêts
+  (Québec), CC BY 4.0, via OpenAddresses (ca/qc/province) and Overture Maps release 2026-11-18.0.
 - AU: Incorporates or developed using G-NAF © Geoscape Australia licensed by the Commonwealth of
   Australia under the Open Geo-coded National Address File (G-NAF) End User Licence Agreement
-  (G-NAF November 2026 release), including its restriction: G-NAF data must not be used to generate
-  an address or compilation of addresses for the sending of mail unless each address has been
-  verified against another source. Downstream users must respect it too.
+  (2016-02-26; G-NAF November 2026 release), including its clause 2(a)(2): the data must not be used
+  to generate an address, or a compilation of addresses, for the sending of mail unless each address
+  has been verified as capable of receiving mail by reference to a secondary source. Downstream users
+  must respect it too.
 - FR: Base Adresse Nationale (adresse.data.gouv.fr), Licence Ouverte / Open Licence 2.0, via
   OpenAddresses and Overture Maps release 2026-11-18.0.
 - ES: CartoCiudad, CC BY 4.0 scne.es, via OpenAddresses (es/countrywide) and Overture Maps release
   2026-11-18.0. Dirección General del Catastro, CC BY 4.0 (approved; not used in this release).
-- IT: ANNCSU, Istat e Agenzia delle Entrate, CC BY 4.0, via OpenAddresses (it/countrywide) and
+- IT: ANNCSU, Istat e dall'Agenzia delle Entrate, CC BY 4.0, via OpenAddresses (it/countrywide) and
   Overture Maps release 2026-11-18.0.
 - DE: the German states' official address data under Datenlizenz Deutschland (Zero 2.0 or
-  Namensnennung 2.0) or CC BY 4.0, via OpenAddresses (de/<state>/statewide, de/berlin) and Overture
-  Maps release 2026-11-18.0; each record names its state dataset, credited as "© GeoBasis-DE /
-  <state authority>".
+  Namensnennung 2.0) or CC BY 4.0, via OpenAddresses and Overture Maps release 2026-11-18.0: GeoBasis-DE/LGB;
+  Geoportal Berlin / Hauskoordinaten Berlin; LGL, www.lgl-bw.de, dl-de/by-2-0; Landesamt GeoInformation
+  Bremen; Hessische Verwaltung für Bodenmanagement und Geoinformation; Freie und Hansestadt Hamburg,
+  Landesbetrieb Geoinformation und Vermessung (LGV); ©GeoBasis-DE/MV/CC BY 4.0; GeoBasis-DE/LGLN; Land
+  NRW; GeoBasis-DE / LVermGeoRP; ©GeoBasis-DE/LVermGeo SH/CC BY 4.0; GeoBasis DE/LVGL-SL; Staatsbetrieb
+  Geobasisinformation und Vermessung Sachsen; LVermGeo Sachsen-Anhalt; Freistaat Thüringen. Per-dataset
+  table in DATA_LICENSES.md.
 - BR: CNEFE 2022, IBGE (approved once IBGE confirms its terms; not used in this release).
 - GB: Contains OS data © Crown copyright and database right [year] (OS Open Names, Code-Point Open),
   Open Government Licence v3.0. Contains Royal Mail data © Royal Mail copyright and database right

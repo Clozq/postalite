@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from bench.evalset import LABELS, load, parse_record
+from bench.evalset import LABELS, OPTIONAL_LABELS, load, parse_record
 from bench.split import address_key, bucket, bucket_number, held_out_keys, usable_for_training
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -62,7 +62,7 @@ def test_committed_records_are_well_formed(path: Path) -> None:
     assert len({r.id for r in records}) == len(records)
     for r in records:
         assert r.country == path.parent.name.upper()
-        assert r.components and set(r.components) <= set(LABELS)
+        assert r.components and set(r.components) <= set(LABELS) | set(OPTIONAL_LABELS)
         assert r.licence and r.source
 
 

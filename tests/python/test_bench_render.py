@@ -122,21 +122,23 @@ def test_launch_country_templates() -> None:
             {
                 "road": "Avenida Paulista",
                 "house_number": "1578",
+                "suburb": "Bela Vista",
                 "city": "São Paulo",
                 "state": "SP",
                 "postcode": "01310-200",
             },
-            "Avenida Paulista, 1578, São Paulo SP, 01310-200",
+            "Avenida Paulista, 1578, Bela Vista, São Paulo SP, 01310-200",
         ),
         "IN": (
             {
                 "house_number": "42",
                 "road": "MG Road",
+                "suburb": "Shivajinagar",
                 "city": "Bengaluru",
                 "state": "Karnataka",
                 "postcode": "560001",
             },
-            "42, MG Road, Bengaluru, Karnataka 560001",
+            "42, MG Road, Shivajinagar, Bengaluru, Karnataka 560001",
         ),
     }
     for country, (parts, want) in cases.items():

@@ -4,12 +4,21 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
 #: The libpostal labels the eval sets use.
 LABELS: tuple[str, ...] = ("house_number", "road", "unit", "city", "state", "postcode")
+#: Labels only some countries' records carry (a district in BR and IN); a set scores one of these
+#: only when its records have it, so other sets' numbers do not change.
+OPTIONAL_LABELS: tuple[str, ...] = ("suburb",)
+
+
+def scored_labels(records: Iterable[Record]) -> tuple[str, ...]:
+    """LABELS, plus each optional label that appears in any of ``records``."""
+    present = {label for r in records for label in r.components}
+    return LABELS + tuple(label for label in OPTIONAL_LABELS if label in present)
 
 
 @dataclass(frozen=True)
@@ -41,7 +50,7 @@ class Record:
 def parse_record(line: str) -> Record:
     raw = json.loads(line)
     components = raw["components"]
-    unknown = set(components) - set(LABELS)
+    unknown = set(components) - set(LABELS) - set(OPTIONAL_LABELS)
     if unknown:
         raise ValueError(f"record {raw['id']}: unknown labels {sorted(unknown)}")
     return Record(

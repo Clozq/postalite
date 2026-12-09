@@ -62,8 +62,8 @@ TEMPLATES: dict[str, tuple[tuple[str, ...], ...]] = {
     "FR": (("house_number", "road"), ("postcode", "city")),
     "ES": (("road", "house_number"), ("postcode", "city")),
     "IT": (("road", "house_number"), ("postcode", "city")),
-    "BR": (("road",), ("house_number",), ("city", "state"), ("postcode",)),
-    "IN": (("house_number",), ("road",), ("city",), ("state", "postcode")),
+    "BR": (("road",), ("house_number",), ("suburb",), ("city", "state"), ("postcode",)),
+    "IN": (("house_number",), ("road",), ("suburb",), ("city",), ("state", "postcode")),
 }
 
 

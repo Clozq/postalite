@@ -46,3 +46,6 @@
 {"fn": "parse_address", "input": "Rua Augusta, 500, São Paulo, 01305-000", "country": "BR", "expected": [["rua augusta", "road"], ["500", "house_number"], ["são paulo", "city"], ["01305-000", "postcode"]]}
 {"fn": "parse_address", "input": "42, MG Road, Bengaluru, Karnataka 560001", "expected": [["42", "house_number"], ["mg road", "road"], ["bengaluru", "city"], ["karnataka", "state"], ["560001", "postcode"]]}
 {"fn": "parse_address", "input": "12, Park Street, Kolkata, 700016", "country": "IN", "expected": [["12", "house_number"], ["park street", "road"], ["kolkata", "city"], ["700016", "postcode"]]}
+{"fn": "parse_address", "input": "Rua Augusta, 500, Consolação, São Paulo SP, 01305-000", "expected": [["rua augusta", "road"], ["500", "house_number"], ["consolação", "suburb"], ["são paulo", "city"], ["sp", "state"], ["01305-000", "postcode"]]}
+{"fn": "parse_address", "input": "Avenida Paulista, 1578, Bela Vista, São Paulo, 01310-200", "country": "BR", "expected": [["avenida paulista", "road"], ["1578", "house_number"], ["bela vista", "suburb"], ["são paulo", "city"], ["01310-200", "postcode"]]}
+{"fn": "parse_address", "input": "12, Park Street, Park Circus, Kolkata, 700017", "country": "IN", "expected": [["12", "house_number"], ["park street", "road"], ["park circus", "suburb"], ["kolkata", "city"], ["700017", "postcode"]]}

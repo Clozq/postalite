@@ -20,7 +20,8 @@ fn expand_address(text: &str, languages: Option<Vec<String>>) -> Vec<String> {
 }
 
 /// Labelled components of an address, best guess, in input order (libpostal's `parse_address`
-/// shape): `[(value, label)]`. The language and country hints are accepted and unused in v1.
+/// shape): `[(value, label)]`. `country` (ISO code, any case) is a hint for the ten launch
+/// countries and ignored otherwise; `language` is accepted and unused.
 #[pyfunction]
 #[pyo3(signature = (address, language=None, country=None))]
 fn parse_address(

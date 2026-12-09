@@ -80,8 +80,14 @@ def test_every_launch_country_has_eval_sets_and_a_licence(root: Path) -> None:
         folder = root / "bench" / "data" / cc
         assert credit in (folder / "LICENSE.md").read_text(encoding="utf-8"), cc
         evals = list(load(folder / "eval.jsonl"))
-        assert len(evals) >= 900 and len(list(load(folder / "messy.jsonl"))) == 200, cc
+        # IN is short of the spec's 2,000: OSM has 951 complete Indian addresses in the eval bucket.
+        assert len(evals) == (900 if cc == "in" else 2000), cc
+        assert len(list(load(folder / "messy.jsonl"))) == 200, cc
         assert {r.country for r in evals} == {cc.upper()}, cc
-    assert "sending of\nmail" in (root / "bench" / "data" / "au" / "LICENSE.md").read_text(
-        encoding="utf-8"
+    for cc in ("br", "in"):  # districts are labelled where the source has one
+        evals = list(load(root / "bench" / "data" / cc / "eval.jsonl"))
+        assert sum("suburb" in r.components for r in evals) > 0, cc
+    au = " ".join(
+        (root / "bench" / "data" / "au" / "LICENSE.md").read_text(encoding="utf-8").split()
     )
+    assert "for the sending of mail unless" in au and "clause 2(a)(2)" in au

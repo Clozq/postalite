@@ -4,8 +4,8 @@ The parser model bundled into postalite-core (format: crates/postalite-core/src/
 
 - Licence: Apache-2.0, with the code (D-13). Training data credits: NOTICE and DATA_LICENSES.md.
 - Trained by: `make train-parser` (training/train_parser.py, training/trainer), seed 20261208,
-  6 epochs, 2^19 feature buckets, 2,210,081 training examples.
-- Data: F05 examples, sha256 c78e556b72525f5069ddd84aa136e9c8655ee91b23fbf7b0500ba9b3c9ae4785 (2,232,188 rows, data seed 20261208).
+  6 epochs, 2^19 feature buckets, 2,210,098 training examples.
+- Data: F05 examples, sha256 9f6fad6f39536676ef05147786073060e2e74b759d1c05bbe95dabed12eaec8c (2,232,205 rows, data seed 20261208).
 - Size: 10,487,580 bytes.
 
 Sources of the training data:
