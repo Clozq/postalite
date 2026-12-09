@@ -20,12 +20,19 @@ postalite.parse_address("Hauptstraße 5, 10115 Berlin", country="de")
 postalite.expand_address("123 Main St")
 # ['123 main street', '123 main saint']
 
-r = postalite.match("500 N Michigan Ave Apt 4B, Chicago, IL 60611",
-                    "500 North Michigan Avenue #4b, Chicago IL 60611")
-r.verdict, round(r.score, 2)   # ('same', 1.0); r.reasons lists each component compared
+r = postalite.match(
+    "500 N Michigan Ave Apt 4B, Chicago, IL 60611",
+    "500 North Michigan Avenue #4b, Chicago IL 60611",
+)
+r.verdict, round(r.score, 2)  # ('same', 1.0); r.reasons lists each component compared
 
-postalite.dedupe(["10 Downing Street, London, SW1A 2AA", "12 High St, Cambridge CB2 1TN",
-                  "10 downing st london sw1a2aa"])
+postalite.dedupe(
+    [
+        "10 Downing Street, London, SW1A 2AA",
+        "12 High St, Cambridge CB2 1TN",
+        "10 downing st london sw1a2aa",
+    ]
+)
 # [[0, 2], [1]]
 ```
 
