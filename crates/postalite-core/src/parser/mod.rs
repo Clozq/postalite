@@ -112,11 +112,19 @@ pub fn parse_with_hint(model: &Model, text: &str, hint: Option<&str>) -> Vec<(St
     let (tokens, path) = label_tokens(model, text, hint);
     let mut out: Vec<(String, String)> = Vec::new();
     let mut last: Option<usize> = None;
+    let mut prev_end = 0;
     for (token, &label) in tokens.iter().zip(&path) {
         let value = text[token.start..token.end].to_lowercase();
+        let between = &text[prev_end..token.start];
+        prev_end = token.end;
         match out.last_mut() {
             Some((v, _)) if last == Some(label) && !token.comma_before => {
-                v.push_str(if token.dash_before { " - " } else { " " });
+                v.push(' ');
+                if token.dash_before {
+                    // the dash run as typed, between the spaces around it
+                    v.push_str(between.trim());
+                    v.push(' ');
+                }
                 v.push_str(&value);
             }
             _ => out.push((value, model.labels[label].clone())),

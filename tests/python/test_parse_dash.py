@@ -21,6 +21,8 @@ def test_city_dash_state_splits(country: str | None, dash: str) -> None:
 def test_same_label_on_both_sides_keeps_the_dash() -> None:
     parts = postalite.parse_address("25 - 27 High Street, Seaford, BN25 1PA", country="GB")
     assert ("25 - 27", "house_number") in parts
+    typed = postalite.parse_address("25 \u2013 27 High Street, Seaford, BN25 1PA", country="GB")
+    assert ("25 \u2013 27", "house_number") in typed
     road = postalite.parse_address("743 Tamborine - Oxenford Road, Upper Coomera QLD 4209")
     assert ("tamborine - oxenford road", "road") in road
 
