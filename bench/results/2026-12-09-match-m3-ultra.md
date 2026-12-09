@@ -24,4 +24,4 @@ postalite 0.0.1; 18658 pairs (sha256 857d54e15619), 9257 dev / 9401 test. Lowest
 
 Dedupe: 100,000 addresses in 1.77 s on one core; 0.984 of 16,853 typed duplicates kept together; 76,983 clusters.
 
-Pairs come from the held-out eval sets (bench/pairs.py); their inputs share the eval sets' layouts, so these numbers are an upper bound until the independent set (F11). No country hint is passed. Their typos are all two swapped letters, which postalite accepts; any other spelling difference in a name gives `unsure`, so recall on other typos is lower.
+Pairs come from the held-out eval sets (bench/pairs.py); their inputs share the eval sets' layouts, so these numbers are an upper bound. No country hint is passed. Their typos are all two swapped letters, which postalite accepts; any other spelling difference in a name gives `unsure`, so recall on other typos is lower.

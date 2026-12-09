@@ -1,12 +1,14 @@
-"""Build the independent eval sets: each country's held-out records, in OpenCage's templates.
+"""Build the OpenCage-layout eval sets: each country's held-out records, in OpenCage's templates.
 
 The clean and messy sets are written by ``bench/render.py``, in the same layouts postalite's
-training data uses, so they favour postalite. These sets use a formatter we did not write (the one
-libpostal's training data was rendered with), from the same held-out records, so no new data source
-and nothing from the training bucket. A label is kept only if the template wrote it into the text;
-a record whose text no longer covers its labels cleanly is skipped and counted.
+training data uses. These sets use a formatter we did not write (the one libpostal's training data
+was rendered with), from the same held-out records: no new data source and nothing from the
+training bucket. They are not an independent test: for the ten launch countries OpenCage's layouts
+mostly match postalite's own, and the report measures by how much (``bench/report.py``). A label
+is kept only if the template wrote it into the text; a record whose text no longer covers its
+labels cleanly is skipped and counted.
 
-    python -m bench.independent          # rewrites bench/data/<cc>/independent.jsonl
+    python -m bench.opencage_sets        # rewrites bench/data/<cc>/opencage.jsonl
 """
 
 from __future__ import annotations
@@ -30,7 +32,7 @@ def _order(record: Record) -> str:
     return hashlib.md5(record.id.encode("utf-8"), usedforsecurity=False).hexdigest()
 
 
-def independent_record(record: Record) -> Record | None:
+def opencage_record(record: Record) -> Record | None:
     """The record written by OpenCage's template for its country, or None if it cannot be scored."""
     text, shown = render(record.components, record.country)
     words = set(light(text).split())
@@ -54,7 +56,7 @@ def build(country_dir: Path, limit: int = PER_COUNTRY) -> tuple[list[Record], in
     for record in sorted(load(country_dir / "eval.jsonl"), key=_order):
         if len(out) == limit:
             break
-        made = independent_record(record)
+        made = opencage_record(record)
         if made is None:
             skipped += 1
         else:
@@ -68,7 +70,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = ap.parse_args(argv)
     for country_dir in sorted(p for p in DATA.iterdir() if (p / "eval.jsonl").exists()):
         records, skipped = build(country_dir, args.limit)
-        write(country_dir / "independent.jsonl", records)
+        write(country_dir / "opencage.jsonl", records)
         print(f"{country_dir.name}: {len(records)} records, {skipped} skipped")
     return 0
 

@@ -6,16 +6,16 @@ postalite against libpostal, usaddress (US only) and deepparse on the ten launch
 
 ## Size, memory and speed
 
-| Tool | Version | Install MB | Peak memory MB | Median p50 ms |
-|---|---|---|---|---|
-| postalite | postalite 0.0.1 | 11.7 | 65.4 | 0.007 |
-| libpostal | postal 1.1.11 (libpostal 1.1, commit 25099c5) | 2,003.5 | 2,652.1 | 0.035 |
-| usaddress | usaddress 0.5.16 | 1.8 | 43.9 | 0.050 |
-| deepparse | deepparse 1.0.0 (bpemb, torch 2.15.0) | 1,025.7 | 815.3 | 3.923 |
+| Tool | Version | Install MB | Peak memory MB | Median p50 ms | Median p95 ms |
+|---|---|---|---|---|---|
+| postalite | postalite 0.0.1 | 11.7 | 65.2 | 0.007 | 0.010 |
+| libpostal | postal 1.1.11 (libpostal 1.1, commit 25099c5) | 2,003.5 | 2,651.9 | 0.038 | 0.057 |
+| usaddress | usaddress 0.5.16 | 1.8 | 43.4 | 0.053 | 0.068 |
+| deepparse | deepparse 1.0.0 (bpemb, torch 2.15.0) | 1,025.7 | 814.1 | 4.348 | 5.734 |
 
 libpostal with its model takes 172 times the space postalite does.
 
-Install size counts the package, its Python dependencies and any model data it loads. Peak memory is the parser's own process. p50 is one address at a time on one thread after a warm-up; the median is over every set.
+Install size counts the package, its Python dependencies and any model data it loads. Peak memory is the parser's own process. p50 is one address at a time on one thread after a warm-up (p95: 95 of 100 addresses are faster); the medians are over every set.
 
 ![Install size](bench/results/charts/install-size.svg)
 
@@ -27,7 +27,24 @@ Per-component F1 (micro average over house_number, road, unit, city, state, post
 
 - **clean**: written in each country's usual layout by postalite's own formatter, the one its training data comes from. This favours postalite.
 - **messy**: 200 typed variants per country: lower case, no commas, abbreviations, a typo, a missing city or postcode.
-- **independent**: written by OpenCage's address-formatting templates, the formatter libpostal's training data was rendered with. Units are not written, and some templates leave out the state. For the US, GB, CA, AU, DE, FR and IT the layout is often the same as the clean set's; ES, IN and BR differ.
+- **OpenCage-layout**: written by OpenCage's address-formatting templates, the formatter libpostal's training data was rendered with, instead of postalite's own. Units are not written and some templates leave out the state. **This is not an independent test**: for these ten countries OpenCage's layouts mostly match postalite's, and 99.5% of these records have exactly the same words in the same order as their clean record (unit aside); the table below gives each country.
+
+No set here is text typed by people, so none of them measures how postalite does on real user input; that needs a human-written set, which postalite does not have yet.
+
+| Country | OpenCage-layout records | Same words as the clean record |
+|---|---|---|
+| United States | 2,000 | 99.6% |
+| Great Britain | 2,000 | 100.0% |
+| Canada (Québec) | 2,000 | 100.0% |
+| Australia | 2,000 | 100.0% |
+| India | 900 | 92.2% |
+| Germany | 2,000 | 100.0% |
+| France | 2,000 | 99.4% |
+| Spain | 2,000 | 100.0% |
+| Italy | 2,000 | 100.0% |
+| Brazil | 2,000 | 100.0% |
+
+Each cell below is F1, then exact match (every label of the address right) in brackets.
 
 ### F1 on the clean sets
 
@@ -35,16 +52,16 @@ Per-component F1 (micro average over house_number, road, unit, city, state, post
 
 | Country | Records | postalite | libpostal | usaddress | deepparse |
 |---|---|---|---|---|---|
-| United States | 10,000 | 0.999 | 0.990 | 0.995 | 0.920 |
-| Great Britain | 5,000 | 1.000 | 0.992 |  | 0.954 |
-| Canada (Québec) | 2,000 | 1.000 | 0.998 |  | 0.957 |
-| Australia | 2,000 | 1.000 | 0.936 |  | 0.978 |
-| India | 900 | 0.988 | 0.801 |  | 0.585 |
-| Germany | 2,000 | 1.000 | 0.980 |  | 0.983 |
-| France | 2,000 | 0.999 | 0.984 |  | 0.986 |
-| Spain | 2,000 | 1.000 | 0.988 |  | 0.982 |
-| Italy | 2,000 | 1.000 | 0.991 |  | 0.992 |
-| Brazil | 2,000 | 0.999 | 0.917 |  | 0.612 |
+| United States | 10,000 | 0.999 (0.998) | 0.990 (0.968) | 0.995 (0.982) | 0.920 (0.797) |
+| Great Britain | 5,000 | 1.000 (0.999) | 0.992 (0.963) |  | 0.954 (0.904) |
+| Canada (Québec) | 2,000 | 1.000 (1.000) | 0.998 (0.994) |  | 0.957 (0.889) |
+| Australia | 2,000 | 1.000 (1.000) | 0.936 (0.371) |  | 0.978 (0.941) |
+| India | 900 | 0.988 (0.974) | 0.801 (0.578) |  | 0.585 (0.344) |
+| Germany | 2,000 | 1.000 (1.000) | 0.980 (0.873) |  | 0.983 (0.956) |
+| France | 2,000 | 0.999 (0.998) | 0.984 (0.959) |  | 0.986 (0.975) |
+| Spain | 2,000 | 1.000 (1.000) | 0.988 (0.955) |  | 0.982 (0.961) |
+| Italy | 2,000 | 1.000 (1.000) | 0.991 (0.982) |  | 0.992 (0.986) |
+| Brazil | 2,000 | 0.999 (0.994) | 0.917 (0.750) |  | 0.612 (0.039) |
 
 Source: [bench/results/2026-12-09-m3-ultra.json](bench/results/2026-12-09-m3-ultra.json); per-label scores and p95 in the matching .md file.
 
@@ -54,35 +71,35 @@ Source: [bench/results/2026-12-09-m3-ultra.json](bench/results/2026-12-09-m3-ult
 
 | Country | Records | postalite | libpostal | usaddress | deepparse |
 |---|---|---|---|---|---|
-| United States | 200 | 0.998 | 0.954 | 0.973 | 0.898 |
-| Great Britain | 200 | 0.998 | 0.972 |  | 0.904 |
-| Canada (Québec) | 200 | 0.999 | 0.977 |  | 0.882 |
-| Australia | 200 | 1.000 | 0.930 |  | 0.931 |
-| India | 200 | 0.946 | 0.721 |  | 0.555 |
-| Germany | 200 | 0.992 | 0.973 |  | 0.975 |
-| France | 200 | 0.986 | 0.970 |  | 0.823 |
-| Spain | 200 | 1.000 | 0.968 |  | 0.946 |
-| Italy | 200 | 0.989 | 0.977 |  | 0.993 |
-| Brazil | 200 | 0.993 | 0.952 |  | 0.600 |
+| United States | 200 | 0.998 (0.995) | 0.954 (0.850) | 0.973 (0.915) | 0.898 (0.725) |
+| Great Britain | 200 | 0.998 (0.995) | 0.972 (0.915) |  | 0.904 (0.780) |
+| Canada (Québec) | 200 | 0.999 (0.995) | 0.977 (0.920) |  | 0.882 (0.660) |
+| Australia | 200 | 1.000 (1.000) | 0.930 (0.425) |  | 0.931 (0.860) |
+| India | 200 | 0.946 (0.895) | 0.721 (0.485) |  | 0.555 (0.315) |
+| Germany | 200 | 0.992 (0.985) | 0.973 (0.855) |  | 0.975 (0.945) |
+| France | 200 | 0.986 (0.970) | 0.970 (0.925) |  | 0.823 (0.600) |
+| Spain | 200 | 1.000 (1.000) | 0.968 (0.885) |  | 0.946 (0.895) |
+| Italy | 200 | 0.989 (0.980) | 0.977 (0.950) |  | 0.993 (0.985) |
+| Brazil | 200 | 0.993 (0.975) | 0.952 (0.855) |  | 0.600 (0.030) |
 
 Source: [bench/results/2026-12-09-m3-ultra.json](bench/results/2026-12-09-m3-ultra.json); per-label scores and p95 in the matching .md file.
 
-### F1 on the independent sets
+### F1 on the OpenCage-layout sets
 
-![F1 on the independent sets](bench/results/charts/f1-independent.svg)
+![F1 on the OpenCage-layout sets](bench/results/charts/f1-opencage.svg)
 
 | Country | Records | postalite | libpostal | usaddress | deepparse |
 |---|---|---|---|---|---|
-| United States | 2,000 | 1.000 | 0.993 | 0.997 | 0.939 |
-| Great Britain | 2,000 | 0.999 | 0.992 |  | 0.956 |
-| Canada (Québec) | 2,000 | 1.000 | 0.998 |  | 0.986 |
-| Australia | 2,000 | 1.000 | 0.932 |  | 0.978 |
-| India | 900 | 0.977 | 0.803 |  | 0.590 |
-| Germany | 2,000 | 1.000 | 0.980 |  | 0.983 |
-| France | 2,000 | 0.999 | 0.984 |  | 0.991 |
-| Spain | 2,000 | 0.998 | 0.988 |  | 0.982 |
-| Italy | 2,000 | 1.000 | 0.991 |  | 0.992 |
-| Brazil | 2,000 | 0.987 | 0.917 |  | 0.611 |
+| United States | 2,000 | 1.000 (0.999) | 0.993 (0.978) | 0.997 (0.991) | 0.939 (0.848) |
+| Great Britain | 2,000 | 0.999 (0.998) | 0.992 (0.966) |  | 0.956 (0.909) |
+| Canada (Québec) | 2,000 | 1.000 (1.000) | 0.998 (0.993) |  | 0.986 (0.964) |
+| Australia | 2,000 | 1.000 (1.000) | 0.932 (0.371) |  | 0.978 (0.945) |
+| India | 900 | 0.977 (0.949) | 0.803 (0.579) |  | 0.590 (0.360) |
+| Germany | 2,000 | 1.000 (1.000) | 0.980 (0.873) |  | 0.983 (0.956) |
+| France | 2,000 | 0.999 (0.998) | 0.984 (0.966) |  | 0.991 (0.981) |
+| Spain | 2,000 | 0.998 (0.992) | 0.988 (0.955) |  | 0.982 (0.961) |
+| Italy | 2,000 | 1.000 (1.000) | 0.991 (0.982) |  | 0.992 (0.986) |
+| Brazil | 2,000 | 0.987 (0.955) | 0.917 (0.750) |  | 0.611 (0.038) |
 
 Source: [bench/results/2026-12-09-m3-ultra.json](bench/results/2026-12-09-m3-ultra.json); per-label scores and p95 in the matching .md file.
 
@@ -94,34 +111,34 @@ The launch targets from the product brief, checked against [bench/results/2026-1
 |---|---|---|---|---|---|---|---|
 | United States | clean | 0.999 | 0.990 | +0.009 | 0.995 | +0.005 | yes |
 | United States | messy | 0.998 | 0.954 | +0.044 | 0.973 | +0.026 | yes |
-| United States | independent | 1.000 | 0.993 | +0.007 | 0.997 | +0.003 | yes |
+| United States | OpenCage-layout | 1.000 | 0.993 | +0.007 | 0.997 | +0.003 | yes |
 | Great Britain | clean | 1.000 | 0.992 | +0.008 |  |  | yes |
 | Great Britain | messy | 0.998 | 0.972 | +0.026 |  |  | yes |
-| Great Britain | independent | 0.999 | 0.992 | +0.007 |  |  | yes |
+| Great Britain | OpenCage-layout | 0.999 | 0.992 | +0.007 |  |  | yes |
 | Canada (Québec) | clean | 1.000 | 0.998 | +0.002 |  |  | yes |
 | Canada (Québec) | messy | 0.999 | 0.977 | +0.022 |  |  | yes |
-| Canada (Québec) | independent | 1.000 | 0.998 | +0.002 |  |  | yes |
+| Canada (Québec) | OpenCage-layout | 1.000 | 0.998 | +0.002 |  |  | yes |
 | Australia | clean | 1.000 | 0.936 | +0.064 |  |  | yes |
 | Australia | messy | 1.000 | 0.930 | +0.070 |  |  | yes |
-| Australia | independent | 1.000 | 0.932 | +0.068 |  |  | yes |
+| Australia | OpenCage-layout | 1.000 | 0.932 | +0.068 |  |  | yes |
 | India | clean | 0.988 | 0.801 | +0.186 |  |  | yes |
 | India | messy | 0.946 | 0.721 | +0.225 |  |  | yes |
-| India | independent | 0.977 | 0.803 | +0.174 |  |  | yes |
+| India | OpenCage-layout | 0.977 | 0.803 | +0.174 |  |  | yes |
 | Germany | clean | 1.000 | 0.980 | +0.020 |  |  | yes |
 | Germany | messy | 0.992 | 0.973 | +0.019 |  |  | yes |
-| Germany | independent | 1.000 | 0.980 | +0.020 |  |  | yes |
+| Germany | OpenCage-layout | 1.000 | 0.980 | +0.020 |  |  | yes |
 | France | clean | 0.999 | 0.984 | +0.015 |  |  | yes |
 | France | messy | 0.986 | 0.970 | +0.015 |  |  | yes |
-| France | independent | 0.999 | 0.984 | +0.014 |  |  | yes |
+| France | OpenCage-layout | 0.999 | 0.984 | +0.014 |  |  | yes |
 | Spain | clean | 1.000 | 0.988 | +0.012 |  |  | yes |
 | Spain | messy | 1.000 | 0.968 | +0.032 |  |  | yes |
-| Spain | independent | 0.998 | 0.988 | +0.010 |  |  | yes |
+| Spain | OpenCage-layout | 0.998 | 0.988 | +0.010 |  |  | yes |
 | Italy | clean | 1.000 | 0.991 | +0.009 |  |  | yes |
 | Italy | messy | 0.989 | 0.977 | +0.012 |  |  | yes |
-| Italy | independent | 1.000 | 0.991 | +0.009 |  |  | yes |
+| Italy | OpenCage-layout | 1.000 | 0.991 | +0.009 |  |  | yes |
 | Brazil | clean | 0.999 | 0.917 | +0.081 |  |  | yes |
 | Brazil | messy | 0.993 | 0.952 | +0.041 |  |  | yes |
-| Brazil | independent | 0.987 | 0.917 | +0.069 |  |  | yes |
+| Brazil | OpenCage-layout | 0.987 | 0.917 | +0.069 |  |  | yes |
 
 | Target | Measured | Met |
 |---|---|---|
@@ -135,7 +152,7 @@ Every set and label where postalite's F1 is under 0.95 (with at least 20 true va
 
 | Set | Label | True values | postalite F1 | libpostal F1 |
 |---|---|---|---|---|
-| br/independent | state | 83 | 0.114 | 0.907 |
+| br/opencage | state | 83 | 0.114 | 0.907 |
 | in/messy | road | 200 | 0.918 | 0.551 |
 | in/messy | city | 164 | 0.936 | 0.753 |
 
@@ -143,7 +160,7 @@ Every set and label where postalite's F1 is under 0.95 (with at least 20 true va
 
 `match` on 18,658 labelled pairs from the held-out sets (9,401 test pairs), at the default threshold 0.7: precision 1.000, recall 0.976 for `same`; 0 pairs with a different house number, unit, street, house name or place called `same`. Dedupe grouped 100,000 addresses in 1.77 s. libpostal, usaddress and deepparse have no matcher. Source: [bench/results/2026-12-09-match-m3-ultra.json](bench/results/2026-12-09-match-m3-ultra.json).
 
-The pairs share the clean sets' layouts and their typos are swapped letters, so these numbers are an upper bound; matching was not rerun on the independent sets.
+The pairs share the clean sets' layouts and their typos are swapped letters, so these numbers are an upper bound.
 
 ## Read with care
 
@@ -158,6 +175,7 @@ bench/setup_remote.sh         # builds libpostal and a venv with the other tools
 make bench BENCH_ARGS='--label my-machine'
 python -m bench.match_report --label my-machine
 python -m bench.report        # this page, from the newest result files
+python -m bench.report --compare bench/results/<your result>.json
 ```
 
-Accuracy reproduces exactly: postalite and the eval sets are deterministic, and a test reruns postalite on every committed set and compares its F1 with the result file. Speed and memory depend on the machine.
+Accuracy reproduces exactly: postalite and the eval sets are deterministic, and a test reruns postalite on every committed set and compares its scores with the result file. Speed reproduces when every set's p50 is within a factor of 2 of the committed one on a comparable machine (a recent laptop or desktop CPU, one thread); `--compare` checks both against a result of your own. Memory is reported, not compared.

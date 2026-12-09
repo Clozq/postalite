@@ -1,6 +1,6 @@
 # Licence of the IT eval sets
 
-`eval.jsonl`, `messy.jsonl` and `independent.jsonl` are built from rows of the Overture Maps Foundation addresses theme
+`eval.jsonl`, `messy.jsonl` and `opencage.jsonl` are built from rows of the Overture Maps Foundation addresses theme
 (https://overturemaps.org), release 2026-11-18.0, keeping only rows under CC BY 4.0. In this release
 they all come from OpenAddresses' `it/countrywide` dataset, which is ANNCSU (Archivio Nazionale dei
 Numeri Civici delle Strade Urbane, https://www.anncsu.gov.it/), extract of 2026-07-03. The rows carry

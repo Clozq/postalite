@@ -1,13 +1,13 @@
-"""F11 T7: the independent sets come from held-out records only, written by OpenCage's templates,
-with every label findable in the text; the committed files rebuild exactly."""
+"""F11 T7: the OpenCage-layout sets come from held-out records only, written by OpenCage's
+templates, with every label findable in the text; the committed files rebuild exactly."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 from bench.evalset import load
-from bench.independent import SOURCE_NOTE, build
 from bench.opencage import TEMPLATES, apply_replace, render
+from bench.opencage_sets import SOURCE_NOTE, build
 from bench.render import check_render
 from bench.split import bucket
 
@@ -56,7 +56,7 @@ def test_replace_rules_name_one_component_or_all() -> None:
 
 def test_every_record_is_held_out_and_scorable() -> None:
     for cc in COUNTRIES:
-        records = list(load(DATA / cc / "independent.jsonl"))
+        records = list(load(DATA / cc / "opencage.jsonl"))
         assert len(records) == (900 if cc == "in" else 2000), cc
         assert len({r.id for r in records}) == len(records), cc
         evals = {r.id: r for r in load(DATA / cc / "eval.jsonl")}
@@ -71,5 +71,5 @@ def test_committed_sets_rebuild_exactly() -> None:
     for cc in COUNTRIES:
         records, _ = build(DATA / cc)
         lines = [r.to_json() for r in records]
-        committed = (DATA / cc / "independent.jsonl").read_text(encoding="utf-8").splitlines()
+        committed = (DATA / cc / "opencage.jsonl").read_text(encoding="utf-8").splitlines()
         assert lines == committed, cc

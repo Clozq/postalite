@@ -86,6 +86,6 @@ const { parseAddress } = require("postalite");
 parseAddress("10 Downing St, London SW1A 2AA");
 ```
 
-node-postal builds against a libpostal you install yourself. postalite installs prebuilt on Linux,
-macOS and Windows, and runs in browsers and edge runtimes through `postalite/wasm` (see
+node-postal builds against a libpostal you install yourself. postalite ships prebuilt binaries for
+Linux, macOS and Windows, and runs in browsers and edge runtimes through `postalite/wasm` (see
 [the API reference](api.md)).

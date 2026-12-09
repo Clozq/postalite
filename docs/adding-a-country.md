@@ -24,13 +24,13 @@ drops any address that matches an eval record under another id.
    `bench/data/<cc>/eval.jsonl` (2,000 records where the data allows) and the country's training
    records in one read of the source.
 2. Add the country to `TEMPLATES` in `bench/render.py`: the order a person writes the parts in.
-3. Generate `messy.jsonl` (`bench/build/messy.py`) and `independent.jsonl`
-   (`python -m bench.independent`; OpenCage's templates already cover almost every country).
+3. Generate `messy.jsonl` (`bench/build/messy.py`) and `opencage.jsonl`
+   (`python -m bench.opencage_sets`; OpenCage's templates already cover almost every country).
 4. Add `bench/data/<cc>/LICENSE.md` with the source and its credit, and a row to the table in
    `bench/README.md`.
 
 `tests/python/test_bench_split.py` fails if any eval record breaks the bucket rule, and
-`test_bench_independent.py` fails if the independent set doesn't rebuild exactly.
+`test_bench_opencage_sets.py` fails if the OpenCage-layout set doesn't rebuild exactly.
 
 ## 3. Train
 
@@ -50,7 +50,7 @@ drops any address that matches an eval record under another id.
 - Run `make bench` with libpostal installed (`bench/setup_remote.sh`), then `python -m
   bench.match_report` and `python -m bench.report`. Commit the result files and the regenerated
   `BENCHMARK.md`.
-- postalite's F1 should be at least libpostal's on the country's clean, messy and independent sets.
+- postalite's F1 should be at least libpostal's on the country's clean, messy and OpenCage-layout sets.
   If it is not, say so in the pull request.
 
 ## 5. Check and open the pull request

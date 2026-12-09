@@ -9,11 +9,12 @@ Python, Node and the browser.
 | | postalite | libpostal |
 |---|---|---|
 | Install size, with the model | 11.7 MB | 2,003.5 MB |
-| Peak memory | 65.4 MB | 2,652.1 MB |
-| Median time per address, one thread | 0.007 ms | 0.035 ms |
-| F1 on the independent sets, mean of the ten countries | 0.996 | 0.958 |
+| Peak memory | 65.2 MB | 2,651.9 MB |
+| Median time per address, one thread | 0.007 ms | 0.038 ms |
+| F1 on the clean sets, mean of the ten countries | 0.998 | 0.958 |
+| F1 on the messy sets (typed variants), mean of the ten countries | 0.990 | 0.939 |
 
-Measured 2026-12-09 on Apple M3 Ultra: [bench/results/2026-12-09-m3-ultra.json](bench/results/2026-12-09-m3-ultra.json). Every country, usaddress and deepparse, and how to rerun it: [BENCHMARK.md](BENCHMARK.md).
+Measured 2026-12-09 on Apple M3 Ultra: [bench/results/2026-12-09-m3-ultra.json](bench/results/2026-12-09-m3-ultra.json). The test addresses are real, but their text is written from the address data in layouts close to postalite's training data, not typed by people, so these numbers favour postalite. Every country, usaddress and deepparse, the caveats and how to rerun: [BENCHMARK.md](BENCHMARK.md).
 <!-- benchmark:end -->
 
 ## Install

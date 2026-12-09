@@ -1,6 +1,6 @@
 # Licence of the US eval sets
 
-`eval.jsonl`, `messy.jsonl` and `independent.jsonl` are built from rows of the Overture Maps Foundation addresses theme
+`eval.jsonl`, `messy.jsonl` and `opencage.jsonl` are built from rows of the Overture Maps Foundation addresses theme
 (https://overturemaps.org), release 2026-11-18.0, keeping only rows whose source is approved in
 `DATA_LICENSES.md`:
 

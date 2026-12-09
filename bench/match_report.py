@@ -182,7 +182,7 @@ def markdown(r: dict[str, Any]) -> str:
     lines += [
         "",
         "Pairs come from the held-out eval sets (bench/pairs.py); their inputs share the eval sets'"
-        " layouts, so these numbers are an upper bound until the independent set (F11). No country"
+        " layouts, so these numbers are an upper bound. No country"
         " hint is passed. Their typos are all two swapped letters, which postalite accepts; any"
         " other spelling difference in a name gives `unsure`, so recall on other typos is lower.",
     ]

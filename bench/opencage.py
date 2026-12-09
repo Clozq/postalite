@@ -1,4 +1,4 @@
-"""Write an address the way OpenCage's address-formatting templates do, for the independent sets.
+"""Write an address as OpenCage's address-formatting templates do (the OpenCage-layout sets).
 
 Only the parts of the template language the ten launch countries use: ``{{{name}}}`` values,
 ``{{#first}} a || b {{/first}}`` (the first non-empty choice), the per-country ``replace`` rules

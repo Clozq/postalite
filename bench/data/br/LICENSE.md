@@ -1,6 +1,6 @@
 # Licence of the BR eval sets
 
-`eval.jsonl`, `messy.jsonl` and `independent.jsonl` contain addresses extracted from OpenStreetMap (via Geofabrik's Brazil
+`eval.jsonl`, `messy.jsonl` and `opencage.jsonl` contain addresses extracted from OpenStreetMap (via Geofabrik's Brazil
 extract; the extract date is in each record's `source`). No city makes up more than a tenth of a set.
 
 © OpenStreetMap contributors. This data is a Derivative Database of OpenStreetMap, made available

@@ -1,6 +1,6 @@
 # Licence of the AU eval sets
 
-`eval.jsonl`, `messy.jsonl` and `independent.jsonl` are built from the Geocoded National Address File (G-NAF), November
+`eval.jsonl`, `messy.jsonl` and `opencage.jsonl` are built from the Geocoded National Address File (G-NAF), November
 2026 release, published by Geoscape Australia on data.gov.au.
 
 Incorporates or developed using G-NAF © Geoscape Australia licensed by the Commonwealth of Australia

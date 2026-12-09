@@ -17,6 +17,9 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
+from bench.evalset import load as load_records
+from bench.metrics import light
+
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "bench" / "results"
 CHARTS = RESULTS / "charts"
@@ -37,8 +40,11 @@ NAMES = {
     "it": "Italy",
     "br": "Brazil",
 }
-KINDS = ("eval", "messy", "independent")
-KIND_NAMES = {"eval": "clean", "messy": "messy", "independent": "independent"}
+KINDS = ("eval", "messy", "opencage")
+KIND_NAMES = {"eval": "clean", "messy": "messy", "opencage": "OpenCage-layout"}
+DATA = ROOT / "bench" / "data"
+# A rerun reproduces speed if every set's p50 is within this factor of the committed one.
+SPEED_TOLERANCE = 2.0
 TOOLS = ("postalite", "libpostal", "usaddress", "deepparse")
 # Categorical slots 1-4 of the dataviz reference palette, in fixed order, light and dark steps.
 COLOURS = {
@@ -87,6 +93,11 @@ def mb(n: int | None) -> str:
 
 def cell(value: float | None) -> str:
     return "" if value is None else f"{value:.3f}"
+
+
+def median_p95(result: dict[str, Any], tool: str) -> float:
+    sets = result["tools"][tool]["sets"].values()
+    return float(statistics.median(s["latency_ms"]["p95"] for s in sets))
 
 
 def median_p50(result: dict[str, Any], tool: str) -> float:
@@ -293,14 +304,14 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         "",
         "## Size, memory and speed",
         "",
-        "| Tool | Version | Install MB | Peak memory MB | Median p50 ms |",
-        "|---|---|---|---|---|",
+        "| Tool | Version | Install MB | Peak memory MB | Median p50 ms | Median p95 ms |",
+        "|---|---|---|---|---|---|",
     ]
     for t in tools:
         r = result["tools"][t]
         lines.append(
             f"| {t} | {r['version']} | {mb(r['install_bytes'])} | {mb(r['peak_rss_bytes'])} "
-            f"| {median_p50(result, t):.3f} |"
+            f"| {median_p50(result, t):.3f} | {median_p95(result, t):.3f} |"
         )
     if lp.get("status") == "ok" and lp.get("install_bytes") and pl.get("install_bytes"):
         ratio = lp["install_bytes"] / pl["install_bytes"]
@@ -310,7 +321,7 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         "",
         "Install size counts the package, its Python dependencies and any model data it loads. "
         "Peak memory is the parser's own process. p50 is one address at a time on one thread after "
-        "a warm-up; the median is over every set.",
+        "a warm-up (p95: 95 of 100 addresses are faster); the medians are over every set.",
         "",
         "![Install size](bench/results/charts/install-size.svg)",
         "",
@@ -326,10 +337,24 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         "its training data comes from. This favours postalite.",
         "- **messy**: 200 typed variants per country: lower case, no commas, abbreviations, a "
         "typo, a missing city or postcode.",
-        "- **independent**: written by OpenCage's address-formatting templates, the formatter "
-        "libpostal's training data was rendered with. Units are not written, and some templates "
-        "leave out the state. For the US, GB, CA, AU, DE, FR and IT the layout is often the same "
-        "as the clean set's; ES, IN and BR differ.",
+        "- **OpenCage-layout**: written by OpenCage's address-formatting templates, the "
+        "formatter libpostal's training data was rendered with, instead of postalite's own. "
+        "Units are not written and some templates leave out the state. **This is not an "
+        "independent test**: for these ten countries OpenCage's layouts mostly match postalite's, "
+        f"and {overlap_share(None):.1%} of these records have exactly the same words in the same "
+        "order as their clean record (unit aside); the table below gives each country.",
+        "",
+        "No set here is text typed by people, so none of them measures how postalite does on real "
+        "user input; that needs a human-written set, which postalite does not have yet.",
+        "",
+        "| Country | OpenCage-layout records | Same words as the clean record |",
+        "|---|---|---|",
+        *[
+            f"| {NAMES[cc]} | {opencage_count(cc):,} | {overlap_share(cc):.1%} |"
+            for cc in COUNTRIES
+        ],
+        "",
+        "Each cell below is F1, then exact match (every label of the address right) in brackets.",
         "",
     ]
     for kind in KINDS:
@@ -346,7 +371,7 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
             records = next((s["records"] for s in result["sets"] if s["name"] == name), None)
             if records is None:
                 continue
-            vals = " | ".join(cell(f1(result, t, name)) for t in tools)
+            vals = " | ".join(f1_exact(result, t, name) for t in tools)
             lines.append(f"| {NAMES[cc]} | {records:,} | {vals} |")
         lines += ["", f"Source: {src}; per-label scores and p95 in the matching .md file.", ""]
     lines += targets(result, src)
@@ -364,7 +389,7 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         f"libpostal, usaddress and deepparse have no matcher. Source: {link(mpath)}.",
         "",
         "The pairs share the clean sets' layouts and their typos are swapped letters, so these "
-        "numbers are an upper bound; matching was not rerun on the independent sets.",
+        "numbers are an upper bound.",
         "",
         "## Read with care",
         "",
@@ -383,14 +408,81 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         "make bench BENCH_ARGS='--label my-machine'",
         "python -m bench.match_report --label my-machine",
         "python -m bench.report        # this page, from the newest result files",
+        "python -m bench.report --compare bench/results/<your result>.json",
         "```",
         "",
         "Accuracy reproduces exactly: postalite and the eval sets are deterministic, and a test "
-        "reruns postalite on every committed set and compares its F1 with the result file. Speed "
-        "and memory depend on the machine.",
+        "reruns postalite on every committed set and compares its scores with the result file. "
+        f"Speed reproduces when every set's p50 is within a factor of {SPEED_TOLERANCE:g} of the "
+        "committed one on a comparable machine (a recent laptop or desktop CPU, one thread); "
+        "`--compare` checks both against a result of your own. Memory is reported, not compared.",
         "",
     ]
     return "\n".join(lines)
+
+
+def f1_exact(result: dict[str, Any], tool: str, set_name: str) -> str:
+    t = result["tools"].get(tool, {})
+    scored = t.get("sets", {}).get(set_name) if t.get("status") == "ok" else None
+    if scored is None:
+        return ""
+    return f"{scored['micro']['f1']:.3f} ({scored['exact_match']:.3f})"
+
+
+def _words(text: str) -> list[str]:
+    return light(text).split()
+
+
+def _without(words: list[str], part: list[str]) -> list[str]:
+    for i in range(len(words) - len(part) + 1):
+        if part and words[i : i + len(part)] == part:
+            return words[:i] + words[i + len(part) :]
+    return words
+
+
+def _overlap(cc: str) -> tuple[int, int]:
+    """(OpenCage-layout records with the same words as their clean record, all of them)."""
+    clean = {r.id: r for r in load_records(DATA / cc / "eval.jsonl")}
+    same = total = 0
+    for r in load_records(DATA / cc / "opencage.jsonl"):
+        base = clean[r.id]
+        words = _without(_words(base.input), _words(base.components.get("unit", "")))
+        same += _words(r.input) == words
+        total += 1
+    return same, total
+
+
+def opencage_count(cc: str) -> int:
+    return _overlap(cc)[1]
+
+
+def overlap_share(cc: str | None) -> float:
+    """Share of OpenCage-layout records worded exactly as their clean record (all countries if
+    ``cc`` is None)."""
+    pairs = [_overlap(c) for c in ([cc] if cc else COUNTRIES)]
+    return sum(s for s, _ in pairs) / sum(t for _, t in pairs)
+
+
+def compare(committed: dict[str, Any], rerun: dict[str, Any]) -> list[str]:
+    """Why ``rerun`` does not reproduce postalite's numbers in ``committed`` (empty if it does):
+    accuracy must be identical, and each set's p50 within SPEED_TOLERANCE either way."""
+    want = committed["tools"]["postalite"]["sets"]
+    got = rerun["tools"].get("postalite", {}).get("sets", {})
+    problems = []
+    for name, w in want.items():
+        g = got.get(name)
+        if g is None:
+            problems.append(f"{name}: not in the rerun")
+            continue
+        for key in ("records", "exact_match", "micro", "labels"):
+            if g[key] != w[key]:
+                problems.append(f"{name}: {key} differs")
+        ratio = g["latency_ms"]["p50"] / w["latency_ms"]["p50"]
+        if not 1 / SPEED_TOLERANCE <= ratio <= SPEED_TOLERANCE:
+            problems.append(
+                f"{name}: p50 {g['latency_ms']['p50']} ms is {ratio:.2f}x the committed"
+            )
+    return problems
 
 
 def mean_f1(result: dict[str, Any], tool: str, kind: str) -> float:
@@ -411,12 +503,17 @@ def readme_block(result: dict[str, Any], rpath: Path) -> str:
         f"| Peak memory | {mb(p['peak_rss_bytes'])} MB | {mb(lp['peak_rss_bytes'])} MB |",
         f"| Median time per address, one thread | {median_p50(result, 'postalite'):.3f} ms "
         f"| {median_p50(result, 'libpostal'):.3f} ms |",
-        f"| F1 on the independent sets, mean of the ten countries "
-        f"| {mean_f1(result, 'postalite', 'independent'):.3f} "
-        f"| {mean_f1(result, 'libpostal', 'independent'):.3f} |",
+        f"| F1 on the clean sets, mean of the ten countries "
+        f"| {mean_f1(result, 'postalite', 'eval'):.3f} "
+        f"| {mean_f1(result, 'libpostal', 'eval'):.3f} |",
+        f"| F1 on the messy sets (typed variants), mean of the ten countries "
+        f"| {mean_f1(result, 'postalite', 'messy'):.3f} "
+        f"| {mean_f1(result, 'libpostal', 'messy'):.3f} |",
         "",
-        f"Measured {result['date'][:10]} on {m['cpu']}: {link(rpath)}. Every country, usaddress "
-        "and deepparse, and how to rerun it: [BENCHMARK.md](BENCHMARK.md).",
+        f"Measured {result['date'][:10]} on {m['cpu']}: {link(rpath)}. The test addresses are "
+        "real, but their text is written from the address data in layouts close to postalite's "
+        "training data, not typed by people, so these numbers favour postalite. Every country, "
+        "usaddress and deepparse, the caveats and how to rerun: [BENCHMARK.md](BENCHMARK.md).",
         README_END,
     ]
     return "\n".join(rows)
@@ -462,9 +559,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--result", type=Path, default=None)
     ap.add_argument("--match", type=Path, default=None)
+    ap.add_argument("--compare", type=Path, help="check a rerun's result file against --result")
     args = ap.parse_args(argv)
     rpath = args.result or newest("*.json", exclude="-match-")
     mpath = args.match or newest("*-match-*.json")
+    if args.compare:
+        problems = compare(load(rpath), load(args.compare))
+        for problem in problems:
+            print(problem)
+        print("reproduces" if not problems else f"does not reproduce {rel(rpath)}")
+        return 1 if problems else 0
     for path, text in render(rpath, mpath).items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
