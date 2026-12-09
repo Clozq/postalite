@@ -9,6 +9,7 @@
 import initWasm, * as core from "./pkg/postalite_wasm.js";
 
 let ready = null;
+let moduleLoaded = false; // the generated glue crashes on any call before its init
 
 async function bytesOf(source) {
   if (source instanceof Uint8Array) return source;
@@ -40,6 +41,7 @@ export function init(options) {
   ready = (async () => {
     const wasm = opts.wasm ?? new URL("./pkg/postalite_wasm_bg.wasm", import.meta.url);
     await initWasm({ module_or_path: wasm instanceof Uint8Array ? wasm : await asSource(wasm) });
+    moduleLoaded = true;
     const model = await gunzipIfNeeded(
       await bytesOf(opts.model ?? new URL("./parser.bin.gz", import.meta.url)),
     );
@@ -57,11 +59,16 @@ async function asSource(wasm) {
 
 /** True once `init()` has finished. */
 export function isReady() {
-  return core.model_ready();
+  return moduleLoaded && core.model_ready();
+}
+
+function needModule() {
+  if (!moduleLoaded) throw new Error("postalite: the WebAssembly module is not loaded; await init() first");
 }
 
 // The core returns JSON text; before init() it throws an Error saying so.
 function call(fn) {
+  needModule();
   return JSON.parse(fn());
 }
 
@@ -72,6 +79,7 @@ export function parseAddress(address, options) {
 
 /** Normalized forms, the most likely first. */
 export function expandAddress(address, options) {
+  needModule();
   return JSON.parse(core.expand_address(String(address), options?.languages ?? undefined));
 }
 
@@ -97,5 +105,6 @@ export function dedupe(addresses, options) {
 
 /** The library version. */
 export function version() {
+  needModule();
   return core.version();
 }

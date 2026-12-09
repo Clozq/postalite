@@ -48,6 +48,7 @@
     "index.js",
     "index.d.ts",
     "postalite.*.node",
+    "wasm/package.json",
     "wasm/index.js",
     "wasm/index.d.ts",
     "wasm/parser.bin.gz",

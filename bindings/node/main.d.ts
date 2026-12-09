@@ -40,5 +40,5 @@ export function expandAddress(address: string, options?: ExpandOptions | null): 
 /** Are two addresses the same place? */
 export function matchAddresses(a: string, b: string, options?: MatchOptions | null): MatchResult;
 /** Clusters of indices into `addresses`, each a group of the same place. */
-export function dedupe(addresses: string[], options?: MatchOptions | null): number[][];
+export function dedupe(addresses: Iterable<string>, options?: MatchOptions | null): number[][];
 export function version(): string;

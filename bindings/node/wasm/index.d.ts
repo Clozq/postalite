@@ -42,8 +42,8 @@ export interface MatchResult {
 export function init(options?: InitOptions | Source): Promise<void>;
 export function isReady(): boolean;
 /** `[[value, label], ...]` in input order. Throws if `init()` has not finished. */
-export function parseAddress(address: string, options?: ParseOptions): [string, string][];
-export function expandAddress(address: string, options?: ExpandOptions): string[];
-export function matchAddresses(a: string, b: string, options?: MatchOptions): MatchResult;
-export function dedupe(addresses: Iterable<string>, options?: MatchOptions): number[][];
+export function parseAddress(address: string, options?: ParseOptions | null): [string, string][];
+export function expandAddress(address: string, options?: ExpandOptions | null): string[];
+export function matchAddresses(a: string, b: string, options?: MatchOptions | null): MatchResult;
+export function dedupe(addresses: Iterable<string>, options?: MatchOptions | null): number[][];
 export function version(): string;

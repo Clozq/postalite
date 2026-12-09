@@ -1,6 +1,6 @@
 // Offline copy of the demo: every file is cached on install and served cache-first, so after
 // one visit the page, the WebAssembly module and the model all load with the network off.
-const CACHE = "postalite-demo-v1";
+const CACHE = "postalite-demo-dev"; // build-demo.mjs stamps a hash of the files here
 const FILES = [
   "./",
   "index.html",
