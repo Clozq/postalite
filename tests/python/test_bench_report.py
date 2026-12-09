@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from bench.report import PAGE, ROOT, newest, render
+from bench.report import PAGE, ROOT, committed_result, newest, render
 
 
 def test_page_and_charts_match_the_committed_results() -> None:
-    files = render(newest("*.json", exclude="-match-"), newest("*-match-*.json"))
+    files = render(committed_result(), newest("*-match-*.json"))
     assert PAGE in files and len(files) >= 6
     for path, text in files.items():
         assert path.exists(), f"{path.relative_to(ROOT)} missing: run python -m bench.report"
@@ -23,7 +23,7 @@ def test_page_and_charts_match_the_committed_results() -> None:
 
 def test_page_names_its_sources() -> None:
     page = PAGE.read_text(encoding="utf-8")
-    rpath, mpath = newest("*.json", exclude="-match-"), newest("*-match-*.json")
+    rpath, mpath = committed_result(), newest("*-match-*.json")
     assert rpath.relative_to(ROOT).as_posix() in page
     assert mpath.relative_to(ROOT).as_posix() in page
     for name in ("install-size", "latency", "f1-eval", "f1-messy", "f1-opencage"):
@@ -35,7 +35,7 @@ def test_compare_needs_identical_accuracy_and_speed_within_the_tolerance() -> No
 
     from bench.report import SPEED_TOLERANCE, compare, load
 
-    committed = load(newest("*.json", exclude="-match-"))
+    committed = load(committed_result())
     assert compare(committed, committed) == []
     slower = copy.deepcopy(committed)
     name = next(iter(slower["tools"]["postalite"]["sets"]))

@@ -329,6 +329,7 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         ratio = lp["install_bytes"] / pl["install_bytes"]
         sentence = f"libpostal with its model takes {ratio:,.0f} times the space postalite does."
         lines += ["", sentence]
+    lines += ["", f"Source: {src}."]
     lines += [
         "",
         "Install size counts the package, its Python dependencies and any model data it loads. "
@@ -353,13 +354,17 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         "formatter libpostal's training data was rendered with, instead of postalite's own. "
         "No template writes the unit, so it is left out. **This is not an "
         "independent test**: for these ten countries OpenCage's layouts mostly match postalite's, "
-        f"and {overlap_share(None):.1%} of these records have exactly the same words in the same "
-        "order as their clean record (unit aside); the table below gives each country.",
+        f"and {share_text(overlap_share(None))} of these records have exactly the same words in "
+        "the same order as their clean record, ignoring punctuation and the unit; the table below "
+        "gives each country. Punctuation still differs: Spain puts a comma after the road, and "
+        'Brazil writes "City - UF" where postalite\'s formatter writes "City UF", which is '
+        "why postalite's Brazil state score is low on this set (a fix is planned).",
         "",
         "No set here is text typed by people, so none of them measures how postalite does on real "
         "user input; that needs a human-written set, which postalite does not have yet.",
         "",
-        "| Country | OpenCage-layout records | Same words as the clean record |",
+        "| Country | OpenCage-layout records "
+        "| Same words as the clean record, ignoring punctuation |",
         "|---|---|---|",
         *[
             f"| {NAMES[cc]} | {opencage_count(cc):,} | {_overlap(cc)[0]:,} "
@@ -367,8 +372,8 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
             for cc in COUNTRIES
         ],
         "",
-        "Source: the committed sets in [bench/data/](bench/data/), compared word for word by "
-        "`bench/report.py`.",
+        "Source: the committed sets in [bench/data/](bench/data/), compared word for word "
+        "(punctuation ignored) by `bench/report.py`.",
         "",
         "Each cell below is F1, then exact match (every label of the address right) in brackets.",
         "",

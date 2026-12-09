@@ -15,6 +15,8 @@ postalite against libpostal, usaddress (US only) and deepparse on the ten launch
 
 libpostal with its model takes 172 times the space postalite does.
 
+Source: [bench/results/2026-12-09-m3-ultra.json](bench/results/2026-12-09-m3-ultra.json).
+
 Install size counts the package, its Python dependencies and any model data it loads. Peak memory is the parser's own process. p50 is one address at a time on one thread after a warm-up (p95: 95 of 100 addresses are faster); the medians are over every set.
 
 ![Install size](bench/results/charts/install-size.svg)
@@ -27,11 +29,11 @@ Per-component F1 (micro average over house_number, road, unit, city, state, post
 
 - **clean**: written in each country's usual layout by postalite's own formatter, the one its training data comes from. This favours postalite.
 - **messy**: 200 typed variants per country: lower case, no commas, abbreviations, a typo, a missing city or postcode.
-- **OpenCage-layout**: written by OpenCage's address-formatting templates, the formatter libpostal's training data was rendered with, instead of postalite's own. No template writes the unit, so it is left out. **This is not an independent test**: for these ten countries OpenCage's layouts mostly match postalite's, and 99.5% of these records have exactly the same words in the same order as their clean record (unit aside); the table below gives each country.
+- **OpenCage-layout**: written by OpenCage's address-formatting templates, the formatter libpostal's training data was rendered with, instead of postalite's own. No template writes the unit, so it is left out. **This is not an independent test**: for these ten countries OpenCage's layouts mostly match postalite's, and 99.5% of these records have exactly the same words in the same order as their clean record, ignoring punctuation and the unit; the table below gives each country. Punctuation still differs: Spain puts a comma after the road, and Brazil writes "City - UF" where postalite's formatter writes "City UF", which is why postalite's Brazil state score is low on this set (a fix is planned).
 
 No set here is text typed by people, so none of them measures how postalite does on real user input; that needs a human-written set, which postalite does not have yet.
 
-| Country | OpenCage-layout records | Same words as the clean record |
+| Country | OpenCage-layout records | Same words as the clean record, ignoring punctuation |
 |---|---|---|
 | United States | 2,000 | 1,992 (99.6%) |
 | Great Britain | 2,000 | 1,999 (99.9%) |
@@ -44,7 +46,7 @@ No set here is text typed by people, so none of them measures how postalite does
 | Italy | 2,000 | 2,000 (100.0%) |
 | Brazil | 2,000 | 2,000 (100.0%) |
 
-Source: the committed sets in [bench/data/](bench/data/), compared word for word by `bench/report.py`.
+Source: the committed sets in [bench/data/](bench/data/), compared word for word (punctuation ignored) by `bench/report.py`.
 
 Each cell below is F1, then exact match (every label of the address right) in brackets.
 

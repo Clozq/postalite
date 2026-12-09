@@ -88,5 +88,5 @@ parseAddress("10 Downing St, London SW1A 2AA");
 ```
 
 node-postal builds against a libpostal you install yourself. postalite's npm package carries
-prebuilt binaries for Linux, macOS and Windows, and runs in browsers and edge runtimes through `postalite/wasm` (see
-[the API reference](api.md)).
+prebuilt binaries for Linux, macOS and Windows, and runs in browsers and edge runtimes through
+`postalite/wasm` (see [the API reference](api.md)).

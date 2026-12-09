@@ -7,7 +7,7 @@ import importlib.util
 import json
 from pathlib import Path
 
-from bench.report import README, README_END, README_START, newest, readme_block
+from bench.report import README, README_END, README_START, committed_result, readme_block
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
@@ -19,7 +19,7 @@ _spec.loader.exec_module(quickstarts)
 
 
 def test_readme_numbers_come_from_the_linked_result_file() -> None:
-    rpath = newest("*.json", exclude="-match-")
+    rpath = committed_result()
     readme = README.read_text(encoding="utf-8")
     block = readme[readme.index(README_START) : readme.index(README_END) + len(README_END)]
     assert block == readme_block(json.loads(rpath.read_text(encoding="utf-8")), rpath)

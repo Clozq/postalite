@@ -46,7 +46,8 @@ drops any address that matches an eval record under another id.
 
 - Add hand-checked cases to `tests/golden/parse_address.jsonl` (inputs and the exact parts
   expected). Every binding runs these, and they must pass byte for byte.
-- Add the country to `COUNTRIES` in `bench/pairs.py` and `bench/report.py`.
+- Add the country to `COUNTRIES` in `bench/pairs.py` and `bench/report.py`, and its display name to
+  `NAMES` in `bench/report.py`.
 - Run `make bench` with libpostal installed (`bench/setup_remote.sh`), then `python -m
   bench.match_report` and `python -m bench.report`. Commit the result files and the regenerated
   `BENCHMARK.md`.
