@@ -357,8 +357,7 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         f"and {share_text(overlap_share(None))} of these records have exactly the same words in "
         "the same order as their clean record, ignoring punctuation and the unit; the table below "
         "gives each country. Punctuation still differs: Spain puts a comma after the road, and "
-        'Brazil writes "City - UF" where postalite\'s formatter writes "City UF", which is '
-        "why postalite's Brazil state score is low on this set (a fix is planned).",
+        'Brazil writes "City - UF" where postalite\'s formatter writes "City UF".',
         "",
         "No set here is text typed by people, so none of them measures how postalite does on real "
         "user input; that needs a human-written set, which postalite does not have yet.",

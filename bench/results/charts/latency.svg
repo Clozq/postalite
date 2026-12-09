@@ -7,12 +7,12 @@
 <g class="postalite"><title>postalite: 0.007 ms</title><rect x="90.0" y="34.0" width="0.5" height="18.0"/><rect x="90.0" y="34.0" width="1.0" height="18.0" rx="0.5"/></g>
 <text class="muted" x="97.0" y="47.0">0.007 ms</text>
 <text x="82" y="71.0" text-anchor="end">libpostal</text>
-<g class="libpostal"><title>libpostal: 0.038 ms</title><rect x="90.0" y="58.0" width="1.7" height="18.0"/><rect x="90.0" y="58.0" width="3.3" height="18.0" rx="1.7"/></g>
-<text class="muted" x="99.3" y="71.0">0.038 ms</text>
+<g class="libpostal"><title>libpostal: 0.033 ms</title><rect x="90.0" y="58.0" width="1.6" height="18.0"/><rect x="90.0" y="58.0" width="3.2" height="18.0" rx="1.6"/></g>
+<text class="muted" x="99.2" y="71.0">0.033 ms</text>
 <text x="82" y="95.0" text-anchor="end">usaddress</text>
-<g class="usaddress"><title>usaddress: 0.053 ms</title><rect x="90.0" y="82.0" width="2.3" height="18.0"/><rect x="90.0" y="82.0" width="4.6" height="18.0" rx="2.3"/></g>
-<text class="muted" x="100.6" y="95.0">0.053 ms</text>
+<g class="usaddress"><title>usaddress: 0.051 ms</title><rect x="90.0" y="82.0" width="2.5" height="18.0"/><rect x="90.0" y="82.0" width="5.0" height="18.0" rx="2.5"/></g>
+<text class="muted" x="101.0" y="95.0">0.051 ms</text>
 <text x="82" y="119.0" text-anchor="end">deepparse</text>
-<g class="deepparse"><title>deepparse: 4.348 ms</title><rect x="90.0" y="106.0" width="376.0" height="18.0"/><rect x="90.0" y="106.0" width="380.0" height="18.0" rx="4.0"/></g>
-<text class="muted" x="476.0" y="119.0">4.348 ms</text>
+<g class="deepparse"><title>deepparse: 3.884 ms</title><rect x="90.0" y="106.0" width="376.0" height="18.0"/><rect x="90.0" y="106.0" width="380.0" height="18.0" rx="4.0"/></g>
+<text class="muted" x="476.0" y="119.0">3.884 ms</text>
 </svg>

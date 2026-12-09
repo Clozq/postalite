@@ -54,8 +54,8 @@
 <g class="deepparse"><title>Australia, deepparse: F1 0.978</title><rect x="130.0" y="220.0" width="406.7" height="9.0"/><rect x="130.0" y="220.0" width="410.7" height="9.0" rx="4.0"/></g>
 <text class="muted" x="544.7" y="228.0" style="font-size:10px">0.978</text>
 <text x="122" y="265.5" text-anchor="end">India</text>
-<g class="postalite"><title>India, postalite: F1 0.988</title><rect x="130.0" y="245.0" width="410.9" height="9.0"/><rect x="130.0" y="245.0" width="414.9" height="9.0" rx="4.0"/></g>
-<text class="muted" x="548.9" y="253.0" style="font-size:10px">0.988</text>
+<g class="postalite"><title>India, postalite: F1 0.988</title><rect x="130.0" y="245.0" width="410.8" height="9.0"/><rect x="130.0" y="245.0" width="414.8" height="9.0" rx="4.0"/></g>
+<text class="muted" x="548.8" y="253.0" style="font-size:10px">0.988</text>
 <g class="libpostal"><title>India, libpostal: F1 0.801</title><rect x="130.0" y="256.0" width="332.6" height="9.0"/><rect x="130.0" y="256.0" width="336.6" height="9.0" rx="4.0"/></g>
 <text class="muted" x="470.6" y="264.0" style="font-size:10px">0.801</text>
 <g class="deepparse"><title>India, deepparse: F1 0.585</title><rect x="130.0" y="267.0" width="241.7" height="9.0"/><rect x="130.0" y="267.0" width="245.7" height="9.0" rx="4.0"/></g>
@@ -89,8 +89,8 @@
 <g class="deepparse"><title>Italy, deepparse: F1 0.992</title><rect x="130.0" y="455.0" width="412.6" height="9.0"/><rect x="130.0" y="455.0" width="416.6" height="9.0" rx="4.0"/></g>
 <text class="muted" x="550.6" y="463.0" style="font-size:10px">0.992</text>
 <text x="122" y="500.5" text-anchor="end">Brazil</text>
-<g class="postalite"><title>Brazil, postalite: F1 0.999</title><rect x="130.0" y="480.0" width="415.4" height="9.0"/><rect x="130.0" y="480.0" width="419.4" height="9.0" rx="4.0"/></g>
-<text class="muted" x="553.4" y="488.0" style="font-size:10px">0.999</text>
+<g class="postalite"><title>Brazil, postalite: F1 0.998</title><rect x="130.0" y="480.0" width="415.0" height="9.0"/><rect x="130.0" y="480.0" width="419.0" height="9.0" rx="4.0"/></g>
+<text class="muted" x="553.0" y="488.0" style="font-size:10px">0.998</text>
 <g class="libpostal"><title>Brazil, libpostal: F1 0.917</title><rect x="130.0" y="491.0" width="381.2" height="9.0"/><rect x="130.0" y="491.0" width="385.2" height="9.0" rx="4.0"/></g>
 <text class="muted" x="519.2" y="499.0" style="font-size:10px">0.917</text>
 <g class="deepparse"><title>Brazil, deepparse: F1 0.612</title><rect x="130.0" y="502.0" width="253.1" height="9.0"/><rect x="130.0" y="502.0" width="257.1" height="9.0" rx="4.0"/></g>

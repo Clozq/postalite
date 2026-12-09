@@ -8,10 +8,10 @@ postalite against libpostal, usaddress (US only) and deepparse on the ten launch
 
 | Tool | Version | Install MB | Peak memory MB | Median p50 ms | Median p95 ms |
 |---|---|---|---|---|---|
-| postalite | postalite 0.0.1 | 11.7 | 65.2 | 0.007 | 0.010 |
-| libpostal | postal 1.1.11 (libpostal 1.1, commit 25099c5) | 2,003.5 | 2,651.9 | 0.038 | 0.057 |
-| usaddress | usaddress 0.5.16 | 1.8 | 43.4 | 0.053 | 0.068 |
-| deepparse | deepparse 1.0.0 (bpemb, torch 2.15.0) | 1,025.7 | 814.1 | 4.348 | 5.734 |
+| postalite | postalite 0.0.1 | 11.7 | 65.1 | 0.007 | 0.010 |
+| libpostal | postal 1.1.11 (libpostal 1.1, commit 25099c5) | 2,003.5 | 2,651.8 | 0.033 | 0.052 |
+| usaddress | usaddress 0.5.16 | 1.8 | 43.2 | 0.051 | 0.065 |
+| deepparse | deepparse 1.0.0 (bpemb, torch 2.15.0) | 1,025.7 | 817.1 | 3.884 | 5.166 |
 
 libpostal with its model takes 172 times the space postalite does.
 
@@ -29,7 +29,7 @@ Per-component F1 (micro average over house_number, road, unit, city, state, post
 
 - **clean**: written in each country's usual layout by postalite's own formatter, the one its training data comes from. This favours postalite.
 - **messy**: 200 typed variants per country: lower case, no commas, abbreviations, a typo, a missing city or postcode.
-- **OpenCage-layout**: written by OpenCage's address-formatting templates, the formatter libpostal's training data was rendered with, instead of postalite's own. No template writes the unit, so it is left out. **This is not an independent test**: for these ten countries OpenCage's layouts mostly match postalite's, and 99.5% of these records have exactly the same words in the same order as their clean record, ignoring punctuation and the unit; the table below gives each country. Punctuation still differs: Spain puts a comma after the road, and Brazil writes "City - UF" where postalite's formatter writes "City UF", which is why postalite's Brazil state score is low on this set (a fix is planned).
+- **OpenCage-layout**: written by OpenCage's address-formatting templates, the formatter libpostal's training data was rendered with, instead of postalite's own. No template writes the unit, so it is left out. **This is not an independent test**: for these ten countries OpenCage's layouts mostly match postalite's, and 99.5% of these records have exactly the same words in the same order as their clean record, ignoring punctuation and the unit; the table below gives each country. Punctuation still differs: Spain puts a comma after the road, and Brazil writes "City - UF" where postalite's formatter writes "City UF".
 
 No set here is text typed by people, so none of them measures how postalite does on real user input; that needs a human-written set, which postalite does not have yet.
 
@@ -60,12 +60,12 @@ Each cell below is F1, then exact match (every label of the address right) in br
 | Great Britain | 5,000 | 1.000 (0.999) | 0.992 (0.963) |  | 0.954 (0.904) |
 | Canada (Québec) | 2,000 | 1.000 (1.000) | 0.998 (0.994) |  | 0.957 (0.889) |
 | Australia | 2,000 | 1.000 (1.000) | 0.936 (0.371) |  | 0.978 (0.941) |
-| India | 900 | 0.988 (0.974) | 0.801 (0.578) |  | 0.585 (0.344) |
+| India | 900 | 0.988 (0.973) | 0.801 (0.578) |  | 0.585 (0.344) |
 | Germany | 2,000 | 1.000 (1.000) | 0.980 (0.873) |  | 0.983 (0.956) |
 | France | 2,000 | 0.999 (0.998) | 0.984 (0.959) |  | 0.986 (0.975) |
 | Spain | 2,000 | 1.000 (1.000) | 0.988 (0.955) |  | 0.982 (0.961) |
 | Italy | 2,000 | 1.000 (1.000) | 0.991 (0.982) |  | 0.992 (0.986) |
-| Brazil | 2,000 | 0.999 (0.994) | 0.917 (0.750) |  | 0.612 (0.039) |
+| Brazil | 2,000 | 0.998 (0.991) | 0.917 (0.750) |  | 0.612 (0.039) |
 
 Source: [bench/results/2026-12-09-m3-ultra.json](bench/results/2026-12-09-m3-ultra.json); per-label scores and p95 in the matching .md file.
 
@@ -98,12 +98,12 @@ Source: [bench/results/2026-12-09-m3-ultra.json](bench/results/2026-12-09-m3-ult
 | Great Britain | 2,000 | 0.999 (0.998) | 0.992 (0.966) |  | 0.956 (0.909) |
 | Canada (Québec) | 2,000 | 1.000 (1.000) | 0.998 (0.993) |  | 0.986 (0.964) |
 | Australia | 2,000 | 1.000 (1.000) | 0.932 (0.371) |  | 0.978 (0.945) |
-| India | 900 | 0.977 (0.949) | 0.803 (0.579) |  | 0.590 (0.360) |
+| India | 900 | 0.980 (0.959) | 0.803 (0.579) |  | 0.590 (0.360) |
 | Germany | 2,000 | 1.000 (1.000) | 0.980 (0.873) |  | 0.983 (0.956) |
 | France | 2,000 | 0.999 (0.998) | 0.984 (0.966) |  | 0.991 (0.981) |
 | Spain | 2,000 | 0.998 (0.992) | 0.988 (0.955) |  | 0.982 (0.961) |
 | Italy | 2,000 | 1.000 (1.000) | 0.991 (0.982) |  | 0.992 (0.986) |
-| Brazil | 2,000 | 0.987 (0.955) | 0.917 (0.750) |  | 0.611 (0.038) |
+| Brazil | 2,000 | 0.998 (0.991) | 0.917 (0.750) |  | 0.611 (0.038) |
 
 Source: [bench/results/2026-12-09-m3-ultra.json](bench/results/2026-12-09-m3-ultra.json); per-label scores and p95 in the matching .md file.
 
@@ -127,7 +127,7 @@ The launch targets from the product brief, checked against [bench/results/2026-1
 | Australia | OpenCage-layout | 1.000 | 0.932 | +0.068 |  |  | yes |
 | India | clean | 0.988 | 0.801 | +0.186 |  |  | yes |
 | India | messy | 0.946 | 0.721 | +0.225 |  |  | yes |
-| India | OpenCage-layout | 0.977 | 0.803 | +0.174 |  |  | yes |
+| India | OpenCage-layout | 0.980 | 0.803 | +0.177 |  |  | yes |
 | Germany | clean | 1.000 | 0.980 | +0.020 |  |  | yes |
 | Germany | messy | 0.992 | 0.973 | +0.019 |  |  | yes |
 | Germany | OpenCage-layout | 1.000 | 0.980 | +0.020 |  |  | yes |
@@ -140,9 +140,9 @@ The launch targets from the product brief, checked against [bench/results/2026-1
 | Italy | clean | 1.000 | 0.991 | +0.009 |  |  | yes |
 | Italy | messy | 0.989 | 0.977 | +0.012 |  |  | yes |
 | Italy | OpenCage-layout | 1.000 | 0.991 | +0.009 |  |  | yes |
-| Brazil | clean | 0.999 | 0.917 | +0.081 |  |  | yes |
+| Brazil | clean | 0.998 | 0.917 | +0.080 |  |  | yes |
 | Brazil | messy | 0.993 | 0.952 | +0.041 |  |  | yes |
-| Brazil | OpenCage-layout | 0.987 | 0.917 | +0.069 |  |  | yes |
+| Brazil | OpenCage-layout | 0.998 | 0.917 | +0.080 |  |  | yes |
 
 | Target | Measured | Met |
 |---|---|---|
@@ -156,13 +156,14 @@ Every set and label where postalite's F1 is under 0.95 (with at least 20 true va
 
 | Set | Label | True values | postalite F1 | libpostal F1 |
 |---|---|---|---|---|
-| br/opencage | state | 83 | 0.114 | 0.907 |
 | in/messy | road | 200 | 0.918 | 0.551 |
 | in/messy | city | 164 | 0.936 | 0.753 |
+| in/opencage | suburb | 26 | 0.943 | 0.286 |
+| in/opencage | house_number | 252 | 0.947 | 0.864 |
 
 ## Matching
 
-`match` on 18,658 labelled pairs from the held-out sets (9,401 test pairs), at the default threshold 0.7: precision 1.000, recall 0.976 for `same`; 0 pairs with a different house number, unit, street, house name or place called `same`. Dedupe grouped 100,000 addresses in 1.77 s. libpostal, usaddress and deepparse have no matcher. Source: [bench/results/2026-12-09-match-m3-ultra.json](bench/results/2026-12-09-match-m3-ultra.json).
+`match` on 18,658 labelled pairs from the held-out sets (9,401 test pairs), at the default threshold 0.7: precision 1.000, recall 0.976 for `same`; 0 pairs with a different house number, unit, street, house name or place called `same`. Dedupe grouped 100,000 addresses in 1.72 s. libpostal, usaddress and deepparse have no matcher. Source: [bench/results/2026-12-09-match-m3-ultra.json](bench/results/2026-12-09-match-m3-ultra.json).
 
 The pairs share the clean sets' layouts and their typos are swapped letters, so these numbers are an upper bound.
 

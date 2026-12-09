@@ -116,7 +116,7 @@ pub fn parse_with_hint(model: &Model, text: &str, hint: Option<&str>) -> Vec<(St
         let value = text[token.start..token.end].to_lowercase();
         match out.last_mut() {
             Some((v, _)) if last == Some(label) && !token.comma_before => {
-                v.push(' ');
+                v.push_str(if token.dash_before { " - " } else { " " });
                 v.push_str(&value);
             }
             _ => out.push((value, model.labels[label].clone())),

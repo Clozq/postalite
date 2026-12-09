@@ -9,8 +9,8 @@ Python, Node and the browser.
 | | postalite | libpostal |
 |---|---|---|
 | Install size, with the model | 11.7 MB | 2,003.5 MB |
-| Peak memory | 65.2 MB | 2,651.9 MB |
-| Median time per address, one thread | 0.007 ms | 0.038 ms |
+| Peak memory | 65.1 MB | 2,651.8 MB |
+| Median time per address, one thread | 0.007 ms | 0.033 ms |
 | F1 on the clean sets, mean of the ten countries | 0.998 | 0.958 |
 | F1 on the messy sets (typed variants), mean of the ten countries | 0.990 | 0.939 |
 

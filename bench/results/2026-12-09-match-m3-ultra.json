@@ -140,9 +140,9 @@
   "decisive_mismatches_called_same": 0,
   "dedupe": {
     "addresses": 100000,
-    "seconds": 1.77,
+    "seconds": 1.72,
     "duplicate_groups": 16853,
-    "groups_kept_together": 0.9839,
-    "clusters": 76983
+    "groups_kept_together": 0.9838,
+    "clusters": 76984
   }
 }
