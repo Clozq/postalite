@@ -35,6 +35,7 @@ pub const LABELS: [&str; 10] = [
 #[derive(Deserialize)]
 struct Raw {
     id: String,
+    country: String,
     input: String,
     tokens: Vec<(usize, usize, String)>,
 }
@@ -61,9 +62,13 @@ fn to_example(raw: &Raw) -> Option<Example> {
                 .map(|x| x.2)
         })
         .collect::<Option<Vec<_>>>()?;
+    // Half the examples (by id hash) carry their country as a hint, so the model works with and
+    // without `country=`.
+    let hint = (fnv(&raw.id) / 100 % 2 == 0).then(|| raw.country.clone());
     Some(Example {
         text: raw.input.clone(),
         labels,
+        hint,
     })
 }
 

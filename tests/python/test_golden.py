@@ -15,4 +15,5 @@ def test_normalize_whitespace(case: dict[str, str]) -> None:
 def test_parse_address(case: dict[str, object]) -> None:
     assert case["fn"] == "parse_address"
     expected = [tuple(pair) for pair in case["expected"]]  # type: ignore[attr-defined]
-    assert postalite.parse_address(str(case["input"])) == expected
+    country = str(case["country"]) if case.get("country") else None
+    assert postalite.parse_address(str(case["input"]), country=country) == expected

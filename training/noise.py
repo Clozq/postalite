@@ -34,11 +34,37 @@ STATE_ABBRS = {name.lower(): abbr for abbr, name in US_STATES.items()}
 COUNTRY_NAMES = {
     "US": ("USA", "United States", "US", "United States of America"),
     "GB": ("UK", "United Kingdom", "Great Britain", "GB"),
+    "CA": ("Canada", "CA", "CAN"),
+    "AU": ("Australia", "AU", "AUS"),
+    "DE": ("Deutschland", "Germany", "DE"),
+    "FR": ("France", "FR"),
+    "ES": ("España", "Spain", "ES", "Espana"),
+    "IT": ("Italia", "Italy", "IT"),
+    "BR": ("Brasil", "Brazil", "BR"),
+    "IN": ("India", "IN", "Bharat"),
 }
 UNIT_FORMS = {
     "US": ("#{}", "Apt {}", "Apt. {}", "Unit {}", "Ste {}", "Suite {}", "Apartment {}"),
     "GB": ("Flat {}", "Apartment {}", "Unit {}"),
+    "CA": ("Unit {}", "Apt {}", "Suite {}", "#{}"),
+    "AU": ("Unit {}", "Flat {}", "Apartment {}", "U{}"),
+    "BR": ("Apto {}", "Apt {}", "Sala {}"),
+    "IN": ("Flat {}", "Flat No. {}"),
 }
+#: Province and state codes and names, so either spelling appears in training.
+REGION_NAMES = {
+    "CA": {
+        "AB": "Alberta", "BC": "British Columbia", "MB": "Manitoba", "NB": "New Brunswick",
+        "NL": "Newfoundland and Labrador", "NS": "Nova Scotia", "ON": "Ontario",
+        "PE": "Prince Edward Island", "QC": "Quebec", "SK": "Saskatchewan",
+        "NT": "Northwest Territories", "NU": "Nunavut", "YT": "Yukon",
+    },
+    "AU": {
+        "NSW": "New South Wales", "VIC": "Victoria", "QLD": "Queensland", "SA": "South Australia",
+        "WA": "Western Australia", "TAS": "Tasmania", "NT": "Northern Territory",
+        "ACT": "Australian Capital Territory",
+    },
+}  # fmt: skip
 PO_BOX_FORMS = ("PO Box {}", "P.O. Box {}", "Po Box {}", "POB {}", "Post Office Box {}")
 LOCALITY = ("city", "postcode", "state", "suburb")
 
@@ -167,10 +193,12 @@ def unit_format(a: Address, rng: random.Random) -> bool:
 
 def state_name(a: Address, rng: random.Random) -> bool:
     state = a.comps.get("state", "")
-    if state.upper() in STATE_NAMES:
-        a.comps["state"] = STATE_NAMES[state.upper()]
-    elif state.lower() in STATE_ABBRS:
-        a.comps["state"] = STATE_ABBRS[state.lower()]
+    names = REGION_NAMES.get(a.country, STATE_NAMES)
+    abbrs = {name.lower(): code for code, name in names.items()}
+    if state.upper() in names:
+        a.comps["state"] = names[state.upper()]
+    elif state.lower() in abbrs:
+        a.comps["state"] = abbrs[state.lower()]
     else:
         return False
     return True
@@ -183,7 +211,7 @@ def no_commas(a: Address, rng: random.Random) -> bool:
 
 def layout(a: Address, rng: random.Random) -> bool:
     options = [name for name in LAYOUTS[a.country] if name != a.layout]
-    if a.country == "US" and "unit" not in a.comps:
+    if a.country in ("US", "CA") and "unit" not in a.comps:
         options = []
     if a.country == "GB" and "unit" not in a.comps and "house" not in a.comps:
         options = [o for o in options if o != "unit_inline"]
@@ -260,6 +288,27 @@ CHANGES: dict[str, dict[str, Change]] = {
         "casing": casing,
     },
 }
+
+_COMMON: dict[str, Change] = {
+    "drop_part": drop_part,
+    "typo": typo,
+    "no_commas": no_commas,
+    "layout": layout,
+    "country": country,
+    "casing": casing,
+}
+for _cc in ("CA", "AU"):
+    CHANGES[_cc] = {
+        "street_type": street_type,
+        "directional": directional,
+        "unit": unit_format,
+        "state": state_name,
+        **_COMMON,
+    }
+for _cc in ("DE", "FR", "ES", "IT", "BR", "IN"):
+    CHANGES[_cc] = dict(_COMMON)
+    if _cc in UNIT_FORMS:
+        CHANGES[_cc] = {"unit": unit_format, **_COMMON}
 
 #: How many changes an example gets: about a third stay clean, as most typed addresses are.
 COUNT_WEIGHTS = (35, 35, 20, 10)

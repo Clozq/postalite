@@ -12,6 +12,8 @@ struct Case {
     #[serde(rename = "fn")]
     function: String,
     input: String,
+    #[serde(default)]
+    country: Option<String>,
     expected: serde_json::Value,
 }
 
@@ -81,7 +83,11 @@ fn golden() {
                 }
             }
             "parse_address" => {
-                let got = parse_address(&case.input, &ParseOptions::default());
+                let options = ParseOptions {
+                    language: None,
+                    country: case.country.clone(),
+                };
+                let got = parse_address(&case.input, &options);
                 let want: Vec<(String, String)> =
                     serde_json::from_value(case.expected.clone()).unwrap_or_default();
                 if got != want {

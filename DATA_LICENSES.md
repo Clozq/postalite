@@ -11,7 +11,7 @@ This page records the project's decision; it is not legal advice.
 | US | OpenAddresses sources marked `share-alike: false` | per source | no | per source, as recorded by OpenAddresses |
 | CA | National Address Register | Statistics Canada Open Licence | no | "Adapted from Statistics Canada, National Address Register, [date]. This does not constitute an endorsement by Statistics Canada of this product." |
 | CA | Open Database of Addresses | OGL-Canada | no | "Statistics Canada" |
-| AU | G-NAF Core (its mail-list restriction passed on) | G-NAF Core EULA v2.0 | no | "G-NAF © Geoscape Australia licensed by the Commonwealth of Australia" |
+| AU | G-NAF (Open G-NAF; its mail restriction passed on) | Open G-NAF EULA (CC BY 4.0 plus a mail-use restriction) | no | "Incorporates or developed using G-NAF © Geoscape Australia licensed by the Commonwealth of Australia" |
 | FR | Base Adresse Nationale | Licence Ouverte 2.0 | no | "Base Adresse Nationale (adresse.data.gouv.fr)", with the date |
 | ES | CartoCiudad; Catastro INSPIRE addresses | CC BY 4.0 | no | "CC BY 4.0 scne.es"; "Dirección General del Catastro" |
 | IT | ANNCSU | CC BY 4.0 | no | "Istat e Agenzia delle Entrate" |
@@ -21,9 +21,13 @@ This page records the project's decision; it is not legal advice.
 | BR | CNEFE 2022 (IBGE) once IBGE confirms terms, else OpenStreetMap | to confirm; ODbL | OSM part | "IBGE"; "© OpenStreetMap contributors" |
 | all | libpostal dictionaries; OpenCage address-formatting templates | MIT | no | keep each MIT notice (© 2015 openvenues; © 2020 Opencage GmbH) |
 
-US rows are read through the Overture Maps Foundation's addresses theme (decision D-15), keeping only
-rows whose recorded source licence is approved here; credit "Overture Maps Foundation" alongside each
-row's own source.
+US, CA, DE, ES, FR and IT rows are read through the Overture Maps Foundation's addresses theme
+(decisions D-15, D-16), keeping only rows whose recorded source licence is approved here; credit
+"Overture Maps Foundation" alongside each row's own source. In release 2026-11-18.0 that means: CA,
+Adresses Québec only (CC BY 4.0; Overture marks the countrywide rows proprietary); DE, the states'
+data under DL-DE Zero/BY 2.0 and CC BY 4.0; ES, CartoCiudad; FR, the Base Adresse Nationale; IT, ANNCSU.
+AU comes from G-NAF directly (the full G-NAF release; a separate "G-NAF Core" file is not published),
+IN and BR from OpenStreetMap through Geofabrik.
 
 Rejected: Royal Mail PAF (proprietary), BANO (an ODbL copy of what BAN offers openly), any
 OpenAddresses source that is share-alike or whose terms are unclear, and Overture rows marked
@@ -35,8 +39,13 @@ OpenAddresses source that is share-alike or whose terms are unclear, and Overtur
 
 - `bench/data/us/`: approved US rows (NAD and non-share-alike OpenAddresses, via Overture); each record
   names its source and licence.
-- `bench/data/gb/`: OpenStreetMap addresses; a Derivative Database under the ODbL 1.0, ©
-  OpenStreetMap contributors.
+- `bench/data/gb/`, `in/`, `br/`: OpenStreetMap addresses; a Derivative Database under the ODbL 1.0,
+  © OpenStreetMap contributors.
+- `bench/data/ca/`, `de/`, `es/`, `fr/`, `it/`: approved Overture rows as above; each record names its
+  source and licence.
+- `bench/data/au/`: G-NAF under the Open G-NAF EULA, whose mail restriction applies to the files.
+
+Each folder's `LICENSE.md` gives the credit lines.
 
 ## The model's licence
 

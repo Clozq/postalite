@@ -129,6 +129,9 @@ CHANGES: dict[str, dict[str, Change]] = {
         "state": state_name,
     },
     "GB": {"street_type": street_type, "typo": typo, "drop_part": drop_part},
+    "CA": {"street_type": street_type, "typo": typo, "drop_part": drop_part, "unit": unit_format},
+    "AU": {"street_type": street_type, "typo": typo, "drop_part": drop_part, "unit": unit_format},
+    **{c: {"typo": typo, "drop_part": drop_part} for c in ("DE", "FR", "ES", "IT", "BR", "IN")},
 }
 TEXT_CHANGES = ("lower", "no_commas")
 
@@ -158,7 +161,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("--country", required=True, choices=["us", "gb"])
+    ap.add_argument("--country", required=True, choices=[c.lower() for c in CHANGES])
     ap.add_argument("--count", type=int, default=200)
     ap.add_argument("--seed", type=int, default=SEED)
     args = ap.parse_args()

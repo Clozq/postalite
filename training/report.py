@@ -32,6 +32,14 @@ def coverage(path: Path) -> dict[str, Any]:
 EXPECTED: dict[str, tuple[str, ...]] = {
     "US": ("house_number", "road", "unit", "po_box", "city", "state", "postcode", "country"),
     "GB": ("house", "house_number", "road", "unit", "suburb", "city", "postcode", "country"),
+    "CA": ("house_number", "road", "unit", "city", "state", "postcode", "country"),
+    "AU": ("house_number", "road", "unit", "city", "state", "postcode", "country"),
+    "IN": ("house_number", "road", "city", "state", "postcode", "country"),
+    "DE": ("house_number", "road", "city", "postcode", "country"),
+    "FR": ("house_number", "road", "city", "postcode", "country"),
+    "ES": ("house_number", "road", "city", "postcode", "country"),
+    "IT": ("house_number", "road", "city", "country"),  # ANNCSU rows carry no postcode
+    "BR": ("house_number", "road", "city", "state", "postcode", "country"),
 }
 
 

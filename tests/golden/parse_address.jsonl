@@ -30,3 +30,19 @@
 {"fn": "parse_address", "input": "London", "expected": [["london", "city"]]}
 {"fn": "parse_address", "input": "", "expected": []}
 {"fn": "parse_address", "input": " , ;", "expected": []}
+{"fn": "parse_address", "input": "24 Sussex Drive, Ottawa, ON K1M 1M4", "expected": [["24", "house_number"], ["sussex drive", "road"], ["ottawa", "city"], ["on", "state"], ["k1m 1m4", "postcode"]]}
+{"fn": "parse_address", "input": "1200 rue Sherbrooke Ouest, Montréal, QC H3A 1H6", "country": "CA", "expected": [["1200", "house_number"], ["rue sherbrooke ouest", "road"], ["montréal", "city"], ["qc", "state"], ["h3a 1h6", "postcode"]]}
+{"fn": "parse_address", "input": "Unit 5, 15 Hargrave Street, Scullin ACT 2614", "expected": [["unit 5", "unit"], ["15", "house_number"], ["hargrave street", "road"], ["scullin", "city"], ["act", "state"], ["2614", "postcode"]]}
+{"fn": "parse_address", "input": "10 Smith St, Fitzroy VIC 3065", "country": "AU", "expected": [["10", "house_number"], ["smith st", "road"], ["fitzroy", "city"], ["vic", "state"], ["3065", "postcode"]]}
+{"fn": "parse_address", "input": "Hauptstraße 5, 10115 Berlin", "expected": [["hauptstraße", "road"], ["5", "house_number"], ["10115", "postcode"], ["berlin", "city"]]}
+{"fn": "parse_address", "input": "Unter den Linden 77, 10117 Berlin", "country": "DE", "expected": [["unter den linden", "road"], ["77", "house_number"], ["10117", "postcode"], ["berlin", "city"]]}
+{"fn": "parse_address", "input": "12 Rue de Rivoli, 75001 Paris", "expected": [["12", "house_number"], ["rue de rivoli", "road"], ["75001", "postcode"], ["paris", "city"]]}
+{"fn": "parse_address", "input": "55 Rue du Faubourg Saint-Honoré, 75008 Paris", "country": "FR", "expected": [["55", "house_number"], ["rue du faubourg saint-honoré", "road"], ["75008", "postcode"], ["paris", "city"]]}
+{"fn": "parse_address", "input": "Calle Mayor 3, 28013 Madrid", "expected": [["calle mayor", "road"], ["3", "house_number"], ["28013", "postcode"], ["madrid", "city"]]}
+{"fn": "parse_address", "input": "Avenida de la Constitución 21, 41004 Sevilla", "country": "ES", "expected": [["avenida de la constitución", "road"], ["21", "house_number"], ["41004", "postcode"], ["sevilla", "city"]]}
+{"fn": "parse_address", "input": "Via Roma 10, Cotignola", "expected": [["via roma", "road"], ["10", "house_number"], ["cotignola", "city"]]}
+{"fn": "parse_address", "input": "Via del Corso 123, Roma", "country": "IT", "expected": [["via del corso", "road"], ["123", "house_number"], ["roma", "city"]]}
+{"fn": "parse_address", "input": "Avenida Paulista, 1578, São Paulo SP, 01310-200", "expected": [["avenida paulista", "road"], ["1578", "house_number"], ["são paulo", "city"], ["sp", "state"], ["01310-200", "postcode"]]}
+{"fn": "parse_address", "input": "Rua Augusta, 500, São Paulo, 01305-000", "country": "BR", "expected": [["rua augusta", "road"], ["500", "house_number"], ["são paulo", "city"], ["01305-000", "postcode"]]}
+{"fn": "parse_address", "input": "42, MG Road, Bengaluru, Karnataka 560001", "expected": [["42", "house_number"], ["mg road", "road"], ["bengaluru", "city"], ["karnataka", "state"], ["560001", "postcode"]]}
+{"fn": "parse_address", "input": "12, Park Street, Kolkata, 700016", "country": "IN", "expected": [["12", "house_number"], ["park street", "road"], ["kolkata", "city"], ["700016", "postcode"]]}

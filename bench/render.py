@@ -23,6 +23,8 @@ UNIT_WORDS = {
     "rm",
     "room",
     "bldg",
+    "apto",
+    "sala",
     "#",
 }
 
@@ -40,6 +42,31 @@ def _pick(seed_text: str, options: tuple[str, ...]) -> str:
     return options[n % len(options)]
 
 
+#: The words a bare unit number gets, per country (one is picked by record id).
+UNIT_DESIGNATORS: dict[str, tuple[str, ...]] = {
+    "US": ("Apt", "Unit", "#"),
+    "GB": ("Flat",),
+    "CA": ("Unit", "Apt", "Suite"),
+    "AU": ("Unit", "Flat"),
+    "IN": ("Flat",),
+    "BR": ("Apto",),
+}
+
+#: Each country's address as typed: clauses joined by ", ", labels in a clause joined by " ".
+TEMPLATES: dict[str, tuple[tuple[str, ...], ...]] = {
+    "US": (("house_number", "road", "unit"), ("city",), ("state", "postcode")),
+    "GB": (("unit",), ("house_number", "road"), ("city",), ("postcode",)),
+    "CA": (("house_number", "road", "unit"), ("city",), ("state", "postcode")),
+    "AU": (("unit",), ("house_number", "road"), ("city", "state", "postcode")),
+    "DE": (("road", "house_number"), ("postcode", "city")),
+    "FR": (("house_number", "road"), ("postcode", "city")),
+    "ES": (("road", "house_number"), ("postcode", "city")),
+    "IT": (("road", "house_number"), ("postcode", "city")),
+    "BR": (("road",), ("house_number",), ("city", "state"), ("postcode",)),
+    "IN": (("house_number",), ("road",), ("city",), ("state", "postcode")),
+}
+
+
 def unit_text(record_id: str, unit: str, country: str) -> str:
     """A bare unit ("5106", "A") gets a designator; one that has a word already keeps it."""
     unit = soften(unit.strip())
@@ -48,15 +75,14 @@ def unit_text(record_id: str, unit: str, country: str) -> str:
     first = unit.split()[0].lower().rstrip(".")
     if first in UNIT_WORDS or unit.startswith("#"):
         return unit
-    designators = ("Apt", "Unit", "#") if country == "US" else ("Flat",)
-    word = _pick(record_id + ":unit", designators)
+    word = _pick(record_id + ":unit", UNIT_DESIGNATORS.get(country, ("Unit",)))
     return f"#{unit}" if word == "#" else f"{word} {unit}"
 
 
 def render(record_id: str, country: str, parts: dict[str, str]) -> tuple[str, dict[str, str]]:
     """Returns (input, components). ``parts`` holds raw values keyed by libpostal label."""
     c = {k: soften(v.strip()) for k, v in parts.items() if v and v.strip()}
-    if "state" in c:
+    if "state" in c and len(c["state"]) <= 3:  # codes ("IL", "NSW") in capitals, names as written
         c["state"] = c["state"].upper()
     if "postcode" in c:
         c["postcode"] = c["postcode"].upper()
@@ -67,14 +93,10 @@ def render(record_id: str, country: str, parts: dict[str, str]) -> tuple[str, di
 
 def compose(country: str, c: dict[str, str]) -> str:
     """Join component values in the country's order; missing parts are left out."""
-    street = " ".join(x for x in (c.get("house_number"), c.get("road")) if x)
-    if country == "US":
-        head = " ".join(x for x in (street, c.get("unit")) if x)
-        tail = " ".join(x for x in (c.get("state"), c.get("postcode")) if x)
-        return ", ".join(x for x in (head, c.get("city"), tail) if x)
-    if country == "GB":
-        return ", ".join(x for x in (c.get("unit"), street, c.get("city"), c.get("postcode")) if x)
-    raise ValueError(f"no template for {country}")
+    if country not in TEMPLATES:
+        raise ValueError(f"no template for {country}")
+    clauses = (" ".join(c[k] for k in clause if c.get(k)) for clause in TEMPLATES[country])
+    return ", ".join(x for x in clauses if x)
 
 
 def check_render(text: str, components: dict[str, str]) -> list[str]:

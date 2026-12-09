@@ -16,8 +16,8 @@ pub use tokenize::{tokenize, Token};
 #[cfg(feature = "bundled-model")]
 use std::sync::OnceLock;
 
-/// Options accepted for libpostal compatibility. The v1 model reads the text alone; a language or
-/// country hint is accepted and ignored.
+/// Options accepted for libpostal compatibility. `country` (ISO 3166 alpha-2, any case) is used as
+/// a hint when it names a launch country; `language` is accepted and unused.
 #[derive(Clone, Debug, Default)]
 pub struct ParseOptions {
     pub language: Option<String>,
@@ -37,15 +37,26 @@ pub fn bundled_model() -> Result<&'static Model, &'static ModelError> {
 /// Labels the parts of `text`: `[(value, label)]` in input order, values lowercase.
 /// Empty or unparseable input gives an empty list.
 #[cfg(feature = "bundled-model")]
-pub fn parse_address(text: &str, _options: &ParseOptions) -> Vec<(String, String)> {
+pub fn parse_address(text: &str, options: &ParseOptions) -> Vec<(String, String)> {
     match bundled_model() {
-        Ok(model) => parse_with(model, text),
+        Ok(model) => parse_with_hint(model, text, country_hint(options)),
         Err(_) => Vec::new(),
     }
 }
 
+/// The countries the bundled model is trained on (D-03).
+pub const LAUNCH_COUNTRIES: [&str; 10] =
+    ["US", "GB", "CA", "AU", "IN", "DE", "FR", "ES", "IT", "BR"];
+
+/// The hint for `options.country`: its upper-case code if it is a launch country, else none.
+pub fn country_hint(options: &ParseOptions) -> Option<&'static str> {
+    let code = options.country.as_deref()?.trim().to_ascii_uppercase();
+    let code = if code == "UK" { "GB".to_string() } else { code };
+    LAUNCH_COUNTRIES.iter().copied().find(|c| *c == code)
+}
+
 /// Token labels (indices into `model.labels`) for `text`, with its tokens.
-pub fn label_tokens(model: &Model, text: &str) -> (Vec<Token>, Vec<usize>) {
+pub fn label_tokens(model: &Model, text: &str, hint: Option<&str>) -> (Vec<Token>, Vec<usize>) {
     let tokens = tokenize(text);
     if tokens.is_empty() {
         return (tokens, Vec::new());
@@ -55,16 +66,21 @@ pub fn label_tokens(model: &Model, text: &str) -> (Vec<Token>, Vec<usize>) {
     let mut scores = vec![0f32; tokens.len() * n];
     let mut feats = Vec::with_capacity(64);
     for i in 0..tokens.len() {
-        features::features(&words, i, &mut feats);
+        features::features(&words, i, hint, &mut feats);
         model.emissions(&feats, &mut scores[i * n..(i + 1) * n]);
     }
     let path = model::viterbi(&scores, n, &model.transitions);
     (tokens, path)
 }
 
-/// `parse_address` with a given model.
+/// `parse_address` with a given model and no country hint.
 pub fn parse_with(model: &Model, text: &str) -> Vec<(String, String)> {
-    let (tokens, path) = label_tokens(model, text);
+    parse_with_hint(model, text, None)
+}
+
+/// `parse_address` with a given model and an optional country hint.
+pub fn parse_with_hint(model: &Model, text: &str, hint: Option<&str>) -> Vec<(String, String)> {
+    let (tokens, path) = label_tokens(model, text, hint);
     let mut out: Vec<(String, String)> = Vec::new();
     let mut last: Option<usize> = None;
     for (token, &label) in tokens.iter().zip(&path) {
@@ -120,6 +136,26 @@ mod tests {
             assert!(parts.iter().all(|(v, l)| !v.is_empty() && !l.is_empty()));
         }
         assert!(!parse_address(&long, &o).is_empty());
+    }
+
+    #[test]
+    fn country_hints_are_normalized() {
+        let hint = |c: &str| {
+            country_hint(&ParseOptions {
+                language: None,
+                country: Some(c.into()),
+            })
+        };
+        assert_eq!(hint("de"), Some("DE"));
+        assert_eq!(hint(" uk "), Some("GB"));
+        assert_eq!(hint("JP"), None);
+        assert_eq!(country_hint(&ParseOptions::default()), None);
+        // A wrong hint still parses.
+        let o = ParseOptions {
+            language: None,
+            country: Some("FR".into()),
+        };
+        assert!(!parse_address("123 Main St, Springfield, IL 62704", &o).is_empty());
     }
 
     #[test]

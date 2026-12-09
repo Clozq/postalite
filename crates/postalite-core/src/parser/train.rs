@@ -10,6 +10,8 @@ use super::tokenize::tokenize;
 pub struct Example {
     pub text: String,
     pub labels: Vec<usize>,
+    /// The country hint this example is trained with, if any.
+    pub hint: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -73,11 +75,11 @@ impl Averaged {
 }
 
 /// Token features of every example, recomputed per pass to keep memory small.
-fn token_features(ws: &[Word], mask: u64) -> Vec<Vec<usize>> {
+fn token_features(ws: &[Word], hint: Option<&str>, mask: u64) -> Vec<Vec<usize>> {
     let mut buf = Vec::with_capacity(64);
     (0..ws.len())
         .map(|i| {
-            features(ws, i, &mut buf);
+            features(ws, i, hint, &mut buf);
             buf.iter().map(|&h| (h & mask) as usize).collect()
         })
         .collect()
@@ -100,7 +102,12 @@ fn dev_accuracy(weights: &[f32], trans: &[f32], dev: &[Example], mask: u64, n: u
     let (mut right, mut total) = (0usize, 0usize);
     for ex in dev {
         let ws = words(&ex.text, &tokenize(&ex.text));
-        let pred = decode(weights, trans, &token_features(&ws, mask), n);
+        let pred = decode(
+            weights,
+            trans,
+            &token_features(&ws, ex.hint.as_deref(), mask),
+            n,
+        );
         right += pred.iter().zip(&ex.labels).filter(|(a, b)| a == b).count();
         total += ex.labels.len();
     }
@@ -138,7 +145,7 @@ pub fn train(
             if ws.len() != ex.labels.len() || ws.is_empty() {
                 continue;
             }
-            let feats = token_features(&ws, mask);
+            let feats = token_features(&ws, ex.hint.as_deref(), mask);
             let pred = decode(&weights.w, &trans.w, &feats, n);
             if pred != ex.labels {
                 wrong += 1;
@@ -215,6 +222,7 @@ mod tests {
         Example {
             text: text.into(),
             labels: labels.to_vec(),
+            hint: None,
         }
     }
 

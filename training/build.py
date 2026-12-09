@@ -15,12 +15,15 @@ from typing import Any
 
 from bench.render import render
 from bench.split import usable_for_training
-from training.cache import Base, read_base, update_manifest, write_jsonl_gz
+from training.cache import Base, base_path, read_base, update_manifest, write_jsonl_gz
 from training.layout import Address, realize, span_problems
 from training.noise import apply_noise
 
 SEED = 20261208
-COUNTRIES = ("US", "GB")
+COUNTRIES = ("US", "GB", "CA", "AU", "IN", "DE", "FR", "ES", "IT", "BR")
+# Base files that make_data fetches itself; the others are written by the bench builders with
+# --train-cache (see training/README.md).
+FETCHED = ("US", "GB")
 
 
 def examples_path(cache: Path) -> Path:
@@ -54,6 +57,8 @@ def build(cache: Path, seed: int, held_out: frozenset[str]) -> dict[str, Any]:
 
     def rows() -> Iterator[dict[str, Any]]:
         for country in COUNTRIES:
+            if not base_path(cache, country).exists():  # make_data insists on every country
+                continue
             for base in read_base(cache, country):
                 _, comps = render(base.id, base.country, base.parts)
                 if not usable_for_training(base.id, comps, held_out):

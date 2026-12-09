@@ -26,6 +26,26 @@ def test_shape_matches_pypostal() -> None:
 
 
 @pytest.mark.parametrize(
+    ("text", "country", "want"),
+    [
+        ("Hauptstraße 5, 10115 Berlin", "de", [("hauptstraße", "road"), ("5", "house_number")]),
+        (
+            "12 Rue de Rivoli, 75001 Paris",
+            "FR",
+            [("12", "house_number"), ("rue de rivoli", "road")],
+        ),
+        ("Via Roma 10, 00184 Roma", "it", [("via roma", "road"), ("10", "house_number")]),
+    ],
+)
+def test_launch_countries_parse_with_and_without_a_hint(
+    text: str, country: str, want: list[tuple[str, str]]
+) -> None:
+    """F07: each launch country parses; a hint (any case) or none gives the street the same way."""
+    for hint in (country, None, "JP"):
+        assert postalite.parse_address(text, country=hint)[:2] == want, hint
+
+
+@pytest.mark.parametrize(
     "text", ["", " ", ",,,", "\x00\x01", "🏠", "!!!", "1 Main St " * 1000, "‮12 Main St"]
 )
 def test_garbage_input_returns_a_list(text: str) -> None:

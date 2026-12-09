@@ -23,33 +23,41 @@ the extract date of each, which completes the dated attributions below.
   licence and attribution as recorded by OpenAddresses.
 - US: the two sources above are read through the Overture Maps Foundation addresses theme
   (https://overturemaps.org), release 2026-11-18.0; each record keeps its source and licence.
-- CA: Adapted from Statistics Canada, National Address Register, [extract date]. This does not
-  constitute an endorsement by Statistics Canada of this product. Statistics Canada Open Licence.
-- CA: Statistics Canada, Open Database of Addresses. Open Government Licence - Canada.
-- AU: G-NAF © Geoscape Australia licensed by the Commonwealth of Australia, under the G-NAF Core
-  End User Licence Agreement v2.0, including its restriction on use for mail address lists, which
-  downstream users must also respect.
-- FR: Base Adresse Nationale (adresse.data.gouv.fr), [extract date]. Licence Ouverte / Open Licence 2.0.
-- ES: CartoCiudad, CC BY 4.0 scne.es. Dirección General del Catastro, CC BY 4.0.
-- IT: ANNCSU, Istat e Agenzia delle Entrate. CC BY 4.0.
-- DE: State open address data under Datenlizenz Deutschland (Zero 2.0 or Namensnennung 2.0) or
-  CC BY 4.0. Each state's attribution line is added to DATA_LICENSES.md before its data is used.
-- BR: CNEFE 2022, IBGE (used only once IBGE confirms its terms; otherwise OpenStreetMap).
+- CA: Statistics Canada National Address Register and Open Database of Addresses (approved; not
+  used in this release). "Adapted from Statistics Canada, National Address Register, [extract date].
+  This does not constitute an endorsement by Statistics Canada of this product." when used.
+- CA: Adresses Québec, Gouvernement du Québec, CC BY 4.0, via OpenAddresses (ca/qc/province) and
+  Overture Maps release 2026-11-18.0.
+- AU: Incorporates or developed using G-NAF © Geoscape Australia licensed by the Commonwealth of
+  Australia under the Open Geo-coded National Address File (G-NAF) End User Licence Agreement
+  (G-NAF November 2026 release), including its restriction: G-NAF data must not be used to generate
+  an address or compilation of addresses for the sending of mail unless each address has been
+  verified against another source. Downstream users must respect it too.
+- FR: Base Adresse Nationale (adresse.data.gouv.fr), Licence Ouverte / Open Licence 2.0, via
+  OpenAddresses and Overture Maps release 2026-11-18.0.
+- ES: CartoCiudad, CC BY 4.0 scne.es, via OpenAddresses (es/countrywide) and Overture Maps release
+  2026-11-18.0. Dirección General del Catastro, CC BY 4.0 (approved; not used in this release).
+- IT: ANNCSU, Istat e Agenzia delle Entrate, CC BY 4.0, via OpenAddresses (it/countrywide) and
+  Overture Maps release 2026-11-18.0.
+- DE: the German states' official address data under Datenlizenz Deutschland (Zero 2.0 or
+  Namensnennung 2.0) or CC BY 4.0, via OpenAddresses (de/<state>/statewide, de/berlin) and Overture
+  Maps release 2026-11-18.0; each record names its state dataset, credited as "© GeoBasis-DE /
+  <state authority>".
+- BR: CNEFE 2022, IBGE (approved once IBGE confirms its terms; not used in this release).
 - GB: Contains OS data © Crown copyright and database right [year] (OS Open Names, Code-Point Open),
   Open Government Licence v3.0. Contains Royal Mail data © Royal Mail copyright and database right
   [year]. Contains National Statistics data © Crown copyright and database right [year].
 - IN: All India Pincode Directory, Department of Posts. Government Open Data License - India.
-- GB, IN, DE (Bavaria), BR (fallback): © OpenStreetMap contributors, Open Database License (ODbL) 1.0.
-  When a model trained on OpenStreetMap data is published, the OpenStreetMap-derived training data is
-  published alongside it under the ODbL.
-- Benchmark eval sets in bench/data/ (never shipped in a package): us/ from the National Address
-  Database and non-share-alike OpenAddresses rows via Overture Maps release 2026-11-18.0, each
-  record naming its source and licence; gb/ © OpenStreetMap contributors, ODbL 1.0, from
-  Geofabrik's Great Britain extract of 2026-12-07 (see bench/data/*/LICENSE.md).
+- GB, IN, BR, DE (Bavaria): © OpenStreetMap contributors, Open Database License (ODbL) 1.0, from
+  Geofabrik extracts (GB eval 2026-12-07, GB training 2026-12-08; IN and BR as dated in each record's
+  source and in parser.md). When a model trained on OpenStreetMap data
+  is published, the OpenStreetMap-derived training data is published alongside it under the ODbL.
+- Benchmark eval sets in bench/data/ (never shipped in a package): one folder per launch country,
+  each record naming its source and licence, with the source's terms in bench/data/<cc>/LICENSE.md.
 - Parser model (crates/postalite-core/data/model/parser.bin, provenance in parser.md next to it):
-  trained on US addresses from the National Address Database and non-share-alike OpenAddresses rows
-  via Overture Maps release 2026-11-18.0, and on GB addresses © OpenStreetMap contributors (ODbL 1.0)
-  from Geofabrik's Great Britain extract of 2026-12-08. The weights are Apache-2.0 with the code.
+  trained on the ten launch countries' addresses from the sources above (US, CA, DE, ES, FR, IT via
+  Overture Maps release 2026-11-18.0; AU from G-NAF November 2026; GB, IN, BR © OpenStreetMap
+  contributors, ODbL 1.0). The weights are Apache-2.0 with the code.
 - Address formatting templates: OpenCage address-formatting
   (https://github.com/OpenCageData/address-formatting), MIT License, Copyright (c) 2020 Opencage GmbH.
   The full licence text is kept with the templates when they are bundled.

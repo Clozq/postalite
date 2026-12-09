@@ -12,7 +12,14 @@ from bench.render import render
 from bench.split import address_key, bucket
 from training import make_data
 from training.build import build, examples_path, make_example
-from training.cache import Base, read_jsonl_gz, read_manifest, write_base, write_jsonl_gz
+from training.cache import (
+    Base,
+    base_path,
+    read_jsonl_gz,
+    read_manifest,
+    write_base,
+    write_jsonl_gz,
+)
 from training.fetch_gb import parts_from_tags
 from training.fetch_us import query
 from training.layout import TRAIN_LABELS, Address, components, realize, span_problems
@@ -67,6 +74,33 @@ def gb_base(rid: str, i: int) -> Base:
     return Base(rid, "GB", parts, "fixture OSM", "ODbL-1.0")
 
 
+OTHER = {  # the launch countries whose base files come from the bench builders, with a state value
+    "CA": "ON",
+    "AU": "NSW",
+    "IN": "Karnataka",
+    "DE": "",
+    "FR": "",
+    "ES": "",
+    "IT": "",
+    "BR": "SP",
+}
+POSTCODES = {"CA": "K1A 0B1", "IN": "560001", "BR": "01310-100", "AU": "2000"}
+
+
+def other_base(country: str, rid: str, i: int) -> Base:
+    parts = {
+        "house_number": str(i + 1),
+        "road": ("Rue de la Paix", "Via Roma", "Calle Mayor", "N King Street")[i % 4],
+        "city": CITIES[i % 4],
+        "postcode": POSTCODES.get(country, f"{10000 + i:05d}"),
+    }
+    if OTHER[country]:
+        parts["state"] = OTHER[country]
+    if country in ("CA", "AU", "IN", "BR") and i % 2 == 0:
+        parts["unit"] = str(i % 9 + 1)
+    return Base(rid, country, parts, "fixture", "CC-BY-4.0")
+
+
 @pytest.fixture
 def cache(tmp_path: Path) -> Path:
     write_base(
@@ -75,16 +109,23 @@ def cache(tmp_path: Path) -> Path:
     write_base(
         tmp_path, "GB", [gb_base(r, i) for i, r in enumerate(train_ids("osm:node/", 120))], {}
     )
+    for cc in OTHER:
+        ids = train_ids(f"fx:{cc}:", 40)
+        write_base(tmp_path, cc, [other_base(cc, r, i) for i, r in enumerate(ids)], {})
     return tmp_path
+
+
+ROWS = 300 + 40 * len(OTHER)
+PER_COUNTRY = {"GB": 120, "US": 180, **{cc: 40 for cc in OTHER}}
 
 
 def test_build_writes_one_example_per_usable_record(cache: Path) -> None:
     """T1: the fixture builds the expected number of examples, recorded in the manifest."""
     entry = build(cache, 7, frozenset())
-    assert entry["rows"] == 300
-    assert entry["per_country"] == {"GB": 120, "US": 180}
-    assert read_manifest(cache)["examples"]["rows"] == 300
-    assert sum(1 for _ in read_jsonl_gz(examples_path(cache))) == 300
+    assert entry["rows"] == ROWS
+    assert entry["per_country"] == dict(sorted(PER_COUNTRY.items()))
+    assert read_manifest(cache)["examples"]["rows"] == ROWS
+    assert sum(1 for _ in read_jsonl_gz(examples_path(cache))) == ROWS
 
 
 def test_same_seed_same_bytes_other_seed_differs(cache: Path) -> None:
@@ -107,8 +148,8 @@ def test_coverage_lists_every_label_per_country(cache: Path) -> None:
     """T3: the report has a count for every training label in each country."""
     build(cache, 7, frozenset())
     report = coverage(examples_path(cache))
-    assert report["rows"] == {"GB": 120, "US": 180}
-    for country in ("US", "GB"):
+    assert report["rows"] == PER_COUNTRY
+    for country in PER_COUNTRY:
         assert set(report["labels"][country]) == set(TRAIN_LABELS)
     assert report["labels"]["GB"]["house"] > 0 and report["labels"]["GB"]["suburb"] > 0
     assert report["labels"]["US"]["state"] > 0 and report["labels"]["US"]["unit"] > 0
@@ -140,12 +181,17 @@ def test_eval_and_held_out_records_never_become_examples(tmp_path: Path) -> None
     assert kept == {ids[1], ids[2]}
 
 
-@pytest.mark.parametrize("country", ["US", "GB"])
+@pytest.mark.parametrize("country", ["US", "GB", *OTHER])
 def test_every_change_keeps_labels_exact(country: str) -> None:
     """T6: each noise change, alone, leaves tokens that label the text exactly."""
     applied = set()
     for i in range(60):
-        base = us_base(f"overture:n{i}", i) if country == "US" else gb_base(f"osm:node/{i}", i)
+        if country == "US":
+            base = us_base(f"overture:n{i}", i)
+        elif country == "GB":
+            base = gb_base(f"osm:node/{i}", i)
+        else:
+            base = other_base(country, f"fx:{i}", i)
         _, comps = render(base.id, country, base.parts)
         for name, change in CHANGES[country].items():
             addr = Address(country, dict(comps))
@@ -201,15 +247,22 @@ def test_build_needs_no_network(cache: Path, monkeypatch: pytest.MonkeyPatch) ->
         raise AssertionError("network used")
 
     monkeypatch.setattr(socket.socket, "connect", refuse)
-    assert build(cache, 7, frozenset())["rows"] == 300
+    assert build(cache, 7, frozenset())["rows"] == ROWS
 
 
 def test_make_data_end_to_end_on_fixture(cache: Path) -> None:
     """T1/T3/T4: the command builds, reports and checks; the minimum is enforced."""
-    args = ["--cache", str(cache), "--min-examples", "300"]
+    args = ["--cache", str(cache), "--min-examples", str(ROWS)]
     assert make_data.main(args) == 0
     assert (cache / "report.json").exists()
-    assert make_data.main(["--cache", str(cache), "--min-examples", "301"]) == 1
+    assert make_data.main(["--cache", str(cache), "--min-examples", str(ROWS + 1)]) == 1
+
+
+def test_make_data_stops_when_a_country_base_is_missing(cache: Path) -> None:
+    """A launch country without its base file stops the run before anything is built."""
+    base_path(cache, "BR").unlink()
+    assert make_data.main(["--cache", str(cache), "--min-examples", "1"]) == 1
+    assert not examples_path(cache).exists()
 
 
 def test_gb_tags_need_a_complete_address() -> None:

@@ -60,3 +60,28 @@ def test_no_nad_rows_from_flagged_states(root: Path) -> None:
             state = r.components.get("state", "").upper()
             if r.source.startswith("NAD"):
                 assert codes.get(state, state) not in NAD_EXCLUDED_STATES, r.id
+
+
+def test_every_launch_country_has_eval_sets_and_a_licence(root: Path) -> None:
+    """F07: each launch country has eval and messy sets, and credits its sources."""
+    from bench.evalset import load
+
+    credits = {
+        "ca": "Québec",
+        "au": "Geoscape Australia",
+        "de": "Datenlizenz Deutschland",
+        "fr": "Base Adresse Nationale",
+        "es": "scne.es",
+        "it": "ANNCSU",
+        "br": "© OpenStreetMap contributors",
+        "in": "© OpenStreetMap contributors",
+    }
+    for cc, credit in credits.items():
+        folder = root / "bench" / "data" / cc
+        assert credit in (folder / "LICENSE.md").read_text(encoding="utf-8"), cc
+        evals = list(load(folder / "eval.jsonl"))
+        assert len(evals) >= 900 and len(list(load(folder / "messy.jsonl"))) == 200, cc
+        assert {r.country for r in evals} == {cc.upper()}, cc
+    assert "sending of\nmail" in (root / "bench" / "data" / "au" / "LICENSE.md").read_text(
+        encoding="utf-8"
+    )

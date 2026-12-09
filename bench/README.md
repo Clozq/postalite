@@ -19,7 +19,15 @@ Install sizes need the model folders named in `BENCH_LIBPOSTAL_PREFIX`, `BENCH_L
 |---|---|---|
 | `us/eval.jsonl` | 10,000 | National Address Database and non-share-alike OpenAddresses rows, read through Overture Maps (release 2026-11-18.0) |
 | `gb/eval.jsonl` | 5,000 | OpenStreetMap addresses in Great Britain (ODbL) |
-| `us/messy.jsonl`, `gb/messy.jsonl` | 200 each | typed variants of eval records: lower case, no commas, street type shortened or spelled out, a typo, a missing city or postcode, another unit format, a state spelled out |
+| `ca/eval.jsonl` | 2,000 | Adresses Québec (CC BY 4.0) via Overture: Québec only, as Overture marks the other provinces proprietary |
+| `au/eval.jsonl` | 2,000 | G-NAF November 2026 (Open G-NAF EULA, with its mail restriction) |
+| `de/eval.jsonl` | 2,000 | German states' address data (DL-DE Zero/BY 2.0, CC BY 4.0) via Overture; only states that publish postcodes |
+| `fr/eval.jsonl` | 2,000 | Base Adresse Nationale (Licence Ouverte 2.0) via Overture |
+| `es/eval.jsonl` | 2,000 | CartoCiudad (CC BY 4.0) via Overture |
+| `it/eval.jsonl` | 2,000 | ANNCSU (CC BY 4.0) via Overture; the rows carry no postcode |
+| `br/eval.jsonl` | 2,000 | OpenStreetMap addresses in Brazil (ODbL); no city over a tenth of the set |
+| `in/eval.jsonl` | 900 | OpenStreetMap addresses in India (ODbL); OSM has few complete Indian addresses, and their tags are noisy (a landmark tagged as the street) |
+| `<cc>/messy.jsonl` | 200 each | typed variants of eval records: lower case, no commas, street type shortened or spelled out, a typo, a missing city or postcode, another unit format, a state spelled out |
 
 One record per line: `{"id", "country", "input", "components": {label: value}, "source", "licence"}`.
 Labels are `house_number`, `road`, `unit`, `city`, `state`, `postcode`. The input is written from the
@@ -74,5 +82,6 @@ usaddress runs on US sets only. postalite's runner switches on when its parser l
 
 ## Licences
 
-`us/` records each name their source and licence. `gb/` is a Derivative Database of OpenStreetMap
-under the ODbL 1.0; see `gb/LICENSE.md`. See also `DATA_LICENSES.md` and `NOTICE` at the repo root.
+Every record names its source and licence, and each folder's `LICENSE.md` gives that source's terms
+and credit lines. `gb/`, `br/` and `in/` are Derivative Databases of OpenStreetMap under the ODbL 1.0;
+`au/` carries the Open G-NAF mail restriction. See also `DATA_LICENSES.md` and `NOTICE` at the repo root.

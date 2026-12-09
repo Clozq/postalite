@@ -3,7 +3,9 @@
     python -m training.make_data --cache ~/postalite-work/cache/training
 
 Writes into the cache: base/us.jsonl.gz, base/gb.jsonl.gz, examples.jsonl.gz, report.json and
-manifest.json. Fails when the spot-check finds a problem, a label has no examples, or fewer than
+manifest.json. The other launch countries' base files come from the bench builders run with
+``--train-cache`` (training/README.md); a missing one stops the run before anything is built.
+Fails when the spot-check finds a problem, a label has no examples, or fewer than
 ``--min-examples`` examples were built.
 """
 
@@ -14,7 +16,7 @@ import json
 from pathlib import Path
 
 from bench.split import held_out_keys
-from training.build import SEED, build, examples_path
+from training.build import COUNTRIES, FETCHED, SEED, build, examples_path
 from training.cache import base_path, default_cache, update_manifest
 from training.report import coverage, missing_labels, spot_check
 
@@ -36,9 +38,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--gb-count", type=int, default=450_000)
     ap.add_argument("--pbf", type=Path, help="GB extract already downloaded (kept afterwards)")
     ap.add_argument("--threads", type=int, default=4)
-    ap.add_argument("--min-examples", type=int, default=1_000_000)
+    ap.add_argument("--min-examples", type=int, default=2_000_000)
     args = ap.parse_args(argv)
 
+    missing = [c for c in COUNTRIES if c not in FETCHED and not base_path(args.cache, c).exists()]
+    if missing:
+        print(f"FAIL: no base file for {', '.join(missing)}; build them first (training/README.md)")
+        return 1
     held_out = held_out_keys(eval_sets())
     update_manifest(args.cache, "held_out_sets", [str(p.relative_to(ROOT)) for p in eval_sets()])
     if not base_path(args.cache, "US").exists():

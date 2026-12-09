@@ -182,8 +182,9 @@ fn suffix(s: &str, n: usize) -> &str {
     s.char_indices().nth(count - n).map_or(s, |(i, _)| &s[i..])
 }
 
-/// Feature hashes of token `i`, appended to `out` (cleared first).
-pub fn features(words: &[Word], i: usize, out: &mut Vec<u64>) {
+/// Feature hashes of token `i`, appended to `out` (cleared first). `hint` is a launch country's
+/// ISO code when the caller knows it; the model is trained with and without it.
+pub fn features(words: &[Word], i: usize, hint: Option<&str>, out: &mut Vec<u64>) {
     out.clear();
     let w = &words[i];
     let n = words.len();
@@ -258,6 +259,23 @@ pub fn features(words: &[Word], i: usize, out: &mut Vec<u64>) {
             push(Hasher::new(tag).part("<s>"));
         }
     }
+    if let Some(cc) = hint {
+        push(Hasher::new(40).part(cc));
+        push(Hasher::new(41).part(cc).part(&w.shape).num(from_end));
+        push(
+            Hasher::new(42)
+                .part(cc)
+                .num(usize::from(w.pattern))
+                .num(clause_end.min(3)),
+        );
+        push(
+            Hasher::new(43)
+                .part(cc)
+                .num(clause_start.min(4))
+                .num(clause_end.min(4)),
+        );
+        push(Hasher::new(44).part(cc).num(from_start));
+    }
 }
 
 #[cfg(test)]
@@ -286,11 +304,13 @@ mod tests {
         let ws = words(text, &tokenize(text));
         let mut a = Vec::new();
         let mut b = Vec::new();
-        features(&ws, 2, &mut a);
-        features(&ws, 2, &mut b);
+        features(&ws, 2, None, &mut a);
+        features(&ws, 2, None, &mut b);
         assert_eq!(a, b);
-        features(&ws, 1, &mut b);
+        features(&ws, 1, None, &mut b);
         assert_ne!(a, b);
+        features(&ws, 2, Some("US"), &mut b);
+        assert!(b.len() > a.len() && b.starts_with(&a));
         // A fixed hash proves every platform agrees (FNV-1a is defined over bytes).
         assert_eq!(Hasher::new(1).part("st").0, Hasher::new(1).part("st").0);
         assert_ne!(Hasher::new(1).part("st").0, Hasher::new(2).part("st").0);
@@ -315,7 +335,7 @@ mod tests {
         let mut out = Vec::new();
         let start = std::time::Instant::now();
         for i in 0..ws.len() {
-            features(&ws, i, &mut out);
+            features(&ws, i, None, &mut out);
         }
         assert!(start.elapsed().as_secs() < 10);
     }

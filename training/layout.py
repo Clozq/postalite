@@ -79,6 +79,74 @@ LAYOUTS: dict[str, dict[str, Clauses]] = {
     },
 }
 
+LAYOUTS["CA"] = LAYOUTS["US"]
+LAYOUTS["AU"] = {
+    "standard": (
+        ("unit",),
+        ("house",),
+        ("po_box", "house_number", "road"),
+        ("suburb",),
+        ("city", "state", "postcode"),
+        ("country",),
+    ),
+    "unit_inline": (
+        ("unit", "po_box", "house_number", "road"),
+        ("city", "state", "postcode"),
+        ("country",),
+    ),
+    "split": (
+        ("unit",),
+        ("house_number", "road"),
+        ("city",),
+        ("state", "postcode"),
+        ("country",),
+    ),
+}
+_POSTCODE_CITY = {
+    "DE": ("road", "house_number"),
+    "FR": ("house_number", "road"),
+    "ES": ("road", "house_number"),
+    "IT": ("road", "house_number"),
+}
+for _cc, _street in _POSTCODE_CITY.items():
+    LAYOUTS[_cc] = {
+        "standard": (
+            ("house",),
+            ("po_box", *_street, "unit"),
+            ("suburb",),
+            ("postcode", "city", "state"),
+            ("country",),
+        ),
+        "split": (("house",), (*_street, "unit"), ("postcode",), ("city",), ("country",)),
+    }
+LAYOUTS["BR"] = {
+    "standard": (
+        ("road",),
+        ("house_number", "unit"),
+        ("suburb",),
+        ("city", "state"),
+        ("postcode",),
+        ("country",),
+    ),
+    "road_number": (
+        ("po_box", "road", "house_number", "unit"),
+        ("suburb",),
+        ("city", "state"),
+        ("postcode",),
+        ("country",),
+    ),
+}
+LAYOUTS["IN"] = {
+    "standard": (
+        ("unit",), ("house",), ("house_number",), ("road",), ("suburb",), ("city",),
+        ("state", "postcode"), ("country",),
+    ),
+    "number_road": (
+        ("unit", "house", "house_number", "road"), ("suburb",), ("city", "postcode"),
+        ("state",), ("country",),
+    ),
+}  # fmt: skip
+
 Token = list[Any]  # [start, end, label]; a list so it round-trips through JSON unchanged
 
 _WORD = re.compile(r"\S+")
