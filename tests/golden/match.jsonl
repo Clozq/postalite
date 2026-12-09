@@ -53,3 +53,6 @@
 {"fn": "match", "a": "100 Main St, Clinton, NJ", "b": "100 Main St, Clifton, NJ", "expected": "unsure"}
 {"fn": "match", "a": "Rose Cottage, Church Lane, Little Snoring, NR21 0AA", "b": "Ivy Cottage, Church Lane, Little Snoring, NR21 0AA", "expected": "different"}
 {"fn": "match", "a": "Rose Cottage, Church Lane, Little Snoring, NR21 0AA", "b": "rose cottage church lane little snoring nr21 0aa", "expected": "same"}
+{"fn": "match", "a": "3/45 George St, Sydney NSW 2000", "b": "345 George St, Sydney NSW 2000", "expected": "different"}
+{"fn": "match", "a": "3/45 George St, Sydney NSW 2000", "b": "Unit 3, 45 George St, Sydney NSW 2000", "expected": "same"}
+{"fn": "match", "a": "5-120 King St W, Toronto, ON M5H 1J9", "b": "5120 King St W, Toronto, ON M5H 1J9", "expected": "different"}

@@ -2,14 +2,15 @@
 
 Positives are an eval record and a typed rewrite of it (``bench.build.messy``: lower case, no
 commas, street type, a typo in the street, a dropped city or postcode, unit format, state spelled
-out), plus a ZIP+4 postcode (US), a spelled-out ordinal street and a GB house name typed two ways.
-Hard negatives are the same record with the house number moved a little or dropped, the unit
-changed or dropped, the street swapped for another on the same number, one letter away ("Mill"
-for "Hill") or with its compass word turned round ("N" for "S"), the place (city, postcode,
-state) swapped for another, a neighbour on the same street, and for a GB home known by name,
-another name or none; half of them are also rewritten, so a negative is not simply a different
-string. Records are split into dev and test halves by id, and a pair only ever uses records of
-one half, so tuning on dev never sees a test address.
+out), plus a ZIP+4 postcode (US), a spelled-out ordinal street, a GB house name typed two ways and
+an AU/CA unit written into the number ("3/45" for "Unit 3, 45"). Hard negatives are the same record
+with the house number moved a little or dropped, the unit changed or dropped, the street swapped
+for another on the same number, one letter away ("Mill" for "Hill") or with its compass word
+turned round ("N" for "S"), the place (city, postcode, state) swapped for another, a neighbour on
+the same street, "3/45" run on as "345", and for a GB home known by name, another name or none;
+half of them are also rewritten, so a negative is not simply a different string. Records are
+split into dev and test halves by id, and a pair only ever uses records of one half, so tuning on
+dev never sees a test address.
 
 Nothing here touches training data: every input comes from ``bench/data/<cc>/eval.jsonl``.
 """
@@ -40,9 +41,9 @@ class Pair:
     a: str
     b: str
     same: bool
-    kind: str  # positives: rewrite, zip4, ordinal, house_rewrite; negatives: number,
-    # number_dropped, unit, unit_dropped, street, near_street, direction, place, neighbour,
-    # house_name, house_dropped
+    kind: str  # positives: rewrite, zip4, ordinal, house_rewrite, unit_number; negatives:
+    # number, number_dropped, unit, unit_dropped, street, near_street, direction, place,
+    # neighbour, house_name, house_dropped, run_on_number
     half: str  # dev | test
 
 
@@ -134,6 +135,21 @@ def _house_pairs(r: Record, h: str) -> Iterator[Pair]:
     yield Pair("GB", named, street, False, "house_dropped", h)
 
 
+def _unit_number_pairs(r: Record, h: str) -> Iterator[Pair]:
+    """AU "3/45" and CA "5-120" (unit and number in one): the same as "Unit 3, 45" (positive),
+    not "345" (negative)."""
+    c = r.components
+    number, unit = c.get("house_number", ""), re.sub(r"\D", "", c.get("unit", ""))
+    if r.country not in ("AU", "CA") or not number.isdigit() or not unit:
+        return
+    sep = "/" if r.country == "AU" else "-"
+    bare = {k: v for k, v in c.items() if k != "unit"}
+    joined = compose(r.country, {**bare, "house_number": f"{unit}{sep}{number}"})
+    yield Pair(r.country, joined, r.input, True, "unit_number", h)
+    run_on = compose(r.country, {**bare, "house_number": f"{unit}{number}"})
+    yield Pair(r.country, joined, run_on, False, "run_on_number", h)
+
+
 def _near_street(road: str, rng: random.Random) -> str | None:
     """Another street one letter away ("Hill St" → "Mill St"): the first letter of the longest
     name word changed. Real streets differ like this; a matcher cannot tell it from a typo."""
@@ -195,6 +211,7 @@ def pairs_for(records: list[Record], per_country: int, seed: int) -> Iterator[Pa
         if flipped and number:
             turned = {**c, "road": flipped}
             yield Pair(cc, r.input, _variant(r, turned, rng), False, "direction", h)
+        yield from _unit_number_pairs(r, h)
         if c.get("unit"):
             other = _other_unit(c["unit"])
             yield Pair(cc, r.input, _variant(r, {**c, "unit": other}, rng), False, "unit", h)

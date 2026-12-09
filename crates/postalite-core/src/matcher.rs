@@ -167,6 +167,39 @@ fn unit_value(text: &str) -> String {
         .join("")
 }
 
+/// A house number's parts: digit or letter runs split at "/", "-" or a space, with a letters-only
+/// part joined to the one before ("12 A" is "12a"). "3/45" is ["3", "45"], never "345";
+/// "12 1/2" is ["12", "1", "2"], never "1212".
+fn number_parts(text: &str) -> Vec<String> {
+    let mut parts: Vec<String> = Vec::new();
+    for part in clean(text, true).split([' ', '-']) {
+        let part: String = part.chars().filter(|c| c.is_alphanumeric()).collect();
+        if part.is_empty() {
+            continue;
+        }
+        match parts.last_mut() {
+            Some(last) if part.chars().all(char::is_alphabetic) => last.push_str(&part),
+            _ => parts.push(part),
+        }
+    }
+    parts
+}
+
+/// A house number written as unit and number ("3/45", "5-120": unit 3 at 45, unit 5 at 120, as
+/// in Australia and Canada), split so it agrees with "Unit 3, 45". Only two digit-led parts
+/// joined by "/" or "-" count.
+fn unit_and_number(text: &str) -> Option<(String, String)> {
+    let parts = number_parts(text);
+    let digit_led = |p: &String| p.chars().next().is_some_and(|c| c.is_ascii_digit());
+    let joined = text.contains('/') || text.contains('-');
+    match parts.as_slice() {
+        [unit, number] if joined && digit_led(unit) && digit_led(number) => {
+            Some((unit.clone(), number.clone()))
+        }
+        _ => None,
+    }
+}
+
 fn digits(text: &str) -> String {
     text.chars().filter(char::is_ascii_digit).collect()
 }
@@ -398,7 +431,7 @@ fn normalize(label: &str, value: &str) -> Vec<String> {
                 one(c)
             }
         }
-        "house_number" => one(compact(value)),
+        "house_number" => one(number_parts(value).join("/")),
         "state" => one(region_code(&clean(value, true))),
         _ => one(clean(value, true)),
     }
@@ -421,6 +454,19 @@ impl Normalized {
                     joined.push_str(&value);
                 }
                 None => raw.push((label, value)),
+            }
+        }
+        // "3/45" with no unit given is unit 3 at number 45.
+        let has_unit = raw.iter().any(|(l, _)| l == "unit");
+        if !has_unit {
+            let split = raw
+                .iter()
+                .find(|(l, _)| l == "house_number")
+                .and_then(|(_, v)| unit_and_number(v));
+            if let Some((unit, number)) = split {
+                raw.retain(|(l, _)| l != "house_number");
+                raw.push(("house_number".to_string(), number));
+                raw.push(("unit".to_string(), unit));
             }
         }
         let mut parts: HashMap<String, Vec<String>> = HashMap::new();
@@ -988,6 +1034,46 @@ mod tests {
             Verdict::Same
         );
         let homes = [rose, ivy, "Church Lane, Little Snoring, NR21 0AA"];
+        assert_eq!(dedupe(&homes, &MatchOptions::default()).len(), 3);
+    }
+
+    #[test]
+    fn unit_slash_number_keeps_its_parts() {
+        let a = "3/45 George St, Sydney NSW 2000";
+        for b in [
+            "345 George St, Sydney NSW 2000",
+            "34/5 George St, Sydney NSW 2000",
+        ] {
+            assert_eq!(m(a, b).verdict, Verdict::Different, "{b}");
+        }
+        assert_eq!(
+            m(a, "Unit 3, 45 George St, Sydney NSW 2000").verdict,
+            Verdict::Same
+        );
+        assert_eq!(
+            m(a, "3-45 George St, Sydney NSW 2000").verdict,
+            Verdict::Same
+        );
+        let k = "5-120 King St W, Toronto, ON M5H 1J9";
+        assert_eq!(
+            m(k, "5120 King St W, Toronto, ON M5H 1J9").verdict,
+            Verdict::Different
+        );
+        assert_eq!(
+            m(k, "Suite 5, 120 King St W, Toronto, ON M5H 1J9").verdict,
+            Verdict::Same
+        );
+        assert_ne!(
+            m("1-2 High St, Ely CB7 4AA", "12 High St, Ely CB7 4AA").verdict,
+            Verdict::Same
+        );
+        assert_eq!(number_parts("12 1/2"), ["12", "1", "2"]);
+        assert_eq!(number_parts("12 A"), ["12a"]);
+        let homes = [
+            a,
+            "345 George St, Sydney NSW 2000",
+            "34/5 George St, Sydney NSW 2000",
+        ];
         assert_eq!(dedupe(&homes, &MatchOptions::default()).len(), 3);
     }
 

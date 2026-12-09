@@ -42,6 +42,7 @@ DECISIVE_KINDS = (
     "neighbour",
     "house_name",
     "house_dropped",
+    "run_on_number",
 )
 
 

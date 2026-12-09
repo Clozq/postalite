@@ -25,7 +25,8 @@ def test_pairs_are_deterministic_and_cover_every_country_and_kind() -> None:
     }
     kinds = Counter(p.kind for p in pairs)
     assert {"rewrite", "zip4", "number", "number_dropped", "unit", "street", "place"} <= set(kinds)
-    assert all(p.same == (p.kind in ("rewrite", "zip4", "ordinal", "house_rewrite")) for p in pairs)
+    positives = ("rewrite", "zip4", "ordinal", "house_rewrite", "unit_number")
+    assert all(p.same == (p.kind in positives) for p in pairs)
     assert all(p.a != p.b for p in pairs if p.kind == "rewrite")
     assert all(p.a != p.b for p in pairs if not p.same)
 

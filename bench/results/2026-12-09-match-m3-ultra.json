@@ -7,69 +7,69 @@
     "python": "3.12.12"
   },
   "pairs": {
-    "count": 18316,
-    "sha256": "c555034268c6221fdfa26777b6e1fdc3ed137730e543329e22a9eacfa04cf1e2",
-    "dev": 9077,
-    "test": 9239
+    "count": 18658,
+    "sha256": "857d54e15619c14368666ac2e1f8bf5f43008725abbc23870be15832f40d8f33",
+    "dev": 9257,
+    "test": 9401
   },
   "tuned_threshold": 0.5,
   "threshold": 0.7,
   "dev_curve": {
     "0.5": {
       "precision": 1.0,
-      "recall": 0.9773,
-      "tp": 1682,
+      "recall": 0.9757,
+      "tp": 1767,
       "fp": 0,
-      "fn": 39
+      "fn": 44
     },
     "0.6": {
       "precision": 1.0,
-      "recall": 0.9773,
-      "tp": 1682,
+      "recall": 0.9757,
+      "tp": 1767,
       "fp": 0,
-      "fn": 39
+      "fn": 44
     },
     "0.7": {
       "precision": 1.0,
-      "recall": 0.9773,
-      "tp": 1682,
+      "recall": 0.9757,
+      "tp": 1767,
       "fp": 0,
-      "fn": 39
+      "fn": 44
     },
     "0.8": {
       "precision": 1.0,
-      "recall": 0.9715,
-      "tp": 1672,
+      "recall": 0.9702,
+      "tp": 1757,
       "fp": 0,
-      "fn": 49
+      "fn": 54
     },
     "0.9": {
       "precision": 1.0,
-      "recall": 0.8216,
-      "tp": 1414,
+      "recall": 0.8277,
+      "tp": 1499,
       "fp": 0,
-      "fn": 307
+      "fn": 312
     }
   },
   "test": {
     "precision": 1.0,
-    "recall": 0.9754,
-    "tp": 1705,
+    "recall": 0.9759,
+    "tp": 1785,
     "fp": 0,
-    "fn": 43
+    "fn": 44
   },
   "dev": {
     "precision": 1.0,
-    "recall": 0.9773,
-    "tp": 1682,
+    "recall": 0.9757,
+    "tp": 1767,
     "fp": 0,
-    "fn": 39
+    "fn": 44
   },
   "per_country": {
     "AU": {
       "precision": 1.0,
-      "recall": 0.9867,
-      "tp": 148,
+      "recall": 0.9894,
+      "tp": 187,
       "fp": 0,
       "fn": 2
     },
@@ -82,10 +82,10 @@
     },
     "CA": {
       "precision": 1.0,
-      "recall": 1.0,
-      "tp": 126,
+      "recall": 0.994,
+      "tp": 167,
       "fp": 0,
-      "fn": 0
+      "fn": 1
     },
     "DE": {
       "precision": 1.0,
@@ -140,7 +140,7 @@
   "decisive_mismatches_called_same": 0,
   "dedupe": {
     "addresses": 100000,
-    "seconds": 1.94,
+    "seconds": 2.0,
     "duplicate_groups": 16853,
     "groups_kept_together": 0.9839,
     "clusters": 76983
