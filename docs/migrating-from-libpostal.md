@@ -1,9 +1,10 @@
 # Moving from libpostal
 
 postalite answers the two questions most libpostal users ask, *what are the parts of this address?*
-and *what are its normalized forms?*, with the same function names and return shapes. It needs no
-2 GB model download and no C library. This page lists every function of pypostal (libpostal's
-Python binding, `postal` 1.1) and of node-postal, and what to use instead.
+and *what are its normalized forms?*: in Python with the same function names and return shapes, in
+Node with camel-case names and the shapes listed below. It needs no 2 GB model download and no C
+library. This page lists every function of pypostal (libpostal's Python binding, `postal` 1.1) and
+of node-postal, and what to use instead.
 
 ## The one-line switch (Python)
 
@@ -86,6 +87,6 @@ const { parseAddress } = require("postalite");
 parseAddress("10 Downing St, London SW1A 2AA");
 ```
 
-node-postal builds against a libpostal you install yourself. postalite ships prebuilt binaries for
-Linux, macOS and Windows, and runs in browsers and edge runtimes through `postalite/wasm` (see
+node-postal builds against a libpostal you install yourself. postalite's npm package carries
+prebuilt binaries for Linux, macOS and Windows, and runs in browsers and edge runtimes through `postalite/wasm` (see
 [the API reference](api.md)).

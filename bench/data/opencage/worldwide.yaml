@@ -1,6 +1,6 @@
 # Source: https://github.com/OpenCageData/address-formatting/blob/d4333aa61312f4743d31518420215155d171fd69/conf/countries/worldwide.yaml
 # Licence: MIT, Copyright (c) 2020 Opencage GmbH (LICENSE beside this file). Retrieved 2026-12-09.
-# Unchanged below this header (upstream sha256 0090098abdf09364adc9488f6c2cb502290b830f84d66384a53e34c8ec73c388). Used only to write bench/data/*/independent.jsonl.
+# Unchanged below this header (upstream sha256 0090098abdf09364adc9488f6c2cb502290b830f84d66384a53e34c8ec73c388). Used only to write bench/data/*/opencage.jsonl.
 #
 # generic mappings, specific territories get mapped to these
 #

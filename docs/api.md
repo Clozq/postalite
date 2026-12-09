@@ -75,6 +75,11 @@ postalite.dedupe(
 
 `text` with runs of whitespace collapsed to one space and the ends trimmed.
 
+```python
+postalite.normalize_whitespace("  10   Downing\tSt  ")
+# '10 Downing St'
+```
+
 ### `__version__`
 
 The package version, the same in every package.
@@ -138,9 +143,8 @@ that says to await `init()`.
   - `options.wasm` is the module: a URL, bytes or a compiled `WebAssembly.Module`.
   - A URL or bytes passed directly is taken as the model.
 - **`isReady() -> boolean`** says whether `init()` has finished.
-- **Node:** where `fetch` cannot read local files, pass bytes:
-  `init({ model: readFileSync(require.resolve("postalite/wasm/parser.bin.gz")), wasm:
-  readFileSync(require.resolve("postalite/wasm/postalite_wasm_bg.wasm")) })`.
+- **Node:** `init()` with no arguments reads the module and model from the files beside it.
+  In Node, the `postalite` package itself (above) is faster and needs no `init()`.
 - **Cloudflare Workers:** these can't compile WebAssembly from bytes. Import the module and pass
   it in: `import wasm from "postalite/wasm/postalite_wasm_bg.wasm"`.
 

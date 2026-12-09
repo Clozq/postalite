@@ -3,6 +3,12 @@ committed result files, so every number on the page traces to one of them."""
 
 from __future__ import annotations
 
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
 from bench.report import PAGE, ROOT, newest, render
 
 
@@ -38,6 +44,28 @@ def test_compare_needs_identical_accuracy_and_speed_within_the_tolerance() -> No
     wrong = copy.deepcopy(committed)
     wrong["tools"]["postalite"]["sets"][name]["exact_match"] -= 0.01
     assert compare(committed, wrong) == [f"{name}: exact_match differs"]
+
+
+def test_compare_checks_a_newer_rerun_against_the_result_the_page_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import bench.report as report
+
+    committed = report.committed_result()
+    assert committed == newest("*.json", exclude="-match-")
+    rerun = report.load(committed)
+    name = next(iter(rerun["tools"]["postalite"]["sets"]))
+    rerun["tools"]["postalite"]["sets"][name]["exact_match"] -= 0.01
+    results = tmp_path / "results"
+    results.mkdir()
+    shutil.copy(committed, results / committed.name)
+    mine = results / "2099-12-31-my-machine.json"  # sorts after every committed result
+    mine.write_text(json.dumps(rerun), encoding="utf-8")
+    monkeypatch.setattr(report, "RESULTS", results)
+    assert report.newest("*.json", exclude="-match-") == mine
+    assert report.main(["--compare", str(mine)]) == 1
+    assert f"does not reproduce {report.rel(committed)}" in capsys.readouterr().out
+    assert report.main(["--compare", str(committed)]) == 2
 
 
 def test_page_says_the_opencage_sets_are_not_independent() -> None:

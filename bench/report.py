@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
 from collections.abc import Sequence
+from functools import cache
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -57,6 +59,15 @@ SIZE_TARGET_MB = 50.0
 P50_TARGET_MS = 1.0
 
 
+def committed_result() -> Path:
+    """The result file the committed BENCHMARK.md was generated from (the newest if no page)."""
+    if PAGE.exists():
+        found = re.search(r"\]\((bench/results/[^)]+\.json)\)", PAGE.read_text(encoding="utf-8"))
+        if found:
+            return ROOT / found.group(1)
+    return newest("*.json", exclude="-match-")
+
+
 def newest(pattern: str, exclude: str | None = None) -> Path:
     paths = sorted(p for p in RESULTS.glob(pattern) if not (exclude and exclude in p.name))
     if not paths:
@@ -70,7 +81,8 @@ def load(path: Path) -> dict[str, Any]:
 
 
 def rel(path: Path) -> str:
-    return path.resolve().relative_to(ROOT).as_posix()
+    resolved = path.resolve()
+    return resolved.relative_to(ROOT).as_posix() if resolved.is_relative_to(ROOT) else str(path)
 
 
 def link(path: Path) -> str:
@@ -339,7 +351,7 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         "typo, a missing city or postcode.",
         "- **OpenCage-layout**: written by OpenCage's address-formatting templates, the "
         "formatter libpostal's training data was rendered with, instead of postalite's own. "
-        "Units are not written and some templates leave out the state. **This is not an "
+        "No template writes the unit, so it is left out. **This is not an "
         "independent test**: for these ten countries OpenCage's layouts mostly match postalite's, "
         f"and {overlap_share(None):.1%} of these records have exactly the same words in the same "
         "order as their clean record (unit aside); the table below gives each country.",
@@ -350,9 +362,13 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         "| Country | OpenCage-layout records | Same words as the clean record |",
         "|---|---|---|",
         *[
-            f"| {NAMES[cc]} | {opencage_count(cc):,} | {overlap_share(cc):.1%} |"
+            f"| {NAMES[cc]} | {opencage_count(cc):,} | {_overlap(cc)[0]:,} "
+            f"({share_text(overlap_share(cc))}) |"
             for cc in COUNTRIES
         ],
+        "",
+        "Source: the committed sets in [bench/data/](bench/data/), compared word for word by "
+        "`bench/report.py`.",
         "",
         "Each cell below is F1, then exact match (every label of the address right) in brackets.",
         "",
@@ -406,16 +422,17 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         "```sh",
         "bench/setup_remote.sh         # builds libpostal and a venv with the other tools (once)",
         "make bench BENCH_ARGS='--label my-machine'",
-        "python -m bench.match_report --label my-machine",
-        "python -m bench.report        # this page, from the newest result files",
         "python -m bench.report --compare bench/results/<your result>.json",
+        "python -m bench.match_report --label my-machine",
+        "python -m bench.report        # rewrites this page from the newest result files",
         "```",
         "",
         "Accuracy reproduces exactly: postalite and the eval sets are deterministic, and a test "
         "reruns postalite on every committed set and compares its scores with the result file. "
         f"Speed reproduces when every set's p50 is within a factor of {SPEED_TOLERANCE:g} of the "
         "committed one on a comparable machine (a recent laptop or desktop CPU, one thread); "
-        "`--compare` checks both against a result of your own. Memory is reported, not compared.",
+        "`--compare` checks a result of your own against the one this page names, so run it before "
+        "rewriting the page. Memory is reported, not compared.",
         "",
     ]
     return "\n".join(lines)
@@ -440,6 +457,7 @@ def _without(words: list[str], part: list[str]) -> list[str]:
     return words
 
 
+@cache
 def _overlap(cc: str) -> tuple[int, int]:
     """(OpenCage-layout records with the same words as their clean record, all of them)."""
     clean = {r.id: r for r in load_records(DATA / cc / "eval.jsonl")}
@@ -454,6 +472,12 @@ def _overlap(cc: str) -> tuple[int, int]:
 
 def opencage_count(cc: str) -> int:
     return _overlap(cc)[1]
+
+
+def share_text(share: float) -> str:
+    """A share as a percentage that never rounds a miss up to 100.0%."""
+    tenths = int(share * 1000)
+    return f"{tenths / 10:.1f}%"
 
 
 def overlap_share(cc: str | None) -> float:
@@ -559,16 +583,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--result", type=Path, default=None)
     ap.add_argument("--match", type=Path, default=None)
-    ap.add_argument("--compare", type=Path, help="check a rerun's result file against --result")
+    ap.add_argument(
+        "--compare",
+        type=Path,
+        help="check a rerun's result file against --result (default: the one BENCHMARK.md names)",
+    )
     args = ap.parse_args(argv)
-    rpath = args.result or newest("*.json", exclude="-match-")
-    mpath = args.match or newest("*-match-*.json")
     if args.compare:
+        rpath = args.result or committed_result()
+        if rpath.resolve() == args.compare.resolve():
+            print(f"{rel(rpath)} is the committed result; compare a rerun's file with it")
+            return 2
         problems = compare(load(rpath), load(args.compare))
         for problem in problems:
             print(problem)
         print("reproduces" if not problems else f"does not reproduce {rel(rpath)}")
         return 1 if problems else 0
+    rpath = args.result or newest("*.json", exclude="-match-")
+    mpath = args.match or newest("*-match-*.json")
     for path, text in render(rpath, mpath).items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")

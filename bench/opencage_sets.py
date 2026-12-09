@@ -50,7 +50,7 @@ def opencage_record(record: Record) -> Record | None:
 
 
 def build(country_dir: Path, limit: int = PER_COUNTRY) -> tuple[list[Record], int]:
-    """Independent records for one country folder, and how many eval records were skipped."""
+    """OpenCage-layout records for one country folder, and how many eval records were skipped."""
     out: list[Record] = []
     skipped = 0
     for record in sorted(load(country_dir / "eval.jsonl"), key=_order):

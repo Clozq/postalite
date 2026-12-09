@@ -27,22 +27,24 @@ Per-component F1 (micro average over house_number, road, unit, city, state, post
 
 - **clean**: written in each country's usual layout by postalite's own formatter, the one its training data comes from. This favours postalite.
 - **messy**: 200 typed variants per country: lower case, no commas, abbreviations, a typo, a missing city or postcode.
-- **OpenCage-layout**: written by OpenCage's address-formatting templates, the formatter libpostal's training data was rendered with, instead of postalite's own. Units are not written and some templates leave out the state. **This is not an independent test**: for these ten countries OpenCage's layouts mostly match postalite's, and 99.5% of these records have exactly the same words in the same order as their clean record (unit aside); the table below gives each country.
+- **OpenCage-layout**: written by OpenCage's address-formatting templates, the formatter libpostal's training data was rendered with, instead of postalite's own. No template writes the unit, so it is left out. **This is not an independent test**: for these ten countries OpenCage's layouts mostly match postalite's, and 99.5% of these records have exactly the same words in the same order as their clean record (unit aside); the table below gives each country.
 
 No set here is text typed by people, so none of them measures how postalite does on real user input; that needs a human-written set, which postalite does not have yet.
 
 | Country | OpenCage-layout records | Same words as the clean record |
 |---|---|---|
-| United States | 2,000 | 99.6% |
-| Great Britain | 2,000 | 100.0% |
-| Canada (Québec) | 2,000 | 100.0% |
-| Australia | 2,000 | 100.0% |
-| India | 900 | 92.2% |
-| Germany | 2,000 | 100.0% |
-| France | 2,000 | 99.4% |
-| Spain | 2,000 | 100.0% |
-| Italy | 2,000 | 100.0% |
-| Brazil | 2,000 | 100.0% |
+| United States | 2,000 | 1,992 (99.6%) |
+| Great Britain | 2,000 | 1,999 (99.9%) |
+| Canada (Québec) | 2,000 | 2,000 (100.0%) |
+| Australia | 2,000 | 2,000 (100.0%) |
+| India | 900 | 830 (92.2%) |
+| Germany | 2,000 | 2,000 (100.0%) |
+| France | 2,000 | 1,987 (99.3%) |
+| Spain | 2,000 | 2,000 (100.0%) |
+| Italy | 2,000 | 2,000 (100.0%) |
+| Brazil | 2,000 | 2,000 (100.0%) |
+
+Source: the committed sets in [bench/data/](bench/data/), compared word for word by `bench/report.py`.
 
 Each cell below is F1, then exact match (every label of the address right) in brackets.
 
@@ -173,9 +175,9 @@ The pairs share the clean sets' layouts and their typos are swapped letters, so 
 ```sh
 bench/setup_remote.sh         # builds libpostal and a venv with the other tools (once)
 make bench BENCH_ARGS='--label my-machine'
-python -m bench.match_report --label my-machine
-python -m bench.report        # this page, from the newest result files
 python -m bench.report --compare bench/results/<your result>.json
+python -m bench.match_report --label my-machine
+python -m bench.report        # rewrites this page from the newest result files
 ```
 
-Accuracy reproduces exactly: postalite and the eval sets are deterministic, and a test reruns postalite on every committed set and compares its scores with the result file. Speed reproduces when every set's p50 is within a factor of 2 of the committed one on a comparable machine (a recent laptop or desktop CPU, one thread); `--compare` checks both against a result of your own. Memory is reported, not compared.
+Accuracy reproduces exactly: postalite and the eval sets are deterministic, and a test reruns postalite on every committed set and compares its scores with the result file. Speed reproduces when every set's p50 is within a factor of 2 of the committed one on a comparable machine (a recent laptop or desktop CPU, one thread); `--compare` checks a result of your own against the one this page names, so run it before rewriting the page. Memory is reported, not compared.
