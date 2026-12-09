@@ -74,6 +74,9 @@ def test_address_key_ignores_source_spelling() -> None:
     assert address_key(a) != address_key({**a, "unit": "Apt 4"})
     assert address_key({**a, "unit": "Apt 4"}) == address_key({**b, "unit": "#4"})
     assert address_key({**a, "unit": "Unit 4"}) == address_key({**b, "unit": "4"})
+    assert address_key({**a, "postcode": "78701-1234"}) == address_key(b)
+    gb = {"house_number": "3", "road": "High St", "postcode": "CB7 4AA"}
+    assert address_key(gb) == address_key({**gb, "postcode": "cb74aa"})
 
 
 def test_training_rule_drops_held_out_addresses(tmp_path: Path) -> None:

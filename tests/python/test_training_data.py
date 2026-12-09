@@ -229,3 +229,21 @@ def test_us_query_takes_only_train_rows() -> None:
     sql = query(["a.parquet"], 10)
     assert "not ((('0x' || substr(md5('overture:' || id)" in sql
     assert "<= 10" in sql
+
+
+def test_missing_labels_are_per_country() -> None:
+    """A country losing a label it should have is reported even if another country has it."""
+    full = {label: 1 for label in TRAIN_LABELS}
+    report = {"labels": {"US": full, "GB": {**full, "unit": 0}}}
+    assert missing_labels(report) == ["GB:unit"]
+
+
+def test_unit_rewrite_keeps_multiword_units() -> None:
+    from training.noise import unit_format
+
+    addr = Address("US", {"unit": "Ste 100 Rear"})
+    assert not unit_format(addr, random.Random(0))
+    addr = Address("US", {"unit": "Apt"})
+    assert not unit_format(addr, random.Random(0))
+    addr = Address("US", {"unit": "#12"})
+    assert unit_format(addr, random.Random(0)) and addr.comps["unit"].endswith("12")

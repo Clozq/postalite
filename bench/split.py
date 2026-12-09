@@ -52,7 +52,10 @@ def address_key(components: Mapping[str, str]) -> str:
         kept = words.split()
         if label == "unit":  # "Apt 5", "Unit 5" and "#5" are the same flat
             kept = [w for w in kept if w not in _UNIT_DESIGNATORS]
-        parts.append(" ".join(kept))
+            parts.append(" ".join(kept))
+            continue
+        code = "".join(kept)  # "CB7 4AA" = "CB74AA"; a ZIP+4 is the same address as its ZIP
+        parts.append(code[:5] if len(code) == 9 and code.isdigit() else code)
     return "|".join(parts)
 
 

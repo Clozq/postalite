@@ -13,6 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from bench.build.messy import US_STATES
+from bench.render import UNIT_WORDS
 from training.layout import LAYOUTS, Address
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -153,9 +154,11 @@ def typo(a: Address, rng: random.Random) -> bool:
 def unit_format(a: Address, rng: random.Random) -> bool:
     unit = a.comps.get("unit", "")
     words = unit.replace("#", "# ").split()
-    if not words:
+    if words and (words[0] == "#" or words[0].lower().rstrip(".") in UNIT_WORDS):
+        words = words[1:]
+    if len(words) != 1:  # only "<designator> <value>" or a bare value is rewritten
         return False
-    value = words[-1]
+    value = words[0]
     forms = [f.format(value) for f in UNIT_FORMS[a.country]]
     forms = [f for f in forms if f != unit]
     a.comps["unit"] = rng.choice(forms)

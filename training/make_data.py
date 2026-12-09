@@ -49,9 +49,11 @@ def main(argv: list[str] | None = None) -> int:
         from training import fetch_gb
 
         pbf = args.pbf or fetch_gb.download(args.cache / "raw" / "great-britain-latest.osm.pbf")
-        fetch_gb.fetch(args.cache, pbf, args.gb_count, held_out)
-        if args.pbf is None:
-            pbf.unlink()
+        try:
+            fetch_gb.fetch(args.cache, pbf, args.gb_count, held_out)
+        finally:
+            if args.pbf is None:  # a download of ours is deleted, whatever happened
+                pbf.unlink()
 
     entry = build(args.cache, args.seed, held_out)
     report = {

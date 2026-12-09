@@ -27,10 +27,22 @@ def coverage(path: Path) -> dict[str, Any]:
     }
 
 
+#: Labels each country's examples must use (GB addresses carry no state; US data has no
+#: building names or suburbs, and PO boxes are a US form).
+EXPECTED: dict[str, tuple[str, ...]] = {
+    "US": ("house_number", "road", "unit", "po_box", "city", "state", "postcode", "country"),
+    "GB": ("house", "house_number", "road", "unit", "suburb", "city", "postcode", "country"),
+}
+
+
 def missing_labels(report: dict[str, Any]) -> list[str]:
-    """Labels no example uses, for every country together."""
-    used = {label for counts in report["labels"].values() for label, n in counts.items() if n}
-    return [label for label in TRAIN_LABELS if label not in used]
+    """``country:label`` for every expected label a built country has no examples of."""
+    missing = []
+    for country, counts in report["labels"].items():
+        for label in EXPECTED.get(country, TRAIN_LABELS):
+            if not counts.get(label):
+                missing.append(f"{country}:{label}")
+    return missing
 
 
 def spot_check(path: Path, n: int = 200, seed: int = 0) -> dict[str, Any]:
