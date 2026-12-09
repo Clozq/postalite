@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/postalite-core", "bindings/python"]
+members = ["crates/postalite-core", "bindings/python", "training/trainer"]
 
 [workspace.package]
 version = "0.0.1"

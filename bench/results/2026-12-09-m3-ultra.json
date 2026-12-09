@@ -1,0 +1,926 @@
+{
+  "date": "2026-12-09T14:58:15Z",
+  "label": "m3-ultra",
+  "seed": 20261208,
+  "limit": null,
+  "labels_scored": [
+    "house_number",
+    "road",
+    "unit",
+    "city",
+    "state",
+    "postcode"
+  ],
+  "machine": {
+    "os": "Darwin 25.5.0",
+    "arch": "arm64",
+    "cpu": "Apple M3 Ultra",
+    "cpu_count": 28,
+    "ram_bytes": 103079215104,
+    "python": "3.12.12"
+  },
+  "sets": [
+    {
+      "name": "gb/eval",
+      "sha256": "14cfa99f014c4c44c6bb3376ca53045258ba178cbfca9e5316121f043f36ad95",
+      "records": 5000
+    },
+    {
+      "name": "gb/messy",
+      "sha256": "552dd5b924035e3b4dd7c4ddd36be3bb501b02fe0d2845e06a11211bf8ab0ae2",
+      "records": 200
+    },
+    {
+      "name": "us/eval",
+      "sha256": "31b420fe301d70d7c73bb80ee1c3681ac637477ca63024b6aaf8aecb2d9b93d2",
+      "records": 10000
+    },
+    {
+      "name": "us/messy",
+      "sha256": "f9a468ebb3fcf3b687a7b9b65441c95543cfe715099d3dd461511acd6a9e5e6f",
+      "records": 200
+    }
+  ],
+  "tools": {
+    "postalite": {
+      "status": "ok",
+      "version": "postalite 0.0.1",
+      "install_bytes": 11414798,
+      "peak_rss_bytes": 62947328,
+      "sets": {
+        "gb/eval": {
+          "records": 5000,
+          "errors": 0,
+          "exact_match": 0.9988,
+          "micro": {
+            "precision": 0.9997,
+            "recall": 0.9996,
+            "f1": 0.9997
+          },
+          "labels": {
+            "house_number": {
+              "precision": 0.9994,
+              "recall": 0.9992,
+              "f1": 0.9993,
+              "tp": 4996,
+              "fp": 3,
+              "fn": 4
+            },
+            "road": {
+              "precision": 0.9996,
+              "recall": 0.9996,
+              "f1": 0.9996,
+              "tp": 4998,
+              "fp": 2,
+              "fn": 2
+            },
+            "unit": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 5,
+              "fp": 0,
+              "fn": 0
+            },
+            "city": {
+              "precision": 0.9998,
+              "recall": 0.9996,
+              "f1": 0.9997,
+              "tp": 4998,
+              "fp": 1,
+              "fn": 2
+            },
+            "postcode": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 5000,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "latency_ms": {
+            "p50": 0.0061,
+            "p95": 0.0081
+          }
+        },
+        "gb/messy": {
+          "records": 200,
+          "errors": 0,
+          "exact_match": 0.995,
+          "micro": {
+            "precision": 0.9972,
+            "recall": 0.9986,
+            "f1": 0.9979
+          },
+          "labels": {
+            "house_number": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 200,
+              "fp": 0,
+              "fn": 0
+            },
+            "road": {
+              "precision": 0.995,
+              "recall": 0.995,
+              "f1": 0.995,
+              "tp": 199,
+              "fp": 1,
+              "fn": 1
+            },
+            "city": {
+              "precision": 0.9941,
+              "recall": 1.0,
+              "f1": 0.9971,
+              "tp": 169,
+              "fp": 1,
+              "fn": 0
+            },
+            "postcode": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 155,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "latency_ms": {
+            "p50": 0.0057,
+            "p95": 0.0077
+          }
+        },
+        "us/eval": {
+          "records": 10000,
+          "errors": 0,
+          "exact_match": 0.999,
+          "micro": {
+            "precision": 0.9996,
+            "recall": 0.9996,
+            "f1": 0.9996
+          },
+          "labels": {
+            "house_number": {
+              "precision": 0.9991,
+              "recall": 0.9991,
+              "f1": 0.9991,
+              "tp": 9991,
+              "fp": 9,
+              "fn": 9
+            },
+            "road": {
+              "precision": 0.999,
+              "recall": 0.999,
+              "f1": 0.999,
+              "tp": 9990,
+              "fp": 10,
+              "fn": 10
+            },
+            "unit": {
+              "precision": 0.9993,
+              "recall": 0.9993,
+              "f1": 0.9993,
+              "tp": 1444,
+              "fp": 1,
+              "fn": 1
+            },
+            "city": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10000,
+              "fp": 0,
+              "fn": 0
+            },
+            "state": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10000,
+              "fp": 0,
+              "fn": 0
+            },
+            "postcode": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10000,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "latency_ms": {
+            "p50": 0.0076,
+            "p95": 0.0102
+          }
+        },
+        "us/messy": {
+          "records": 200,
+          "errors": 0,
+          "exact_match": 1.0,
+          "micro": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "labels": {
+            "house_number": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 200,
+              "fp": 0,
+              "fn": 0
+            },
+            "road": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 200,
+              "fp": 0,
+              "fn": 0
+            },
+            "unit": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 26,
+              "fp": 0,
+              "fn": 0
+            },
+            "city": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 164,
+              "fp": 0,
+              "fn": 0
+            },
+            "state": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 200,
+              "fp": 0,
+              "fn": 0
+            },
+            "postcode": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 175,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "latency_ms": {
+            "p50": 0.0073,
+            "p95": 0.0099
+          }
+        }
+      }
+    },
+    "libpostal": {
+      "status": "ok",
+      "version": "postal 1.1.11 (libpostal 1.1, commit 25099c5)",
+      "install_bytes": 2003525659,
+      "peak_rss_bytes": 2648801280,
+      "sets": {
+        "gb/eval": {
+          "records": 5000,
+          "errors": 0,
+          "exact_match": 0.9632,
+          "micro": {
+            "precision": 0.9964,
+            "recall": 0.9873,
+            "f1": 0.9918
+          },
+          "labels": {
+            "house_number": {
+              "precision": 0.9982,
+              "recall": 0.9926,
+              "f1": 0.9954,
+              "tp": 4963,
+              "fp": 9,
+              "fn": 37
+            },
+            "road": {
+              "precision": 0.9914,
+              "recall": 0.987,
+              "f1": 0.9892,
+              "tp": 4935,
+              "fp": 43,
+              "fn": 65
+            },
+            "unit": {
+              "precision": 0.8333,
+              "recall": 1.0,
+              "f1": 0.9091,
+              "tp": 5,
+              "fp": 1,
+              "fn": 0
+            },
+            "city": {
+              "precision": 0.998,
+              "recall": 0.986,
+              "f1": 0.992,
+              "tp": 4930,
+              "fp": 10,
+              "fn": 70
+            },
+            "state": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "fp": 2,
+              "fn": 0
+            },
+            "postcode": {
+              "precision": 0.9986,
+              "recall": 0.9834,
+              "f1": 0.9909,
+              "tp": 4917,
+              "fp": 7,
+              "fn": 83
+            }
+          },
+          "latency_ms": {
+            "p50": 0.0294,
+            "p95": 0.0451
+          }
+        },
+        "gb/messy": {
+          "records": 200,
+          "errors": 0,
+          "exact_match": 0.915,
+          "micro": {
+            "precision": 0.9844,
+            "recall": 0.9599,
+            "f1": 0.972
+          },
+          "labels": {
+            "house_number": {
+              "precision": 0.995,
+              "recall": 0.99,
+              "f1": 0.9925,
+              "tp": 198,
+              "fp": 1,
+              "fn": 2
+            },
+            "road": {
+              "precision": 0.9541,
+              "recall": 0.935,
+              "f1": 0.9444,
+              "tp": 187,
+              "fp": 9,
+              "fn": 13
+            },
+            "city": {
+              "precision": 1.0,
+              "recall": 0.9822,
+              "f1": 0.991,
+              "tp": 166,
+              "fp": 0,
+              "fn": 3
+            },
+            "postcode": {
+              "precision": 0.9931,
+              "recall": 0.929,
+              "f1": 0.96,
+              "tp": 144,
+              "fp": 1,
+              "fn": 11
+            }
+          },
+          "latency_ms": {
+            "p50": 0.0322,
+            "p95": 0.0452
+          }
+        },
+        "us/eval": {
+          "records": 10000,
+          "errors": 0,
+          "exact_match": 0.9677,
+          "micro": {
+            "precision": 0.9913,
+            "recall": 0.9885,
+            "f1": 0.9899
+          },
+          "labels": {
+            "house_number": {
+              "precision": 0.9959,
+              "recall": 0.9945,
+              "f1": 0.9952,
+              "tp": 9945,
+              "fp": 41,
+              "fn": 55
+            },
+            "road": {
+              "precision": 0.9773,
+              "recall": 0.9769,
+              "f1": 0.9771,
+              "tp": 9769,
+              "fp": 227,
+              "fn": 231
+            },
+            "unit": {
+              "precision": 0.9956,
+              "recall": 0.9356,
+              "f1": 0.9647,
+              "tp": 1352,
+              "fp": 6,
+              "fn": 93
+            },
+            "city": {
+              "precision": 0.9833,
+              "recall": 0.9803,
+              "f1": 0.9818,
+              "tp": 9803,
+              "fp": 166,
+              "fn": 197
+            },
+            "state": {
+              "precision": 0.9995,
+              "recall": 0.9989,
+              "f1": 0.9992,
+              "tp": 9989,
+              "fp": 5,
+              "fn": 11
+            },
+            "postcode": {
+              "precision": 0.9998,
+              "recall": 0.9997,
+              "f1": 0.9997,
+              "tp": 9997,
+              "fp": 2,
+              "fn": 3
+            }
+          },
+          "latency_ms": {
+            "p50": 0.0392,
+            "p95": 0.0558
+          }
+        },
+        "us/messy": {
+          "records": 200,
+          "errors": 0,
+          "exact_match": 0.85,
+          "micro": {
+            "precision": 0.9553,
+            "recall": 0.9534,
+            "f1": 0.9544
+          },
+          "labels": {
+            "house_number": {
+              "precision": 0.9899,
+              "recall": 0.985,
+              "f1": 0.9875,
+              "tp": 197,
+              "fp": 2,
+              "fn": 3
+            },
+            "road": {
+              "precision": 0.8744,
+              "recall": 0.87,
+              "f1": 0.8722,
+              "tp": 174,
+              "fp": 25,
+              "fn": 26
+            },
+            "unit": {
+              "precision": 1.0,
+              "recall": 0.8846,
+              "f1": 0.9388,
+              "tp": 23,
+              "fp": 0,
+              "fn": 3
+            },
+            "city": {
+              "precision": 0.9101,
+              "recall": 0.9878,
+              "f1": 0.9474,
+              "tp": 162,
+              "fp": 16,
+              "fn": 2
+            },
+            "state": {
+              "precision": 1.0,
+              "recall": 0.945,
+              "f1": 0.9717,
+              "tp": 189,
+              "fp": 0,
+              "fn": 11
+            },
+            "postcode": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 175,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "latency_ms": {
+            "p50": 0.0385,
+            "p95": 0.053
+          }
+        }
+      }
+    },
+    "usaddress": {
+      "status": "ok",
+      "version": "usaddress 0.5.16",
+      "install_bytes": 1764650,
+      "peak_rss_bytes": 41385984,
+      "sets": {
+        "us/eval": {
+          "records": 10000,
+          "errors": 0,
+          "exact_match": 0.9824,
+          "micro": {
+            "precision": 0.995,
+            "recall": 0.9943,
+            "f1": 0.9946
+          },
+          "labels": {
+            "house_number": {
+              "precision": 0.9944,
+              "recall": 0.9937,
+              "f1": 0.994,
+              "tp": 9937,
+              "fp": 56,
+              "fn": 63
+            },
+            "road": {
+              "precision": 0.9867,
+              "recall": 0.9864,
+              "f1": 0.9865,
+              "tp": 9864,
+              "fp": 133,
+              "fn": 136
+            },
+            "unit": {
+              "precision": 0.9718,
+              "recall": 0.955,
+              "f1": 0.9634,
+              "tp": 1380,
+              "fp": 40,
+              "fn": 65
+            },
+            "city": {
+              "precision": 0.9972,
+              "recall": 0.9969,
+              "f1": 0.997,
+              "tp": 9969,
+              "fp": 28,
+              "fn": 31
+            },
+            "state": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10000,
+              "fp": 0,
+              "fn": 0
+            },
+            "postcode": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10000,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "latency_ms": {
+            "p50": 0.049,
+            "p95": 0.0668
+          }
+        },
+        "us/messy": {
+          "records": 200,
+          "errors": 0,
+          "exact_match": 0.915,
+          "micro": {
+            "precision": 0.974,
+            "recall": 0.971,
+            "f1": 0.9725
+          },
+          "labels": {
+            "house_number": {
+              "precision": 0.9899,
+              "recall": 0.98,
+              "f1": 0.9849,
+              "tp": 196,
+              "fp": 2,
+              "fn": 4
+            },
+            "road": {
+              "precision": 0.9497,
+              "recall": 0.945,
+              "f1": 0.9474,
+              "tp": 189,
+              "fp": 10,
+              "fn": 11
+            },
+            "unit": {
+              "precision": 1.0,
+              "recall": 0.9615,
+              "f1": 0.9804,
+              "tp": 25,
+              "fp": 0,
+              "fn": 1
+            },
+            "city": {
+              "precision": 0.924,
+              "recall": 0.9634,
+              "f1": 0.9433,
+              "tp": 158,
+              "fp": 13,
+              "fn": 6
+            },
+            "state": {
+              "precision": 1.0,
+              "recall": 0.97,
+              "f1": 0.9848,
+              "tp": 194,
+              "fp": 0,
+              "fn": 6
+            },
+            "postcode": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 175,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "latency_ms": {
+            "p50": 0.0462,
+            "p95": 0.0619
+          }
+        }
+      }
+    },
+    "deepparse": {
+      "status": "ok",
+      "version": "deepparse 1.0.0 (bpemb, torch 2.15.0)",
+      "install_bytes": 1025662415,
+      "peak_rss_bytes": 816971776,
+      "sets": {
+        "gb/eval": {
+          "records": 5000,
+          "errors": 0,
+          "exact_match": 0.904,
+          "micro": {
+            "precision": 0.9472,
+            "recall": 0.9608,
+            "f1": 0.954
+          },
+          "labels": {
+            "house_number": {
+              "precision": 0.991,
+              "recall": 0.9908,
+              "f1": 0.9909,
+              "tp": 4954,
+              "fp": 45,
+              "fn": 46
+            },
+            "road": {
+              "precision": 0.943,
+              "recall": 0.943,
+              "f1": 0.943,
+              "tp": 4715,
+              "fp": 285,
+              "fn": 285
+            },
+            "unit": {
+              "precision": 0.3077,
+              "recall": 0.8,
+              "f1": 0.4444,
+              "tp": 4,
+              "fp": 9,
+              "fn": 1
+            },
+            "city": {
+              "precision": 0.9126,
+              "recall": 0.9126,
+              "f1": 0.9126,
+              "tp": 4563,
+              "fp": 437,
+              "fn": 437
+            },
+            "state": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "fp": 280,
+              "fn": 0
+            },
+            "postcode": {
+              "precision": 0.997,
+              "recall": 0.997,
+              "f1": 0.997,
+              "tp": 4985,
+              "fp": 15,
+              "fn": 15
+            }
+          },
+          "latency_ms": {
+            "p50": 3.5264,
+            "p95": 4.2656
+          }
+        },
+        "gb/messy": {
+          "records": 200,
+          "errors": 0,
+          "exact_match": 0.78,
+          "micro": {
+            "precision": 0.8807,
+            "recall": 0.9282,
+            "f1": 0.9038
+          },
+          "labels": {
+            "house_number": {
+              "precision": 0.995,
+              "recall": 0.995,
+              "f1": 0.995,
+              "tp": 199,
+              "fp": 1,
+              "fn": 1
+            },
+            "road": {
+              "precision": 0.815,
+              "recall": 0.815,
+              "f1": 0.815,
+              "tp": 163,
+              "fp": 37,
+              "fn": 37
+            },
+            "city": {
+              "precision": 0.798,
+              "recall": 0.9349,
+              "f1": 0.861,
+              "tp": 158,
+              "fp": 40,
+              "fn": 11
+            },
+            "state": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "tp": 0,
+              "fp": 10,
+              "fn": 0
+            },
+            "postcode": {
+              "precision": 0.9806,
+              "recall": 0.9806,
+              "f1": 0.9806,
+              "tp": 152,
+              "fp": 3,
+              "fn": 3
+            }
+          },
+          "latency_ms": {
+            "p50": 3.2095,
+            "p95": 4.0231
+          }
+        },
+        "us/eval": {
+          "records": 10000,
+          "errors": 0,
+          "exact_match": 0.7974,
+          "micro": {
+            "precision": 0.9231,
+            "recall": 0.9179,
+            "f1": 0.9205
+          },
+          "labels": {
+            "house_number": {
+              "precision": 0.9907,
+              "recall": 0.9902,
+              "f1": 0.9904,
+              "tp": 9902,
+              "fp": 93,
+              "fn": 98
+            },
+            "road": {
+              "precision": 0.8181,
+              "recall": 0.8181,
+              "f1": 0.8181,
+              "tp": 8181,
+              "fp": 1819,
+              "fn": 1819
+            },
+            "unit": {
+              "precision": 0.6223,
+              "recall": 0.5107,
+              "f1": 0.561,
+              "tp": 738,
+              "fp": 448,
+              "fn": 707
+            },
+            "city": {
+              "precision": 0.8445,
+              "recall": 0.8429,
+              "f1": 0.8437,
+              "tp": 8429,
+              "fp": 1552,
+              "fn": 1571
+            },
+            "state": {
+              "precision": 0.9976,
+              "recall": 0.9971,
+              "f1": 0.9973,
+              "tp": 9971,
+              "fp": 24,
+              "fn": 29
+            },
+            "postcode": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10000,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "latency_ms": {
+            "p50": 3.4812,
+            "p95": 4.6492
+          }
+        },
+        "us/messy": {
+          "records": 200,
+          "errors": 0,
+          "exact_match": 0.725,
+          "micro": {
+            "precision": 0.8884,
+            "recall": 0.9078,
+            "f1": 0.898
+          },
+          "labels": {
+            "house_number": {
+              "precision": 0.99,
+              "recall": 0.99,
+              "f1": 0.99,
+              "tp": 198,
+              "fp": 2,
+              "fn": 2
+            },
+            "road": {
+              "precision": 0.755,
+              "recall": 0.755,
+              "f1": 0.755,
+              "tp": 151,
+              "fp": 49,
+              "fn": 49
+            },
+            "unit": {
+              "precision": 0.6087,
+              "recall": 0.5385,
+              "f1": 0.5714,
+              "tp": 14,
+              "fp": 9,
+              "fn": 12
+            },
+            "city": {
+              "precision": 0.7487,
+              "recall": 0.8537,
+              "f1": 0.7977,
+              "tp": 140,
+              "fp": 47,
+              "fn": 24
+            },
+            "state": {
+              "precision": 0.99,
+              "recall": 0.99,
+              "f1": 0.99,
+              "tp": 198,
+              "fp": 2,
+              "fn": 2
+            },
+            "postcode": {
+              "precision": 0.9943,
+              "recall": 1.0,
+              "f1": 0.9972,
+              "tp": 175,
+              "fp": 1,
+              "fn": 0
+            }
+          },
+          "latency_ms": {
+            "p50": 2.934,
+            "p95": 3.709
+          }
+        }
+      }
+    }
+  }
+}

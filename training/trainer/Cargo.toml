@@ -1,0 +1,17 @@
+[package]
+name = "postalite-train"
+description = "Trains postalite's parser model from training/ examples. Never published."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+postalite-core = { path = "../../crates/postalite-core", default-features = false, features = ["train"] }
+flate2 = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

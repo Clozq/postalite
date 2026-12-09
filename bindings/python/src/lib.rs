@@ -19,10 +19,24 @@ fn expand_address(text: &str, languages: Option<Vec<String>>) -> Vec<String> {
     postalite_core::expand_address(text, &options)
 }
 
+/// Labelled components of an address, best guess, in input order (libpostal's `parse_address`
+/// shape): `[(value, label)]`. The language and country hints are accepted and unused in v1.
+#[pyfunction]
+#[pyo3(signature = (address, language=None, country=None))]
+fn parse_address(
+    address: &str,
+    language: Option<String>,
+    country: Option<String>,
+) -> Vec<(String, String)> {
+    let options = postalite_core::ParseOptions { language, country };
+    postalite_core::parse_address(address, &options)
+}
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", postalite_core::VERSION)?;
     m.add_function(wrap_pyfunction!(normalize_whitespace, m)?)?;
     m.add_function(wrap_pyfunction!(expand_address, m)?)?;
+    m.add_function(wrap_pyfunction!(parse_address, m)?)?;
     Ok(())
 }

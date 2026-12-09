@@ -1,5 +1,5 @@
 # One command checks every layer: `make check`. Run from the repo root.
-.PHONY: check rust python bench train-data
+.PHONY: check rust python bench train-data train-parser
 
 check: rust python
 
@@ -25,3 +25,7 @@ bench:
 # Training data (training/README.md). Heavy: run on the heavy-work machine with the bench venv.
 train-data:
 	$(PYTHON) -m training.make_data $(TRAIN_ARGS)
+
+# Parser model from the training data, bundled into the core (training/train_parser.py).
+train-parser:
+	$(PYTHON) -m training.train_parser $(TRAIN_ARGS)

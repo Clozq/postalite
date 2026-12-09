@@ -9,8 +9,12 @@
 pub mod clean;
 pub mod dictionary;
 mod expand;
+pub mod parser;
 
 pub use expand::{expand_address, ExpandOptions};
+#[cfg(feature = "bundled-model")]
+pub use parser::parse_address;
+pub use parser::ParseOptions;
 
 /// The library version, shared by every binding.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

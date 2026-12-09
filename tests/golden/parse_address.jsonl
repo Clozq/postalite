@@ -1,0 +1,32 @@
+{"fn": "parse_address", "input": "123 Main St, Springfield, IL 62704", "expected": [["123", "house_number"], ["main st", "road"], ["springfield", "city"], ["il", "state"], ["62704", "postcode"]]}
+{"fn": "parse_address", "input": "1600 Pennsylvania Ave NW, Washington, DC 20500", "expected": [["1600", "house_number"], ["pennsylvania ave nw", "road"], ["washington", "city"], ["dc", "state"], ["20500", "postcode"]]}
+{"fn": "parse_address", "input": "350 5th Ave, New York, NY 10118", "expected": [["350", "house_number"], ["5th ave", "road"], ["new york", "city"], ["ny", "state"], ["10118", "postcode"]]}
+{"fn": "parse_address", "input": "1 Infinite Loop, Cupertino, CA 95014-2083", "expected": [["1", "house_number"], ["infinite loop", "road"], ["cupertino", "city"], ["ca", "state"], ["95014-2083", "postcode"]]}
+{"fn": "parse_address", "input": "500 N Michigan Ave Apt 4B, Chicago, IL 60611", "expected": [["500", "house_number"], ["n michigan ave", "road"], ["apt 4b", "unit"], ["chicago", "city"], ["il", "state"], ["60611", "postcode"]]}
+{"fn": "parse_address", "input": "apt 4b 500 n michigan ave chicago il 60611 usa", "expected": [["apt 4b", "unit"], ["500", "house_number"], ["n michigan ave", "road"], ["chicago", "city"], ["il", "state"], ["60611", "postcode"], ["usa", "country"]]}
+{"fn": "parse_address", "input": "PO Box 1234, Austin, TX 78701", "expected": [["po box 1234", "po_box"], ["austin", "city"], ["tx", "state"], ["78701", "postcode"]]}
+{"fn": "parse_address", "input": "P.O. Box 77, Boise ID 83701", "expected": [["p.o. box 77", "po_box"], ["boise", "city"], ["id", "state"], ["83701", "postcode"]]}
+{"fn": "parse_address", "input": "4321 West Lake Dr #210, Orlando, FL 32801", "expected": [["4321", "house_number"], ["west lake dr", "road"], ["#210", "unit"], ["orlando", "city"], ["fl", "state"], ["32801", "postcode"]]}
+{"fn": "parse_address", "input": "77 Massachusetts Avenue, Cambridge, Massachusetts 02139", "expected": [["77", "house_number"], ["massachusetts avenue", "road"], ["cambridge", "city"], ["massachusetts", "state"], ["02139", "postcode"]]}
+{"fn": "parse_address", "input": "12 Elm Road Unit 5 Dallas TX 75201", "expected": [["12", "house_number"], ["elm road", "road"], ["unit 5", "unit"], ["dallas", "city"], ["tx", "state"], ["75201", "postcode"]]}
+{"fn": "parse_address", "input": "9 OAK STREET, PORTLAND, OR 97201", "expected": [["9", "house_number"], ["oak street", "road"], ["portland", "city"], ["or", "state"], ["97201", "postcode"]]}
+{"fn": "parse_address", "input": "800 Sunset Blvd Ste 300, Los Angeles, CA 90028, United States", "expected": [["800", "house_number"], ["sunset blvd", "road"], ["ste 300", "unit"], ["los angeles", "city"], ["ca", "state"], ["90028", "postcode"], ["united states", "country"]]}
+{"fn": "parse_address", "input": "221 Baker St, Seattle WA 98101", "expected": [["221", "house_number"], ["baker st", "road"], ["seattle", "city"], ["wa", "state"], ["98101", "postcode"]]}
+{"fn": "parse_address", "input": "Suite 100, 55 Water Street, Brooklyn, NY 11201", "expected": [["suite 100", "unit"], ["55", "house_number"], ["water street", "road"], ["brooklyn", "city"], ["ny", "state"], ["11201", "postcode"]]}
+{"fn": "parse_address", "input": "10 Downing Street, London, SW1A 2AA", "expected": [["10", "house_number"], ["downing street", "road"], ["london", "city"], ["sw1a 2aa", "postcode"]]}
+{"fn": "parse_address", "input": "Flat 3, 12 High Street, Cambridge, CB2 1TN", "expected": [["flat 3", "unit"], ["12", "house_number"], ["high street", "road"], ["cambridge", "city"], ["cb2 1tn", "postcode"]]}
+{"fn": "parse_address", "input": "Rose Cottage, Mill Lane, Ely, CB7 4AA", "expected": [["rose cottage", "house"], ["mill lane", "road"], ["ely", "city"], ["cb7 4aa", "postcode"]]}
+{"fn": "parse_address", "input": "221B Baker Street, London NW1 6XE", "expected": [["221b", "house_number"], ["baker street", "road"], ["london", "city"], ["nw1 6xe", "postcode"]]}
+{"fn": "parse_address", "input": "45 Queen's Road, Brighton BN1 3XE, UK", "expected": [["45", "house_number"], ["queen's road", "road"], ["brighton", "city"], ["bn1 3xe", "postcode"], ["uk", "country"]]}
+{"fn": "parse_address", "input": "Flat 12 Kings Court 14 Princes Street Edinburgh EH2 2AN", "expected": [["flat 12", "unit"], ["kings court", "house"], ["14", "house_number"], ["princes street", "road"], ["edinburgh", "city"], ["eh2 2an", "postcode"]]}
+{"fn": "parse_address", "input": "3 Church Lane, Headington, Oxford, OX3 9ED", "expected": [["3", "house_number"], ["church lane", "road"], ["headington", "suburb"], ["oxford", "city"], ["ox3 9ed", "postcode"]]}
+{"fn": "parse_address", "input": "1 Royal Mile, Edinburgh, EH1 1RE, United Kingdom", "expected": [["1", "house_number"], ["royal mile", "road"], ["edinburgh", "city"], ["eh1 1re", "postcode"], ["united kingdom", "country"]]}
+{"fn": "parse_address", "input": "the old rectory, station road, little snoring, NR21 0AA", "expected": [["the old rectory", "house"], ["station road", "road"], ["little snoring", "city"], ["nr21 0aa", "postcode"]]}
+{"fn": "parse_address", "input": "5 victoria rd manchester m14 5ab", "expected": [["5", "house_number"], ["victoria rd", "road"], ["manchester", "city"], ["m14 5ab", "postcode"]]}
+{"fn": "parse_address", "input": "12 Main St", "expected": [["12", "house_number"], ["main st", "road"]]}
+{"fn": "parse_address", "input": "Springfield, IL", "expected": [["springfield", "city"], ["il", "state"]]}
+{"fn": "parse_address", "input": "62704", "expected": [["62704", "postcode"]]}
+{"fn": "parse_address", "input": "SW1A 2AA", "expected": [["sw1a 2aa", "postcode"]]}
+{"fn": "parse_address", "input": "London", "expected": [["london", "city"]]}
+{"fn": "parse_address", "input": "", "expected": []}
+{"fn": "parse_address", "input": " , ;", "expected": []}

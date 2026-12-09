@@ -166,7 +166,7 @@ def test_noise_draw_is_mostly_light() -> None:
     for i in range(400):
         addr = Address("US", dict(comps))
         apply_noise(addr, random.Random(i))
-        sizes.append(len(addr.noise))
+        sizes.append(len([n for n in addr.noise if n not in ("street_only", "locality_only")]))
     assert max(sizes) <= 3
     assert 0.25 < sizes.count(0) / len(sizes) < 0.55
 
@@ -247,3 +247,25 @@ def test_unit_rewrite_keeps_multiword_units() -> None:
     assert not unit_format(addr, random.Random(0))
     addr = Address("US", {"unit": "#12"})
     assert unit_format(addr, random.Random(0)) and addr.comps["unit"].endswith("12")
+
+
+def test_partial_addresses() -> None:
+    from training.noise import PARTIAL
+
+    base = us_base("overture:p", 0)
+    _, comps = render(base.id, "US", base.parts)
+    street = Address("US", dict(comps))
+    assert PARTIAL["street_only"][0](street, random.Random(0))
+    assert set(street.comps) == {"house_number", "road", "unit"}
+    town = Address("US", dict(comps))
+    assert PARTIAL["locality_only"][0](town, random.Random(0))
+    assert set(town.comps) == {"city", "state", "postcode"}
+    for addr in (street, town):
+        assert span_problems(*realize(addr)) == []
+    shares = [0, 0]
+    for i in range(2000):
+        addr = Address("US", dict(comps))
+        apply_noise(addr, random.Random(i))
+        shares[0] += "street_only" in addr.noise
+        shares[1] += "locality_only" in addr.noise
+    assert 60 < shares[0] < 140 and 30 < shares[1] < 95

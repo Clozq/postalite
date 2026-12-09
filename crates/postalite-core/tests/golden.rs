@@ -1,6 +1,8 @@
 //! Runs every case in `tests/golden/*.jsonl` against the core.
 
-use postalite_core::{expand_address, normalize_whitespace, ExpandOptions};
+use postalite_core::{
+    expand_address, normalize_whitespace, parse_address, ExpandOptions, ParseOptions,
+};
 use serde::Deserialize;
 use std::fs;
 use std::path::PathBuf;
@@ -76,6 +78,14 @@ fn golden() {
                         "{at} {:?}: first {got_first:?} want {first:?}; missing {missing:?}",
                         case.input
                     ));
+                }
+            }
+            "parse_address" => {
+                let got = parse_address(&case.input, &ParseOptions::default());
+                let want: Vec<(String, String)> =
+                    serde_json::from_value(case.expected.clone()).unwrap_or_default();
+                if got != want {
+                    failures.push(format!("{at} {:?}: got {got:?}", case.input));
                 }
             }
             other => failures.push(format!("{at}: unknown fn {other}")),

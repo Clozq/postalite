@@ -9,6 +9,13 @@ rust-version.workspace = true
 [lints]
 workspace = true
 
+[features]
+default = ["bundled-model"]
+# The parser model in data/model/parser.bin. Off only while training that model.
+bundled-model = []
+# The trainer (training/trainer). Never on in a package.
+train = []
+
 [dependencies]
 unicode-normalization = "0.1"
 

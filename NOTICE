@@ -46,6 +46,10 @@ the extract date of each, which completes the dated attributions below.
   Database and non-share-alike OpenAddresses rows via Overture Maps release 2026-11-18.0, each
   record naming its source and licence; gb/ © OpenStreetMap contributors, ODbL 1.0, from
   Geofabrik's Great Britain extract of 2026-12-07 (see bench/data/*/LICENSE.md).
+- Parser model (crates/postalite-core/data/model/parser.bin, provenance in parser.md next to it):
+  trained on US addresses from the National Address Database and non-share-alike OpenAddresses rows
+  via Overture Maps release 2026-11-18.0, and on GB addresses © OpenStreetMap contributors (ODbL 1.0)
+  from Geofabrik's Great Britain extract of 2026-12-08. The weights are Apache-2.0 with the code.
 - Address formatting templates: OpenCage address-formatting
   (https://github.com/OpenCageData/address-formatting), MIT License, Copyright (c) 2020 Opencage GmbH.
   The full licence text is kept with the templates when they are bundled.

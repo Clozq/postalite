@@ -101,3 +101,18 @@ def test_label_absent_from_set_shows_false_positives() -> None:
     assert _label_cell({"tp": 0, "fn": 0, "fp": 1, "f1": 0.0}) == "1 fp"
     assert _label_cell({"tp": 3, "fn": 1, "fp": 0, "f1": 0.857}) == "0.857"
     assert _label_cell(None) == ""
+
+
+def test_budgets_fail_the_run_when_broken() -> None:
+    """Budgets are tests: postalite past 50 MB or 1 ms p50 is reported; others are not judged."""
+    from bench.run import budget_failures
+
+    def result(size: int, p50: float) -> dict[str, object]:
+        sets = {"us/eval": {"latency_ms": {"p50": p50, "p95": p50}}}
+        tool = {"status": "ok", "install_bytes": size, "sets": sets}
+        return {"tools": {"postalite": tool, "libpostal": {**tool, "install_bytes": 2 * 10**9}}}
+
+    assert budget_failures(result(12_000_000, 0.01)) == []
+    assert budget_failures(result(60_000_000, 0.01)) == ["install size 60.0 MB > 50 MB"]
+    assert budget_failures(result(12_000_000, 1.5)) == ["us/eval: p50 1.500 ms > 1.0 ms"]
+    assert budget_failures({"tools": {"postalite": {"status": "skipped"}}}) == []

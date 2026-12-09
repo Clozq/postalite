@@ -207,7 +207,32 @@ def po_box(a: Address, rng: random.Random) -> bool:
     return True
 
 
+STREET_PART = ("house", "house_number", "road", "unit", "po_box")
+
+
+def street_only(a: Address, rng: random.Random) -> bool:
+    """Just the street line ("12 Main St, Apt 4"), as typed into an address-line field."""
+    if not any(label in a.comps for label in ("road", "po_box")):
+        return False
+    a.comps = {k: v for k, v in a.comps.items() if k in STREET_PART}
+    return True
+
+
+def locality_only(a: Address, rng: random.Random) -> bool:
+    """Just the town part ("Springfield, IL 62704")."""
+    if "city" not in a.comps:
+        return False
+    a.comps = {k: v for k, v in a.comps.items() if k not in STREET_PART}
+    return True
+
+
 Change = Callable[[Address, random.Random], bool]
+
+#: Partial addresses, drawn before the other changes: (change, share of examples).
+PARTIAL: dict[str, tuple[Change, float]] = {
+    "street_only": (street_only, 0.05),
+    "locality_only": (locality_only, 0.03),
+}
 
 CHANGES: dict[str, dict[str, Change]] = {
     "US": {
@@ -241,7 +266,15 @@ COUNT_WEIGHTS = (35, 35, 20, 10)
 
 
 def apply_noise(a: Address, rng: random.Random) -> None:
-    """Draws 0 to 3 changes and applies them in the table's order (casing last)."""
+    """Maybe cuts the address to a part, then draws 0 to 3 changes and applies them in the
+    table's order (casing last)."""
+    draw = rng.random()
+    for name, (change, share) in PARTIAL.items():
+        if draw < share:
+            if change(a, rng):
+                a.noise.append(name)
+            break
+        draw -= share
     k = rng.choices(range(len(COUNT_WEIGHTS)), weights=COUNT_WEIGHTS)[0]
     names = list(CHANGES[a.country])
     chosen = set(rng.sample(names, k))

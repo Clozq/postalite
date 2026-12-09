@@ -142,6 +142,27 @@ def run_in_subprocess(
     return parsed
 
 
+#: The product brief's budgets for postalite itself; going past one fails ``make bench``.
+SIZE_BUDGET_BYTES = 50_000_000
+P50_BUDGET_MS = 1.0
+
+
+def budget_failures(result: dict[str, Any]) -> list[str]:
+    """Why postalite's numbers in ``result`` break a budget (empty when within, or not run)."""
+    tool = result["tools"].get("postalite")
+    if not tool or tool.get("status") != "ok":
+        return []
+    failures = []
+    size = tool.get("install_bytes")
+    if size is not None and size > SIZE_BUDGET_BYTES:
+        failures.append(f"install size {size / 1e6:.1f} MB > {SIZE_BUDGET_BYTES / 1e6:.0f} MB")
+    for name, scores in tool["sets"].items():
+        p50 = scores["latency_ms"]["p50"]
+        if p50 > P50_BUDGET_MS:
+            failures.append(f"{name}: p50 {p50:.3f} ms > {P50_BUDGET_MS} ms")
+    return failures
+
+
 def cpu_name() -> str:
     try:
         if sys.platform == "darwin":
@@ -297,7 +318,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     json_path, md_path = write(result, args.out)
     print(f"wrote {json_path.relative_to(ROOT) if json_path.is_relative_to(ROOT) else json_path}")
     print(md_path.read_text(encoding="utf-8"))
-    return 0
+    failures = budget_failures(result)
+    for failure in failures:
+        print("BUDGET FAIL:", failure)
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":
