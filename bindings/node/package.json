@@ -40,6 +40,8 @@
       "types": "./wasm/index.d.ts",
       "default": "./wasm/index.js"
     },
+    "./wasm/postalite_wasm_bg.wasm": "./wasm/pkg/postalite_wasm_bg.wasm",
+    "./wasm/parser.bin.gz": "./wasm/parser.bin.gz",
     "./package.json": "./package.json"
   },
   "files": [

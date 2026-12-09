@@ -2,20 +2,21 @@
 // native binding and the WebAssembly build both parse, expand, match and dedupe.
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 
 const require = createRequire(join(process.cwd(), "index.js"));
 const native = require("postalite");
-const wasm = await import(require.resolve("postalite/wasm"));
+// import() takes a URL: a bare Windows path (D:\...) reads as the scheme "d:".
+const wasm = await import(pathToFileURL(require.resolve("postalite/wasm")).href);
 // The native entry is CommonJS; ESM callers must still get named exports.
 const esm = await import(pathToFileURL(require.resolve("postalite")).href);
 assert.equal(esm.parseAddress, native.parseAddress, "named ESM export");
-const root = dirname(require.resolve("postalite/package.json"));
 await wasm.init({
-  model: readFileSync(join(root, "wasm", "parser.bin.gz")),
-  wasm: readFileSync(join(root, "wasm", "pkg", "postalite_wasm_bg.wasm")),
+  // through the exported asset paths, as a Worker or a bundler would reach them
+  model: readFileSync(require.resolve("postalite/wasm/parser.bin.gz")),
+  wasm: readFileSync(require.resolve("postalite/wasm/postalite_wasm_bg.wasm")),
 });
 
 for (const [name, pkg] of [["native", native], ["wasm", wasm]]) {

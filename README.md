@@ -97,7 +97,10 @@ parseAddress("Flat 3, 12 High Street, Cambridge, CB2 1TN");
 `init()` loads the WebAssembly module (0.5 MB, 0.17 MB compressed) and the model (2.1 MB); the
 first load is about 2.3 MB over the wire. To serve the files from elsewhere, pass
 `init({ model: url, wasm: url })`; bytes work too. Calls made before `init()` finishes throw an
-error that says so. Bundlers and Deno also resolve plain `"postalite"` to this build; the Node
+error that says so. Where WebAssembly can't be compiled from bytes (Cloudflare Workers), import
+the module and pass it: `import wasm from "postalite/wasm/postalite_wasm_bg.wasm"`, then
+`init({ wasm, model: url })`; `postalite/wasm/parser.bin.gz` is exported for bundlers that copy
+assets. Bundlers and Deno also resolve plain `"postalite"` to this build; the Node
 build has an `init()` that resolves at once, so `await init()` code runs on both.
 
 `demo/` is a one-page demo (parse, expand, match) built on it: `make check-js` assembles it in
@@ -153,7 +156,7 @@ Requirements: Rust (stable), [uv](https://docs.astral.sh/uv/), GNU make.
 ```sh
 make check   # format, lint, types and tests for every layer
 make wheels  # every release wheel, cross-built (rustup targets, ziglang, cargo-xwin)
-make check-js  # Node binding, WebAssembly build, demo and their tests (Node 20+, wasm-bindgen)
+make check-js  # Node binding, WebAssembly build, demo and their tests (Node 18+, wasm-bindgen)
 ```
 
 CI (`.github/workflows/release.yml` and `node.yml`) builds the same wheels and npm binaries and
