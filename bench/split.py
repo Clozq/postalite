@@ -48,9 +48,17 @@ def address_key(components: Mapping[str, str]) -> str:
     variants = expand_address(street) if street else [""]
     parts = [variants[0] if variants else street.lower()]
     for label in ("unit", "postcode"):
-        value = components.get(label, "")
-        parts.append(" ".join("".join(c if c.isalnum() else " " for c in value.casefold()).split()))
+        words = "".join(c if c.isalnum() else " " for c in components.get(label, "").casefold())
+        kept = words.split()
+        if label == "unit":  # "Apt 5", "Unit 5" and "#5" are the same flat
+            kept = [w for w in kept if w not in _UNIT_DESIGNATORS]
+        parts.append(" ".join(kept))
     return "|".join(parts)
+
+
+_UNIT_DESIGNATORS = frozenset(
+    {"apt", "apartment", "unit", "ste", "suite", "flat", "fl", "floor", "rm", "room", "bldg"}
+)
 
 
 def held_out_keys(paths: Iterable[Path]) -> frozenset[str]:

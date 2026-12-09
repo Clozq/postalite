@@ -1,0 +1,46 @@
+"""Label coverage and a spot-check of random examples."""
+
+from __future__ import annotations
+
+import random
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any
+
+from training.cache import read_jsonl_gz
+from training.layout import TRAIN_LABELS, span_problems
+
+
+def coverage(path: Path) -> dict[str, Any]:
+    """Examples per country that carry each label, plus how often each noise change was used."""
+    labels: dict[str, Counter[str]] = defaultdict(Counter)
+    noise: Counter[str] = Counter()
+    rows: Counter[str] = Counter()
+    for ex in read_jsonl_gz(path):
+        rows[ex["country"]] += 1
+        labels[ex["country"]].update({t[2] for t in ex["tokens"]})
+        noise.update(ex["noise"])
+    return {
+        "rows": dict(sorted(rows.items())),
+        "labels": {c: {label: labels[c][label] for label in TRAIN_LABELS} for c in sorted(labels)},
+        "noise": dict(sorted(noise.items())),
+    }
+
+
+def missing_labels(report: dict[str, Any]) -> list[str]:
+    """Labels no example uses, for every country together."""
+    used = {label for counts in report["labels"].values() for label, n in counts.items() if n}
+    return [label for label in TRAIN_LABELS if label not in used]
+
+
+def spot_check(path: Path, n: int = 200, seed: int = 0) -> dict[str, Any]:
+    """Checks ``n`` random examples: their tokens must label their input exactly."""
+    total = sum(1 for _ in read_jsonl_gz(path))
+    picks = set(random.Random(seed).sample(range(total), min(n, total)))
+    problems: dict[str, list[str]] = {}
+    for i, ex in enumerate(read_jsonl_gz(path)):
+        if i in picks:
+            found = span_problems(ex["input"], [list(t) for t in ex["tokens"]])
+            if found:
+                problems[ex["id"]] = found
+    return {"checked": len(picks), "problems": problems}

@@ -1,5 +1,5 @@
 # One command checks every layer: `make check`. Run from the repo root.
-.PHONY: check rust python bench
+.PHONY: check rust python bench train-data
 
 check: rust python
 
@@ -21,3 +21,7 @@ python:
 PYTHON ?= uv run --no-sync python
 bench:
 	$(PYTHON) -m bench.run $(BENCH_ARGS)
+
+# Training data (training/README.md). Heavy: run on the heavy-work machine with the bench venv.
+train-data:
+	$(PYTHON) -m training.make_data $(TRAIN_ARGS)

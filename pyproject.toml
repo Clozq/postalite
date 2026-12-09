@@ -38,7 +38,7 @@ target-version = "py39"
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM"]
 
 [tool.mypy]
-files = ["python", "tests/python", "bench"]
+files = ["python", "tests/python", "bench", "training"]
 mypy_path = "python:tests/python:."
 explicit_package_bases = true
 strict = true

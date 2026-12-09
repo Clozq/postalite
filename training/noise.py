@@ -1,0 +1,247 @@
+"""Realistic changes people make when typing an address.
+
+Each change edits an ``Address`` in place and returns False when it does not apply. Changes act on
+component values or on the layout, never on the rendered text, so the labels always follow the
+text exactly. Street types come from F03's dictionaries (libpostal, MIT).
+"""
+
+from __future__ import annotations
+
+import random
+from collections.abc import Callable
+from functools import lru_cache
+from pathlib import Path
+
+from bench.build.messy import US_STATES
+from training.layout import LAYOUTS, Address
+
+ROOT = Path(__file__).resolve().parents[1]
+DICTIONARIES = ROOT / "crates" / "postalite-core" / "data" / "dictionaries" / "en"
+
+DIRECTIONALS = {
+    "north": "n",
+    "south": "s",
+    "east": "e",
+    "west": "w",
+    "northeast": "ne",
+    "northwest": "nw",
+    "southeast": "se",
+    "southwest": "sw",
+}
+STATE_NAMES = {abbr: name for abbr, name in US_STATES.items()}
+STATE_ABBRS = {name.lower(): abbr for abbr, name in US_STATES.items()}
+COUNTRY_NAMES = {
+    "US": ("USA", "United States", "US", "United States of America"),
+    "GB": ("UK", "United Kingdom", "Great Britain", "GB"),
+}
+UNIT_FORMS = {
+    "US": ("#{}", "Apt {}", "Apt. {}", "Unit {}", "Ste {}", "Suite {}", "Apartment {}"),
+    "GB": ("Flat {}", "Apartment {}", "Unit {}"),
+}
+PO_BOX_FORMS = ("PO Box {}", "P.O. Box {}", "Po Box {}", "POB {}", "Post Office Box {}")
+LOCALITY = ("city", "postcode", "state", "suburb")
+
+
+@lru_cache(maxsize=1)
+def street_forms() -> dict[str, tuple[str, ...]]:
+    """Word → the forms of its street type: the full word and its common abbreviations."""
+    forms: dict[str, tuple[str, ...]] = {}
+    path = DICTIONARIES / "street_types.txt"
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        words = line.split("|")
+        alternates = [w for w in words[1:5] if len(w) >= 2]
+        group = tuple(w for w in [words[0], *alternates] if w.isalpha())
+        if len(group) < 2:
+            continue
+        for word in group:
+            forms.setdefault(word, group)
+    return forms
+
+
+def styled(word: str, like: str) -> str:
+    """``word`` in the casing of ``like``."""
+    if like.isupper() and len(like) > 1:
+        return word.upper()
+    if like[:1].isupper():
+        return word.capitalize()
+    return word.lower()
+
+
+def _swap_word(c: dict[str, str], label: str, index: int, word: str) -> None:
+    words = c[label].split()
+    words[index] = word
+    c[label] = " ".join(words)
+
+
+def street_type(a: Address, rng: random.Random) -> bool:
+    words = a.comps.get("road", "").split()
+    forms = street_forms()
+    for i in range(len(words) - 1, 0, -1):
+        key = words[i].lower().rstrip(".")
+        if key in forms:
+            choice = rng.choice([f for f in forms[key] if f != key])
+            new = styled(choice, words[i])
+            if choice != forms[key][0] and rng.random() < 0.15:
+                new += "."
+            _swap_word(a.comps, "road", i, new)
+            return True
+    return False
+
+
+def directional(a: Address, rng: random.Random) -> bool:
+    words = a.comps.get("road", "").split()
+    if len(words) < 2:
+        return False
+    abbrs = {v: k for k, v in DIRECTIONALS.items()}
+    for i in (0, len(words) - 1):
+        key = words[i].lower().rstrip(".")
+        if key in DIRECTIONALS:
+            new = DIRECTIONALS[key].upper()
+        elif key in abbrs:
+            new = styled(abbrs[key], words[i] if len(words[i]) > 1 else "Aa")
+        else:
+            continue
+        _swap_word(a.comps, "road", i, new)
+        return True
+    return False
+
+
+def casing(a: Address, rng: random.Random) -> bool:
+    change = str.lower if rng.random() < 0.6 else str.upper
+    a.comps = {k: change(v) for k, v in a.comps.items()}
+    return True
+
+
+def drop_part(a: Address, rng: random.Random) -> bool:
+    present = [k for k in LOCALITY if k in a.comps]
+    options = present if len(present) >= 2 else []
+    if "house" in a.comps and "house_number" in a.comps:
+        options.append("house")
+    if not options:
+        return False
+    del a.comps[rng.choice(options)]
+    return True
+
+
+def typo(a: Address, rng: random.Random) -> bool:
+    spots = [
+        (label, i)
+        for label in ("road", "city")
+        for i, w in enumerate(a.comps.get(label, "").split())
+        if len(w) >= 5 and w.isalpha()
+    ]
+    if not spots:
+        return False
+    label, i = rng.choice(spots)
+    w = a.comps[label].split()[i]
+    j = rng.randrange(1, len(w) - 2)
+    kind = rng.choice(("swap", "drop", "double"))
+    if kind == "swap":
+        if w[j] == w[j + 1]:
+            return False
+        new = w[:j] + w[j + 1] + w[j] + w[j + 2 :]
+    elif kind == "drop":
+        new = w[:j] + w[j + 1 :]
+    else:
+        new = w[: j + 1] + w[j] + w[j + 1 :]
+    _swap_word(a.comps, label, i, new)
+    return True
+
+
+def unit_format(a: Address, rng: random.Random) -> bool:
+    unit = a.comps.get("unit", "")
+    words = unit.replace("#", "# ").split()
+    if not words:
+        return False
+    value = words[-1]
+    forms = [f.format(value) for f in UNIT_FORMS[a.country]]
+    forms = [f for f in forms if f != unit]
+    a.comps["unit"] = rng.choice(forms)
+    return True
+
+
+def state_name(a: Address, rng: random.Random) -> bool:
+    state = a.comps.get("state", "")
+    if state.upper() in STATE_NAMES:
+        a.comps["state"] = STATE_NAMES[state.upper()]
+    elif state.lower() in STATE_ABBRS:
+        a.comps["state"] = STATE_ABBRS[state.lower()]
+    else:
+        return False
+    return True
+
+
+def no_commas(a: Address, rng: random.Random) -> bool:
+    a.commas = False
+    return True
+
+
+def layout(a: Address, rng: random.Random) -> bool:
+    options = [name for name in LAYOUTS[a.country] if name != a.layout]
+    if a.country == "US" and "unit" not in a.comps:
+        options = []
+    if a.country == "GB" and "unit" not in a.comps and "house" not in a.comps:
+        options = [o for o in options if o != "unit_inline"]
+    if not options:
+        return False
+    a.layout = rng.choice(options)
+    return True
+
+
+def country(a: Address, rng: random.Random) -> bool:
+    a.comps["country"] = rng.choice(COUNTRY_NAMES[a.country])
+    return True
+
+
+def po_box(a: Address, rng: random.Random) -> bool:
+    if "road" not in a.comps:
+        return False
+    for label in ("house_number", "road", "unit", "house"):
+        a.comps.pop(label, None)
+    a.comps["po_box"] = rng.choice(PO_BOX_FORMS).format(rng.randint(1, 99_999))
+    return True
+
+
+Change = Callable[[Address, random.Random], bool]
+
+CHANGES: dict[str, dict[str, Change]] = {
+    "US": {
+        "street_type": street_type,
+        "directional": directional,
+        "drop_part": drop_part,
+        "typo": typo,
+        "unit": unit_format,
+        "state": state_name,
+        "no_commas": no_commas,
+        "layout": layout,
+        "country": country,
+        "po_box": po_box,
+        "casing": casing,
+    },
+    "GB": {
+        "street_type": street_type,
+        "directional": directional,
+        "drop_part": drop_part,
+        "typo": typo,
+        "unit": unit_format,
+        "no_commas": no_commas,
+        "layout": layout,
+        "country": country,
+        "casing": casing,
+    },
+}
+
+#: How many changes an example gets: about a third stay clean, as most typed addresses are.
+COUNT_WEIGHTS = (35, 35, 20, 10)
+
+
+def apply_noise(a: Address, rng: random.Random) -> None:
+    """Draws 0 to 3 changes and applies them in the table's order (casing last)."""
+    k = rng.choices(range(len(COUNT_WEIGHTS)), weights=COUNT_WEIGHTS)[0]
+    names = list(CHANGES[a.country])
+    chosen = set(rng.sample(names, k))
+    for name in names:
+        if name in chosen and CHANGES[a.country][name](a, rng):
+            a.noise.append(name)

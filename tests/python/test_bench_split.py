@@ -72,6 +72,8 @@ def test_address_key_ignores_source_spelling() -> None:
     assert address_key(a) == address_key(b)
     assert address_key(a) != address_key({**a, "house_number": "14"})
     assert address_key(a) != address_key({**a, "unit": "Apt 4"})
+    assert address_key({**a, "unit": "Apt 4"}) == address_key({**b, "unit": "#4"})
+    assert address_key({**a, "unit": "Unit 4"}) == address_key({**b, "unit": "4"})
 
 
 def test_training_rule_drops_held_out_addresses(tmp_path: Path) -> None:
