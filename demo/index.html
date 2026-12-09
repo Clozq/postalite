@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>postalite: address parsing in your browser</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>postalite</h1>
+    <p class="lede">Address parsing, normalization and matching, running entirely in this page.
+      Nothing you type leaves your browser, and after the first visit it works offline.</p>
+    <p id="status" role="status">Loading the model…</p>
+
+    <label for="address">Address</label>
+    <input id="address" autocomplete="off" spellcheck="false"
+           value="Flat 3, 12 High Street, Cambridge CB2 1TN">
+    <div class="examples">Try:
+      <button type="button" data-example="1600 Pennsylvania Ave NW, Washington, DC 20500">US</button>
+      <button type="button" data-example="Hauptstraße 5, 10115 Berlin">DE</button>
+      <button type="button" data-example="12 rue de la Paix, 75002 Paris">FR</button>
+      <button type="button" data-example="Unit 3, 45 George St, Sydney NSW 2000">AU</button>
+      <button type="button" data-example="Rua Augusta, 1500, Consolação, São Paulo, 01304-001">BR</button>
+    </div>
+
+    <h2>Parts</h2>
+    <table id="parts"><thead><tr><th>Label</th><th>Value</th></tr></thead><tbody></tbody></table>
+
+    <h2>Normalized forms</h2>
+    <ol id="expansions"></ol>
+
+    <h2>Same place?</h2>
+    <label for="other">Compare with</label>
+    <input id="other" autocomplete="off" spellcheck="false"
+           value="flat 3 12 high st cambridge cb2 1tn">
+    <p id="verdict"></p>
+    <table id="reasons"><thead><tr><th>Component</th><th>Outcome</th><th>Left</th><th>Right</th></tr></thead><tbody></tbody></table>
+
+    <footer>postalite is Apache-2.0. Model and data credits: <a href="https://github.com/postalite/postalite/blob/main/NOTICE">NOTICE</a>.</footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

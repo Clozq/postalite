@@ -1,0 +1,15 @@
+:root { color-scheme: light dark; --accent: #2563eb; font-family: system-ui, sans-serif; }
+body { margin: 0; line-height: 1.5; }
+main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { margin-bottom: 0.25rem; }
+.lede { margin-top: 0; opacity: 0.8; }
+label { display: block; font-weight: 600; margin-top: 1rem; }
+input { width: 100%; box-sizing: border-box; font: inherit; padding: 0.5rem 0.6rem; margin-top: 0.25rem; }
+.examples { margin-top: 0.4rem; font-size: 0.9rem; }
+.examples button { font: inherit; margin-right: 0.25rem; cursor: pointer; }
+table { border-collapse: collapse; width: 100%; margin-top: 0.5rem; }
+th, td { text-align: left; padding: 0.3rem 0.5rem; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+#status { font-size: 0.9rem; opacity: 0.8; }
+#verdict { font-size: 1.2rem; font-weight: 600; }
+.same { color: #15803d; } .different { color: #b91c1c; } .unsure { color: #a16207; }
+footer { margin-top: 3rem; font-size: 0.85rem; opacity: 0.7; }

@@ -1,12 +1,12 @@
 # One command checks every layer: `make check`. Run from the repo root.
-.PHONY: check rust python bench train-data train-parser wheels
+.PHONY: check rust python check-js bench train-data train-parser wheels
 
 check: rust python
 
 rust:
 	cargo fmt --all --check
 	cargo clippy --workspace --all-targets -- -D warnings
-	cargo test --workspace --exclude postalite-python --quiet
+	cargo test --workspace --exclude postalite-python --exclude postalite-node --exclude postalite-wasm --quiet
 
 python:
 	uv sync --quiet
@@ -15,6 +15,16 @@ python:
 	uv run --no-sync ruff format --check .
 	uv run --no-sync mypy
 	uv run --no-sync pytest -q
+
+# Node and WebAssembly packages (bindings/node): native build, WASM build, demo, then their
+# tests (golden cases in both, types, the offline demo). Needs Node 18+, the wasm32 Rust target
+# and wasm-bindgen-cli at the version in Cargo.lock; Playwright's Chromium for the demo test.
+check-js:
+	cd bindings/node && npm ci --no-audit --no-fund
+	cd bindings/node && npx napi build --platform --release --js index.js --dts index.d.ts
+	node bindings/node/scripts/build-wasm.mjs
+	node bindings/node/scripts/build-demo.mjs
+	cd bindings/node && npm test
 
 # Benchmark every installed parser on bench/data (see bench/README.md). Heavy tools run on the
 # heavy-work machine: make bench PYTHON=~/postalite-work/venv/bin/python BENCH_ARGS="--label m3-ultra"

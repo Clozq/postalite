@@ -8,12 +8,17 @@ Python, Node and the browser.
 ## Install
 
 ```sh
-pip install postalite
+pip install postalite   # Python
+npm install postalite   # Node and the browser
 ```
 
 Prebuilt wheels for Linux (x64 and arm64, glibc and musl), macOS (Intel and Apple) and Windows
 x64, for every Python from 3.9 up: no compiler, no data download, the model is inside. Other
 platforms build from the source package with a Rust toolchain.
+
+The npm package carries a native binary for the same seven platforms (Node 18 and up) and a
+WebAssembly build for browsers, Deno, Bun and workers. Both read one compressed model shipped in
+the package (2.1 MB); nothing is downloaded at install or run time.
 
 ## Use (Python)
 
@@ -58,6 +63,45 @@ for "S"), house name or place is never `same`; a street or town name that only n
 ("Hill St" and "Mill St") is at most `unsure`, though two swapped letters are taken as a typo.
 `dedupe` groups a list into clusters of the same place, comparing only addresses that share a
 postcode, city or street word with the house number, so 100,000 addresses take seconds.
+
+## Use (Node)
+
+```js
+const { parseAddress, expandAddress, matchAddresses, dedupe } = require("postalite");
+// or: import { parseAddress } from "postalite";
+
+parseAddress("Hauptstraße 5, 10115 Berlin", { country: "de" });
+// [["hauptstraße", "road"], ["5", "house_number"], ["10115", "postcode"], ["berlin", "city"]]
+
+expandAddress("123 Main St");  // ["123 main street", "123 main saint"]
+
+matchAddresses("500 N Michigan Ave Apt 4B, Chicago, IL 60611",
+               "500 North Michigan Avenue #4b, Chicago IL 60611");
+// { verdict: "same", score: 1, reasons: [{ component, outcome, left, right }, ...] }
+
+dedupe(["10 Downing Street, London, SW1A 2AA", "10 downing st london sw1a2aa"]);  // [[0, 1]]
+```
+
+The functions are synchronous and give the same results as the Python package. Match options are
+`country`, `sameThreshold` and `differentThreshold`. Types are included.
+
+## Use (browser, Deno, workers)
+
+```js
+import { init, parseAddress } from "postalite/wasm";
+
+await init();  // fetches the module and the model from beside index.js, once
+parseAddress("Flat 3, 12 High Street, Cambridge, CB2 1TN");
+```
+
+`init()` loads the WebAssembly module (0.5 MB, 0.17 MB compressed) and the model (2.1 MB); the
+first load is about 2.3 MB over the wire. To serve the files from elsewhere, pass
+`init({ model: url, wasm: url })`; bytes work too. Calls made before `init()` finishes throw an
+error that says so. Bundlers and Deno also resolve plain `"postalite"` to this build; the Node
+build has an `init()` that resolves at once, so `await init()` code runs on both.
+
+`demo/` is a one-page demo (parse, expand, match) built on it: `make check-js` assembles it in
+`site/`, and after one visit it keeps working offline.
 
 ## Coming from libpostal (pypostal)
 
@@ -109,10 +153,11 @@ Requirements: Rust (stable), [uv](https://docs.astral.sh/uv/), GNU make.
 ```sh
 make check   # format, lint, types and tests for every layer
 make wheels  # every release wheel, cross-built (rustup targets, ziglang, cargo-xwin)
+make check-js  # Node binding, WebAssembly build, demo and their tests (Node 20+, wasm-bindgen)
 ```
 
-CI (`.github/workflows/release.yml`) builds the same wheels natively and installs each into a
-clean environment on its own OS.
+CI (`.github/workflows/release.yml` and `node.yml`) builds the same wheels and npm binaries and
+installs each into a clean environment on its own OS.
 
 ## License
 

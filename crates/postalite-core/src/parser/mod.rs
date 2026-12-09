@@ -13,7 +13,6 @@ pub mod train;
 pub use model::{Model, ModelError};
 pub use tokenize::{tokenize, Token};
 
-#[cfg(feature = "bundled-model")]
 use std::sync::OnceLock;
 
 /// Options accepted for libpostal compatibility. `country` (ISO 3166 alpha-2, any case) is used as
@@ -34,13 +33,43 @@ pub fn bundled_model() -> Result<&'static Model, &'static ModelError> {
     MODEL.get_or_init(|| Model::from_bytes(BUNDLED)).as_ref()
 }
 
+/// A model supplied at run time (the WebAssembly build ships the model as a separate file).
+static LOADED: OnceLock<Model> = OnceLock::new();
+
+/// Supplies the parser model at run time, from the bytes of a model file. The first model loaded
+/// stays for the life of the process; loading again is a no-op that still checks the bytes.
+pub fn load_model(bytes: &[u8]) -> Result<(), ModelError> {
+    let model = Model::from_bytes(bytes)?;
+    let _ = LOADED.set(model);
+    Ok(())
+}
+
+/// The model `parse_address` uses: one loaded at run time, else the bundled one, if any.
+pub fn active_model() -> Option<&'static Model> {
+    if let Some(model) = LOADED.get() {
+        return Some(model);
+    }
+    #[cfg(feature = "bundled-model")]
+    {
+        bundled_model().ok()
+    }
+    #[cfg(not(feature = "bundled-model"))]
+    {
+        None
+    }
+}
+
+/// True when a model is available, bundled or loaded.
+pub fn model_ready() -> bool {
+    active_model().is_some()
+}
+
 /// Labels the parts of `text`: `[(value, label)]` in input order, values lowercase.
-/// Empty or unparseable input gives an empty list.
-#[cfg(feature = "bundled-model")]
+/// Empty or unparseable input, or no model (see [`load_model`]), gives an empty list.
 pub fn parse_address(text: &str, options: &ParseOptions) -> Vec<(String, String)> {
-    match bundled_model() {
-        Ok(model) => parse_with_hint(model, text, country_hint(options)),
-        Err(_) => Vec::new(),
+    match active_model() {
+        Some(model) => parse_with_hint(model, text, country_hint(options)),
+        None => Vec::new(),
     }
 }
 
@@ -106,6 +135,15 @@ mod tests {
         let model = bundled_model().expect("bundled model loads");
         assert!(model.labels.iter().any(|l| l == "road"));
         assert!(model.metadata.contains("seed"));
+    }
+
+    #[test]
+    fn a_loaded_model_is_checked_and_used() {
+        assert!(load_model(b"not a model").is_err());
+        load_model(BUNDLED).expect("the bundled bytes load at run time");
+        assert!(model_ready());
+        let parts = parse_address("123 Main St", &ParseOptions::default());
+        assert!(parts.contains(&("123".to_string(), "house_number".to_string())));
     }
 
     #[test]

@@ -1,0 +1,182 @@
+name: node
+
+# Builds the Node package's prebuilt binaries and the WebAssembly build, packs them into one npm
+# tarball, installs it into a clean project on each OS (no compiler) and runs the golden cases.
+# Publishing is added at release (F12).
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - ".github/workflows/node.yml"
+      - "Cargo.toml"
+      - "bindings/node/**"
+      - "bindings/wasm/**"
+      - "crates/**"
+      - "demo/**"
+      - "tests/golden/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: native ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, runner: macos-latest, flags: "" }
+          - { target: x86_64-apple-darwin, runner: macos-latest, flags: "" }
+          - { target: x86_64-unknown-linux-gnu, runner: ubuntu-latest, flags: "--use-napi-cross" }
+          - { target: aarch64-unknown-linux-gnu, runner: ubuntu-latest, flags: "--use-napi-cross" }
+          - { target: x86_64-unknown-linux-musl, runner: ubuntu-latest, flags: "-x" }
+          - { target: aarch64-unknown-linux-musl, runner: ubuntu-latest, flags: "-x" }
+          - { target: x86_64-pc-windows-msvc, runner: windows-latest, flags: "" }
+    defaults:
+      run:
+        shell: bash
+        working-directory: bindings/node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: contains(matrix.target, 'musl')
+        uses: mlugg/setup-zig@v2
+      - if: contains(matrix.target, 'musl')
+        run: cargo install --locked cargo-zigbuild
+      - run: npm ci --no-audit --no-fund
+      - run: npx napi build --platform --release --target ${{ matrix.target }} ${{ matrix.flags }} --js index.js --dts index.d.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.target }}
+          path: bindings/node/postalite.*.node
+
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.130
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node bindings/node/scripts/build-wasm.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wasm
+          path: |
+            bindings/node/wasm/pkg
+            bindings/node/wasm/parser.bin.gz
+
+  # Every JS test, the offline demo in Chromium included, on Linux.
+  check-js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.130
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd bindings/node && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: make check-js
+
+  pack:
+    needs: [native, wasm]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: bindings/node
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: wasm
+          path: bindings/node/wasm
+      - working-directory: bindings/node
+        run: |
+          cp ../../LICENSE ../../NOTICE .
+          ls postalite.*.node
+          npm pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: bindings/node/postalite-*.tgz
+
+  install:
+    name: install on ${{ matrix.runner }} (node ${{ matrix.node }})
+    needs: pack
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, node: 18 }
+          - { runner: ubuntu-latest, node: 22 }
+          - { runner: ubuntu-24.04-arm, node: 22 }
+          - { runner: macos-latest, node: 22 }
+          - { runner: macos-15-intel, node: 20 }
+          - { runner: windows-latest, node: 22 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            bindings/node/scripts
+            tests/golden
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: pkg
+      - run: |
+          mkdir clean && cd clean && npm init -y > /dev/null
+          npm install --no-audit --no-fund ../pkg/postalite-*.tgz
+          node ../bindings/node/scripts/smoke.mjs
+
+  install-alpine:
+    needs: pack
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            bindings/node/scripts
+            tests/golden
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: pkg
+      - run: >
+          docker run --rm -v "$PWD:/w" -w /w node:22-alpine sh -c
+          "mkdir clean && cd clean && npm init -y > /dev/null
+          && npm install --no-audit --no-fund ../pkg/postalite-*.tgz
+          && node ../bindings/node/scripts/smoke.mjs"

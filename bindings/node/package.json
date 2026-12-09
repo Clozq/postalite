@@ -1,0 +1,85 @@
+{
+  "name": "postalite",
+  "version": "0.0.1",
+  "description": "Small, modern, libpostal-compatible address parsing, normalization and matching for Node, browsers, Deno and Workers",
+  "license": "Apache-2.0",
+  "keywords": [
+    "address",
+    "parser",
+    "libpostal",
+    "geocoding",
+    "normalization",
+    "deduplication",
+    "wasm"
+  ],
+  "homepage": "https://github.com/postalite/postalite",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/postalite/postalite.git"
+  },
+  "main": "main.js",
+  "types": "main.d.ts",
+  "exports": {
+    ".": {
+      "browser": {
+        "types": "./wasm/index.d.ts",
+        "default": "./wasm/index.js"
+      },
+      "deno": {
+        "types": "./wasm/index.d.ts",
+        "default": "./wasm/index.js"
+      },
+      "worker": {
+        "types": "./wasm/index.d.ts",
+        "default": "./wasm/index.js"
+      },
+      "types": "./main.d.ts",
+      "default": "./main.js"
+    },
+    "./wasm": {
+      "types": "./wasm/index.d.ts",
+      "default": "./wasm/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "main.js",
+    "main.d.ts",
+    "index.js",
+    "index.d.ts",
+    "postalite.*.node",
+    "wasm/index.js",
+    "wasm/index.d.ts",
+    "wasm/parser.bin.gz",
+    "wasm/pkg/postalite_wasm.js",
+    "wasm/pkg/postalite_wasm_bg.wasm",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "napi": {
+    "binaryName": "postalite",
+    "targets": [
+      "x86_64-apple-darwin",
+      "aarch64-apple-darwin",
+      "x86_64-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl",
+      "aarch64-unknown-linux-musl",
+      "x86_64-pc-windows-msvc"
+    ]
+  },
+  "scripts": {
+    "build:native": "napi build --platform --release --js index.js --dts index.d.ts",
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "build": "npm run build:native && npm run build:wasm",
+    "test": "tsc -p test/tsconfig.json && node --test test/golden.test.mjs test/errors.test.mjs test/demo.test.mjs"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.4.0",
+    "playwright": "^1.57.0",
+    "typescript": "^5.9.0"
+  }
+}

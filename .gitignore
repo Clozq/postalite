@@ -11,3 +11,8 @@ __pycache__/
 dist/
 /data/cache/
 .DS_Store
+node_modules/
+*.node
+/bindings/node/wasm/pkg/
+/bindings/node/wasm/parser.bin.gz
+/site/

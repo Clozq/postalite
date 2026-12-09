@@ -1,0 +1,24 @@
+[package]
+name = "postalite-node"
+description = "Node binding for postalite (napi-rs)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# The model is not compiled in: main.js loads the one compressed copy the package ships
+# (wasm/parser.bin.gz), shared with the WebAssembly build, so each binary stays small.
+postalite-core = { path = "../../crates/postalite-core", default-features = false }
+napi = { version = "3", default-features = false, features = ["napi4"] }
+napi-derive = "3"
+
+[build-dependencies]
+napi-build = "2"

@@ -1,6 +1,12 @@
 [workspace]
 resolver = "2"
-members = ["crates/postalite-core", "bindings/python", "training/trainer"]
+members = [
+    "crates/postalite-core",
+    "bindings/python",
+    "bindings/node",
+    "bindings/wasm",
+    "training/trainer",
+]
 
 [workspace.package]
 version = "0.0.1"
@@ -17,3 +23,11 @@ debug = "line-tables-only"
 
 [profile.test]
 debug = "line-tables-only"
+
+# The browser download: small and fast WebAssembly.
+[profile.release-wasm]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
