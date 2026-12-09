@@ -277,6 +277,32 @@ fn region_code(state: &str) -> String {
         .map_or_else(|| state.to_string(), |(_, code)| (*code).to_string())
 }
 
+/// True when the two names differ only by two neighbouring letters swapped in one word of five or
+/// more letters ("Fayston" / "Faytson"): the commonest slip, and one that rarely spells another
+/// real name. A changed letter ("Hill" / "Mill", "Clinton" / "Clifton") can be another place.
+fn swapped_letters(a: &[String], b: &[String]) -> bool {
+    fn one_swap(x: &str, y: &str) -> bool {
+        let (x, y): (Vec<char>, Vec<char>) = (x.chars().collect(), y.chars().collect());
+        if x.len() != y.len() || x.len() < 5 {
+            return false;
+        }
+        let diff: Vec<usize> = (0..x.len()).filter(|&i| x[i] != y[i]).collect();
+        diff.len() == 2
+            && diff[1] == diff[0] + 1
+            && x[diff[0]] == y[diff[1]]
+            && x[diff[1]] == y[diff[0]]
+    }
+    a.iter().any(|x| {
+        b.iter().any(|y| {
+            let (wx, wy): (Vec<&str>, Vec<&str>) = (x.split(' ').collect(), y.split(' ').collect());
+            wx.len() == wy.len() && {
+                let differing: Vec<usize> = (0..wx.len()).filter(|&i| wx[i] != wy[i]).collect();
+                differing.len() == 1 && one_swap(wx[differing[0]], wy[differing[0]])
+            }
+        })
+    })
+}
+
 /// The compass word a name word stands for, if any ("n", "north", "nord", "süd" ...).
 fn direction(word: &str) -> Option<&'static str> {
     Some(match word {
@@ -385,18 +411,23 @@ impl Normalized {
             language: None,
             country: country.map(str::to_string),
         };
-        let mut parts: HashMap<String, Vec<String>> = HashMap::new();
+        // A repeated label ("Aldea, Alameda Frieira": two road parts) is joined in order, so no
+        // part is dropped from the comparison.
+        let mut raw: Vec<(String, String)> = Vec::new();
         for (value, label) in parse_address(text, &options) {
-            let norm = normalize(&label, &value);
-            if norm.is_empty() {
-                continue;
-            }
-            match parts.get_mut(&label) {
-                // A repeated label (rare) keeps the first value.
-                Some(_) => {}
-                None => {
-                    parts.insert(label, norm);
+            match raw.iter_mut().find(|(l, _)| *l == label) {
+                Some((_, joined)) => {
+                    joined.push(' ');
+                    joined.push_str(&value);
                 }
+                None => raw.push((label, value)),
+            }
+        }
+        let mut parts: HashMap<String, Vec<String>> = HashMap::new();
+        for (label, value) in raw {
+            let norm = normalize(&label, &value);
+            if !norm.is_empty() {
+                parts.insert(label, norm);
             }
         }
         Normalized { parts }
@@ -533,7 +564,7 @@ pub fn match_normalized(a: &Normalized, b: &Normalized, options: &MatchOptions) 
     let mut place_differs = 0;
     let mut street_agrees = false;
     let mut place_agrees = false;
-    let mut street_word_missing = false;
+    let mut name_inexact = false;
     for (label, weight) in WEIGHTS {
         let (xa, xb) = (a.all(label), b.all(label));
         let outcome = match (xa.is_empty(), xb.is_empty()) {
@@ -560,10 +591,10 @@ pub fn match_normalized(a: &Normalized, b: &Normalized, options: &MatchOptions) 
         // A unit, house number or PO box on one side only: a building and a flat, a street and a
         // house on it. Never `Same`.
         one_sided_blocks_same |= outcome == Outcome::OneSided && DECISIVE.contains(&label);
-        // "Via Costa" may be "Via Paolo Costa" or another street: a missing word, not a typo,
-        // leaves the street open.
-        street_word_missing |=
-            outcome == Outcome::Similar && label == "road" && best_similarity(xa, xb) < 0.85;
+        // A street or place name that is only close ("Hill St" / "Mill St", "Via Costa" / "Via
+        // Paolo Costa", "Clinton" / "Clifton", "N Main St" / "Main St") may be a typo or another
+        // place: it scores, but never makes `same`. Two swapped letters are taken as a typo.
+        name_inexact |= outcome == Outcome::Similar && !swapped_letters(xa, xb);
         street_agrees |= agrees && matches!(label, "road" | "po_box" | "house");
         place_agrees |= agrees && matches!(label, "postcode" | "city");
         if outcome == Outcome::Differ && matches!(label, "postcode" | "city" | "state") {
@@ -590,7 +621,7 @@ pub fn match_normalized(a: &Normalized, b: &Normalized, options: &MatchOptions) 
         && place_agrees
         && place_differs == 0
         && !one_sided_blocks_same
-        && !street_word_missing
+        && !name_inexact
     {
         Verdict::Same
     } else if score < options.different_threshold {
@@ -875,6 +906,53 @@ mod tests {
             &v(&["north main street"]),
             &v(&["south oak street"])
         ));
+    }
+
+    #[test]
+    fn a_name_one_letter_off_is_open() {
+        for (a, b) in [
+            (
+                "100 Hill St, Springfield, IL 62704",
+                "100 Mill St, Springfield, IL 62704",
+            ),
+            (
+                "100 Avenue A, New York, NY 10009",
+                "100 Avenue B, New York, NY 10009",
+            ),
+            ("100 Main St, Clinton, NJ", "100 Main St, Clifton, NJ"),
+            (
+                "100 N Main St, Springfield, IL 62704",
+                "100 Main St, Springfield, IL 62704",
+            ),
+        ] {
+            assert_ne!(m(a, b).verdict, Verdict::Same, "{a} / {b}");
+        }
+        let r = m(
+            "12 Wellington Rd, Leeds LS1 4AP",
+            "12 Wellingtom Rd, Leeds LS1 4AP",
+        );
+        assert_eq!(r.verdict, Verdict::Unsure, "{r:?}");
+        let r = m(
+            "12 Wellington Rd, Leeds LS1 4AP",
+            "12 Wellingotn Rd, Leeds LS1 4AP",
+        );
+        assert_eq!(r.verdict, Verdict::Same, "{r:?}");
+        let v = |t: &str| vec![t.to_string()];
+        assert!(swapped_letters(
+            &v("old fayston road"),
+            &v("old faytson road")
+        ));
+        assert!(!swapped_letters(&v("hill street"), &v("mill street")));
+        assert!(!swapped_letters(&v("abcd street"), &v("abdc street")));
+    }
+
+    #[test]
+    fn every_road_part_is_compared() {
+        let r = m(
+            "Aldea, Alameda Frieira 6, 32236 Padrenda",
+            "Aldea, Tlameda Frieira 6, 32236 Padrenda",
+        );
+        assert_ne!(r.verdict, Verdict::Same, "{r:?}");
     }
 
     #[test]

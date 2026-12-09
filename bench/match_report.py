@@ -36,6 +36,7 @@ DECISIVE_KINDS = (
     "unit",
     "unit_dropped",
     "street",
+    "near_street",
     "direction",
     "place",
     "neighbour",
@@ -137,8 +138,8 @@ def markdown(r: dict[str, Any]) -> str:
     curve = list(r["dev_curve"].values())
     floor_note = (
         " Dev precision reaches it at every threshold tried: the rules (a house number, unit,"
-        " street or place that differs, or one missing) decide `same`, not the score, and the"
-        " default keeps a margin."
+        " street or place that differs or is missing, or a name that only nearly agrees) decide"
+        " `same`, not the score, and the default keeps a margin."
         if r["tuned_threshold"] == GRID[0]
         else ""
     )
@@ -179,7 +180,8 @@ def markdown(r: dict[str, Any]) -> str:
         "",
         "Pairs come from the held-out eval sets (bench/pairs.py); their inputs share the eval sets'"
         " layouts, so these numbers are an upper bound until the independent set (F11). No country"
-        " hint is passed.",
+        " hint is passed. Their typos are all two swapped letters, which postalite accepts; any"
+        " other spelling difference in a name gives `unsure`, so recall on other typos is lower.",
     ]
     return "\n".join(lines) + "\n"
 

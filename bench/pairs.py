@@ -4,11 +4,11 @@ Positives are an eval record and a typed rewrite of it (``bench.build.messy``: l
 commas, street type, a typo in the street, a dropped city or postcode, unit format, state spelled
 out), plus a ZIP+4 postcode (US) and a spelled-out ordinal street. Hard negatives are the same
 record with the house number moved a little or dropped, the unit changed or dropped, the street
-swapped for another on the same number or its compass word turned round ("N" for "S"), the place
-(city, postcode, state) swapped for another, and a neighbour on the same street; half of them are
-also rewritten, so a negative is not simply a different string. Records are split into dev and
-test halves by id, and a pair only ever uses records of one half, so tuning on dev never sees a
-test address.
+swapped for another on the same number, one letter away ("Mill" for "Hill") or with its compass
+word turned round ("N" for "S"), the place (city, postcode, state) swapped for another, and a
+neighbour on the same street; half of them are also rewritten, so a negative is not simply a
+different string. Records are split into dev and test halves by id, and a pair only ever uses
+records of one half, so tuning on dev never sees a test address.
 
 Nothing here touches training data: every input comes from ``bench/data/<cc>/eval.jsonl``.
 """
@@ -40,7 +40,7 @@ class Pair:
     b: str
     same: bool
     kind: str  # positives: rewrite, zip4, ordinal; negatives: number, number_dropped, unit,
-    # unit_dropped, street, direction, place, neighbour
+    # unit_dropped, street, near_street, direction, place, neighbour
     half: str  # dev | test
 
 
@@ -110,6 +110,19 @@ def _flipped_direction(road: str, country: str) -> str | None:
     return None
 
 
+def _near_street(road: str, rng: random.Random) -> str | None:
+    """Another street one letter away ("Hill St" → "Mill St"): the first letter of the longest
+    name word changed. Real streets differ like this; a matcher cannot tell it from a typo."""
+    words = road.split()
+    longest = max(range(len(words)), key=lambda i: len(words[i]), default=-1)
+    if longest < 0 or len(words[longest]) < 4 or not words[longest].isalpha():
+        return None
+    w = words[longest]
+    first = rng.choice([ch for ch in "BCDFGHLMPRSTW" if ch != w[0].upper()])
+    words[longest] = (first if w[0].isupper() else first.lower()) + w[1:]
+    return " ".join(words)
+
+
 def _spelled_ordinal(road: str) -> str | None:
     words = road.split()
     changed = [ORDINAL_WORDS.get(w.lower(), w) for w in words]
@@ -150,6 +163,9 @@ def pairs_for(records: list[Record], per_country: int, seed: int) -> Iterator[Pa
         if number and len(c) > 2:
             no_number = {k: v for k, v in c.items() if k != "house_number"}
             yield Pair(cc, r.input, _variant(r, no_number, rng), False, "number_dropped", h)
+        near = _near_street(c.get("road", ""), rng)
+        if near and number:
+            yield Pair(cc, r.input, _variant(r, {**c, "road": near}, rng), False, "near_street", h)
         flipped = _flipped_direction(c.get("road", ""), cc)
         if flipped and number:
             turned = {**c, "road": flipped}

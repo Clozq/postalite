@@ -43,7 +43,9 @@ address from elsewhere still gets a best-effort parse. Accuracy per country, aga
 others: `bench/results/`.
 
 `match` (libpostal has no equivalent) says `same`, `different` or `unsure`, with a score and the
-reasons. A different house number, unit or PO box, or a clearly different street, is never `same`.
+reasons. A different or missing house number, unit or PO box, a different street (including "N"
+for "S") or a different place is never `same`; a street or town name that only nearly agrees
+("Hill St" and "Mill St") is at most `unsure`, though two swapped letters are taken as a typo.
 `dedupe` groups a list into clusters of the same place, comparing only addresses that share a
 postcode, city or street word with the house number, so 100,000 addresses take seconds.
 
