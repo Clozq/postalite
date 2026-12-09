@@ -50,8 +50,10 @@ str]]`, one `(component, outcome, left, right)` per compared component. Outcome 
 `"similar"`, `"differ"` or `"one_sided"`.
 
 ```python
-r = postalite.match("500 N Michigan Ave Apt 4B, Chicago, IL 60611",
-                    "500 North Michigan Avenue #4b, Chicago IL 60611")
+r = postalite.match(
+    "500 N Michigan Ave Apt 4B, Chicago, IL 60611",
+    "500 North Michigan Avenue #4b, Chicago IL 60611",
+)
 r.verdict, r.score
 # ('same', 1.0)
 ```
@@ -63,8 +65,9 @@ input order. Only addresses that share a postcode, city or street word with the 
 compared, so 100,000 addresses take about two seconds.
 
 ```python
-postalite.dedupe(["10 Downing St, London SW1A 2AA", "12 High St, Cambridge",
-                  "10 downing street london sw1a2aa"])
+postalite.dedupe(
+    ["10 Downing St, London SW1A 2AA", "12 High St, Cambridge", "10 downing street london sw1a2aa"]
+)
 # [[0, 2], [1]]
 ```
 
