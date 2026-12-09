@@ -358,7 +358,11 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         "the same order as their clean record, ignoring punctuation and the unit; the table below "
         "gives each country. Punctuation still differs: Spain puts a comma after the road, and "
         'Brazil writes "City - UF" where postalite\'s formatter writes "City UF", which '
-        "postalite reads the same way.",
+        "postalite reads the same way. In 8 Brazilian records OpenStreetMap's city or district "
+        'tag itself holds the state ("Bandeirantes - PR"); postalite labels that state, which '
+        "the eval labels score as a miss, so its Brazil state F1 is "
+        f"{label_f1(result, 'br/eval', 'state')} on the clean set and "
+        f"{label_f1(result, 'br/opencage', 'state')} on this one.",
         "",
         "No set here is text typed by people, so none of them measures how postalite does on real "
         "user input; that needs a human-written set, which postalite does not have yet.",
@@ -441,6 +445,13 @@ def page(result: dict[str, Any], rpath: Path, match: dict[str, Any], mpath: Path
         "",
     ]
     return "\n".join(lines)
+
+
+def label_f1(result: dict[str, Any], set_name: str, label: str) -> str:
+    """postalite's F1 for one label of one set, or "n/a"."""
+    scored = result["tools"]["postalite"].get("sets", {}).get(set_name, {})
+    f = scored.get("labels", {}).get(label, {}).get("f1")
+    return "n/a" if f is None else f"{f:.3f}"
 
 
 def f1_exact(result: dict[str, Any], tool: str, set_name: str) -> str:

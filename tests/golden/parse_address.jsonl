@@ -55,3 +55,5 @@
 {"fn": "parse_address", "input": "25 - 27 High Street, Seaford, BN25 1PA", "country": "GB", "expected": [["25 - 27", "house_number"], ["high street", "road"], ["seaford", "city"], ["bn25 1pa", "postcode"]]}
 {"fn": "parse_address", "input": "25 — 27 High Street, Seaford, BN25 1PA", "country": "GB", "expected": [["25 — 27", "house_number"], ["high street", "road"], ["seaford", "city"], ["bn25 1pa", "postcode"]]}
 {"fn": "parse_address", "input": "Rua Santos Dumont, 500-A, Centro, Mallet, 84570-000", "expected": [["rua santos dumont", "road"], ["500-a", "house_number"], ["centro", "suburb"], ["mallet", "city"], ["84570-000", "postcode"]]}
+{"fn": "parse_address", "input": "743 Tamborine - Oxenford Road, Upper Coomera QLD 4209", "expected": [["743", "house_number"], ["tamborine - oxenford road", "road"], ["upper coomera", "city"], ["qld", "state"], ["4209", "postcode"]]}
+{"fn": "parse_address", "input": "25 - 27 High Street, Seaford, BN25 1PA", "expected": [["25 - 27", "house_number"], ["high street", "road"], ["seaford", "city"], ["bn25 1pa", "postcode"]]}

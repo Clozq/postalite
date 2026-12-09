@@ -18,7 +18,17 @@ fn is_separator(c: char) -> bool {
 
 /// Hyphen-minus, the Unicode hyphens and dashes, minus sign and full-width hyphen.
 fn is_dash(c: char) -> bool {
-    matches!(c, '-' | '\u{2010}'..='\u{2015}' | '\u{2212}' | '\u{ff0d}')
+    matches!(
+        c,
+        '-' | '\u{2010}'
+            ..='\u{2015}'
+                | '\u{2212}'
+                | '\u{2e3a}'
+                | '\u{2e3b}'
+                | '\u{fe58}'
+                | '\u{fe63}'
+                | '\u{ff0d}'
+    )
 }
 
 /// Tokens in order. Empty or separator-only text gives no tokens.
@@ -125,7 +135,10 @@ mod tests {
             ]
         );
         assert_eq!(dashes("Rua \u{2014}\u{2014} X")[1], ("X", false, true));
-        for dash in ["\u{2010}", "\u{2012}", "\u{2015}", "\u{2212}", "\u{ff0d}"] {
+        for dash in [
+            "\u{2010}", "\u{2012}", "\u{2015}", "\u{2212}", "\u{2e3a}", "\u{fe58}", "\u{fe63}",
+            "\u{ff0d}",
+        ] {
             assert_eq!(
                 dashes(&format!("A {dash} B"))[1],
                 ("B", false, true),

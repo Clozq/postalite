@@ -17,6 +17,8 @@ import postalite
 ### `parse_address(address, language=None, country=None) -> list[tuple[str, str]]`
 
 The labelled parts of `address` in input order, as `(value, label)` pairs, lower-cased.
+A dash standing alone between spaces separates words like a space ("Mallet - PR" gives city
+`mallet`, state `pr`); inside one part it is kept as typed ("25 - 27" stays one house number).
 `language` is accepted for libpostal compatibility and unused.
 
 ```python
