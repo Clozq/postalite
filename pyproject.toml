@@ -10,11 +10,27 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.9"
 dynamic = ["version"]
+keywords = ["address", "parser", "libpostal", "geocoding", "normalization", "deduplication"]
 classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
     "Programming Language :: Rust",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
 ]
+
+[project.scripts]
+postalite = "postalite.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/postalite/postalite"
+Source = "https://github.com/postalite/postalite"
+Issues = "https://github.com/postalite/postalite/issues"
 
 [dependency-groups]
 dev = ["maturin>=1.7,<2", "ruff", "mypy", "pytest", "pyyaml", "types-pyyaml"]
@@ -38,7 +54,7 @@ target-version = "py39"
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM"]
 
 [tool.mypy]
-files = ["python", "tests/python", "bench", "training"]
+files = ["python", "tests/python", "bench", "training", "scripts"]
 mypy_path = "python:tests/python:."
 explicit_package_bases = true
 strict = true

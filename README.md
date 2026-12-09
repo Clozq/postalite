@@ -5,6 +5,16 @@ Python, Node and the browser.
 
 > Status: early development. Nothing is published yet.
 
+## Install
+
+```sh
+pip install postalite
+```
+
+Prebuilt wheels for Linux (x64 and arm64, glibc and musl), macOS (Intel and Apple) and Windows
+x64, for every Python from 3.9 up: no compiler, no data download, the model is inside. Other
+platforms build from the source package with a Rust toolchain.
+
 ## Use (Python)
 
 ```python
@@ -49,13 +59,58 @@ for "S"), house name or place is never `same`; a street or town name that only n
 `dedupe` groups a list into clusters of the same place, comparing only addresses that share a
 postcode, city or street word with the house number, so 100,000 addresses take seconds.
 
+## Coming from libpostal (pypostal)
+
+Change the import; the calls stay the same:
+
+```python
+# from postal.parser import parse_address
+# from postal.expand import expand_address
+from postalite.compat.expand import expand_address
+from postalite.compat.parser import parse_address
+
+parse_address("The Book Club 100-106 Leonard St Shoreditch London EC2A 4RH, United Kingdom")
+expand_address("Quatre vingt douze Ave des Champs-Élysées")
+```
+
+`parse_address(address, language=None, country=None)` and `expand_address(address,
+languages=None, ...)` take pypostal's arguments, and `postalite.compat.expand` has libpostal's
+`ADDRESS_*` flags. Differences:
+
+- `expand_address`'s text options (`latin_ascii`, `lowercase`, `expand_numex`, `roman_numerals`
+  and the rest, listed in `postalite.compat.expand.IGNORED_OPTIONS`) are accepted and ignored:
+  text is always cleaned one way (Unicode form, lower case, accents stripped).
+- Abbreviations expand from the English dictionary only ("St", "Ave", "Apt"...); number words
+  are not turned into digits, so "Quatre vingt douze" stays words where libpostal gives "92".
+- Parsing covers the ten launch countries; elsewhere it is a best effort. In pypostal's example
+  above, "Shoreditch" (no comma before it) is read as part of the road, not a suburb.
+- `postal.near_dupe`, `postal.dedupe` and `postal.normalize` have no counterpart; use
+  `postalite.match` and `postalite.dedupe`.
+
+## Command line
+
+```sh
+postalite parse "10 Downing Street, London SW1A 2AA"
+postalite parse --csv customers.csv --column address --out parsed.csv
+postalite expand --csv - < addresses.csv
+postalite match --csv orders.csv --columns billing shipping --country us
+```
+
+The output is CSV: every input column, then one column per label (`parse`), `expansions` joined
+with `|` (`expand`), or `verdict` and `score` (`match`). Without addresses or `--csv` it reads a
+CSV from stdin; a file with one column (two for `match`) needs no `--column`.
+
 ## Develop
 
 Requirements: Rust (stable), [uv](https://docs.astral.sh/uv/), GNU make.
 
 ```sh
 make check   # format, lint, types and tests for every layer
+make wheels  # every release wheel, cross-built (rustup targets, ziglang, cargo-xwin)
 ```
+
+CI (`.github/workflows/release.yml`) builds the same wheels natively and installs each into a
+clean environment on its own OS.
 
 ## License
 

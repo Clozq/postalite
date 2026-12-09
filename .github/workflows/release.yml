@@ -1,0 +1,127 @@
+name: release
+
+# Builds every wheel and the source package, checks their tags and sizes, and installs each
+# into a clean environment on its own OS with no compiler. Publishing is added at release (F12).
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - ".github/workflows/release.yml"
+      - "pyproject.toml"
+      - "Cargo.toml"
+      - "bindings/**"
+      - "crates/**"
+      - "python/**"
+      - "scripts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheel ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: manylinux-x86_64, runner: ubuntu-latest, target: x86_64, manylinux: "2014" }
+          - { name: manylinux-aarch64, runner: ubuntu-24.04-arm, target: aarch64, manylinux: "2014" }
+          - { name: musllinux-x86_64, runner: ubuntu-latest, target: x86_64, manylinux: musllinux_1_2 }
+          - { name: musllinux-aarch64, runner: ubuntu-24.04-arm, target: aarch64, manylinux: musllinux_1_2 }
+          - { name: macos-universal2, runner: macos-latest, target: universal2-apple-darwin, manylinux: auto }
+          - { name: windows-x64, runner: windows-latest, target: x64, manylinux: auto }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --out dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/check_wheels.py dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.name }}
+          path: dist
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The source package builds with a Rust toolchain (preinstalled on GitHub's runners).
+      - run: python -m pip install dist/*.tar.gz && python scripts/smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist
+
+  install:
+    name: install ${{ matrix.wheel }} on ${{ matrix.runner }} (py${{ matrix.python }})
+    needs: wheels
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, wheel: manylinux-x86_64, python: "3.9" }
+          - { runner: ubuntu-latest, wheel: manylinux-x86_64, python: "3.13" }
+          - { runner: ubuntu-24.04-arm, wheel: manylinux-aarch64, python: "3.12" }
+          - { runner: macos-latest, wheel: macos-universal2, python: "3.12" }
+          - { runner: macos-15-intel, wheel: macos-universal2, python: "3.9" }
+          - { runner: windows-latest, wheel: windows-x64, python: "3.12" }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel-${{ matrix.wheel }}
+          path: dist
+      # A fresh venv, wheels only, no index: proves the wheel needs no compiler.
+      - run: |
+          python -m venv clean
+          if [ -d clean/Scripts ]; then bin=clean/Scripts; else bin=clean/bin; fi
+          "$bin/python" -m pip install --only-binary :all: --no-index --find-links dist postalite
+          "$bin/python" scripts/smoke.py
+          "$bin/postalite" parse "10 Downing Street, London SW1A 2AA"
+
+  install-musl:
+    name: install ${{ matrix.wheel }} in Alpine
+    needs: wheels
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, wheel: musllinux-x86_64 }
+          - { runner: ubuntu-24.04-arm, wheel: musllinux-aarch64 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel-${{ matrix.wheel }}
+          path: dist
+      - run: >
+          docker run --rm -v "$PWD:/w" -w /w python:3.12-alpine sh -c
+          "pip install --only-binary :all: --no-index --find-links dist postalite
+          && python scripts/smoke.py"

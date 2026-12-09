@@ -1,5 +1,5 @@
 # One command checks every layer: `make check`. Run from the repo root.
-.PHONY: check rust python bench train-data train-parser
+.PHONY: check rust python bench train-data train-parser wheels
 
 check: rust python
 
@@ -29,3 +29,18 @@ train-data:
 # Parser model from the training data, bundled into the core (training/train_parser.py).
 train-parser:
 	$(PYTHON) -m training.train_parser $(TRAIN_ARGS)
+
+# Every release wheel, cross-built on the heavy-work machine (needs the rustup targets, ziglang and
+# cargo-xwin; README, "Develop"). CI builds the same set natively.
+MATURIN ?= uv run --no-sync maturin
+WHEEL_PY ?= uv run --no-sync python
+wheels:
+	rm -rf dist
+	$(MATURIN) build --release --out dist --target universal2-apple-darwin
+	$(MATURIN) build --release --out dist --zig --target x86_64-unknown-linux-gnu --compatibility manylinux2014
+	$(MATURIN) build --release --out dist --zig --target aarch64-unknown-linux-gnu --compatibility manylinux2014
+	$(MATURIN) build --release --out dist --zig --target x86_64-unknown-linux-musl --compatibility musllinux_1_2
+	$(MATURIN) build --release --out dist --zig --target aarch64-unknown-linux-musl --compatibility musllinux_1_2
+	$(MATURIN) build --release --out dist --target x86_64-pc-windows-msvc
+	$(MATURIN) sdist --out dist
+	$(WHEEL_PY) scripts/check_wheels.py dist --expect macosx manylinux2014_x86_64 manylinux2014_aarch64 musllinux_1_2_x86_64 musllinux_1_2_aarch64 win_amd64
