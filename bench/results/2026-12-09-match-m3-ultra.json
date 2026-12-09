@@ -7,63 +7,63 @@
     "python": "3.12.12"
   },
   "pairs": {
-    "count": 17416,
-    "sha256": "5553a023959243e65b23bf6acf1b358a8e3ca102911479ca8db19568ae65b0e4",
-    "dev": 8651,
-    "test": 8765
+    "count": 18316,
+    "sha256": "c555034268c6221fdfa26777b6e1fdc3ed137730e543329e22a9eacfa04cf1e2",
+    "dev": 9077,
+    "test": 9239
   },
   "tuned_threshold": 0.5,
   "threshold": 0.7,
   "dev_curve": {
     "0.5": {
       "precision": 1.0,
-      "recall": 0.9766,
-      "tp": 1542,
+      "recall": 0.9773,
+      "tp": 1682,
       "fp": 0,
-      "fn": 37
+      "fn": 39
     },
     "0.6": {
       "precision": 1.0,
-      "recall": 0.9766,
-      "tp": 1542,
+      "recall": 0.9773,
+      "tp": 1682,
       "fp": 0,
-      "fn": 37
+      "fn": 39
     },
     "0.7": {
       "precision": 1.0,
-      "recall": 0.9766,
-      "tp": 1542,
+      "recall": 0.9773,
+      "tp": 1682,
       "fp": 0,
-      "fn": 37
+      "fn": 39
     },
     "0.8": {
       "precision": 1.0,
-      "recall": 0.9702,
-      "tp": 1532,
+      "recall": 0.9715,
+      "tp": 1672,
       "fp": 0,
-      "fn": 47
+      "fn": 49
     },
     "0.9": {
       "precision": 1.0,
-      "recall": 0.8068,
-      "tp": 1274,
+      "recall": 0.8216,
+      "tp": 1414,
       "fp": 0,
-      "fn": 305
+      "fn": 307
     }
   },
   "test": {
     "precision": 1.0,
-    "recall": 0.9755,
-    "tp": 1551,
+    "recall": 0.9754,
+    "tp": 1705,
     "fp": 0,
-    "fn": 39
+    "fn": 43
   },
   "dev": {
     "precision": 1.0,
-    "recall": 0.9766,
-    "tp": 1542,
+    "recall": 0.9773,
+    "tp": 1682,
     "fp": 0,
-    "fn": 37
+    "fn": 39
   },
   "per_country": {
     "AU": {
@@ -110,10 +110,10 @@
     },
     "GB": {
       "precision": 1.0,
-      "recall": 0.9936,
-      "tp": 155,
+      "recall": 0.9841,
+      "tp": 309,
       "fp": 0,
-      "fn": 1
+      "fn": 5
     },
     "IN": {
       "precision": 1.0,
@@ -140,7 +140,7 @@
   "decisive_mismatches_called_same": 0,
   "dedupe": {
     "addresses": 100000,
-    "seconds": 2.05,
+    "seconds": 1.94,
     "duplicate_groups": 16853,
     "groups_kept_together": 0.9839,
     "clusters": 76983

@@ -51,3 +51,5 @@
 {"fn": "match", "a": "100 North Main Street, Springfield, IL 62704", "b": "100 N Main St, Springfield, IL 62704", "expected": "same"}
 {"fn": "match", "a": "100 Hill St, Springfield, IL 62704", "b": "100 Mill St, Springfield, IL 62704", "expected": "unsure"}
 {"fn": "match", "a": "100 Main St, Clinton, NJ", "b": "100 Main St, Clifton, NJ", "expected": "unsure"}
+{"fn": "match", "a": "Rose Cottage, Church Lane, Little Snoring, NR21 0AA", "b": "Ivy Cottage, Church Lane, Little Snoring, NR21 0AA", "expected": "different"}
+{"fn": "match", "a": "Rose Cottage, Church Lane, Little Snoring, NR21 0AA", "b": "rose cottage church lane little snoring nr21 0aa", "expected": "same"}

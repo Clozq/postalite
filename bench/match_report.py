@@ -40,6 +40,8 @@ DECISIVE_KINDS = (
     "direction",
     "place",
     "neighbour",
+    "house_name",
+    "house_dropped",
 )
 
 
@@ -138,8 +140,8 @@ def markdown(r: dict[str, Any]) -> str:
     curve = list(r["dev_curve"].values())
     floor_note = (
         " Dev precision reaches it at every threshold tried: the rules (a house number, unit,"
-        " street or place that differs or is missing, or a name that only nearly agrees) decide"
-        " `same`, not the score, and the default keeps a margin."
+        " street, house name or place that differs or is missing, or a name that only nearly"
+        " agrees) decide `same`, not the score, and the default keeps a margin."
         if r["tuned_threshold"] == GRID[0]
         else ""
     )
@@ -157,8 +159,8 @@ def markdown(r: dict[str, Any]) -> str:
         "| Recall | " + " | ".join(f"{v['recall']:.3f}" for v in curve) + " |",
         "",
         f"**Test: precision {t['precision']:.3f}, recall {t['recall']:.3f}** for `same`"
-        f" (tp {t['tp']}, fp {t['fp']}, fn {t['fn']}). Number, unit, street or place mismatches"
-        f" called `same`: {r['decisive_mismatches_called_same']}.",
+        f" (tp {t['tp']}, fp {t['fp']}, fn {t['fn']}). Number, unit, street, house or place"
+        f" mismatches called `same`: {r['decisive_mismatches_called_same']}.",
         "",
         "| Country | Precision | Recall | tp | fp | fn |",
         "|---|---|---|---|---|---|",

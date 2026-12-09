@@ -2,13 +2,14 @@
 
 Positives are an eval record and a typed rewrite of it (``bench.build.messy``: lower case, no
 commas, street type, a typo in the street, a dropped city or postcode, unit format, state spelled
-out), plus a ZIP+4 postcode (US) and a spelled-out ordinal street. Hard negatives are the same
-record with the house number moved a little or dropped, the unit changed or dropped, the street
-swapped for another on the same number, one letter away ("Mill" for "Hill") or with its compass
-word turned round ("N" for "S"), the place (city, postcode, state) swapped for another, and a
-neighbour on the same street; half of them are also rewritten, so a negative is not simply a
-different string. Records are split into dev and test halves by id, and a pair only ever uses
-records of one half, so tuning on dev never sees a test address.
+out), plus a ZIP+4 postcode (US), a spelled-out ordinal street and a GB house name typed two ways.
+Hard negatives are the same record with the house number moved a little or dropped, the unit
+changed or dropped, the street swapped for another on the same number, one letter away ("Mill"
+for "Hill") or with its compass word turned round ("N" for "S"), the place (city, postcode,
+state) swapped for another, a neighbour on the same street, and for a GB home known by name,
+another name or none; half of them are also rewritten, so a negative is not simply a different
+string. Records are split into dev and test halves by id, and a pair only ever uses records of
+one half, so tuning on dev never sees a test address.
 
 Nothing here touches training data: every input comes from ``bench/data/<cc>/eval.jsonl``.
 """
@@ -39,8 +40,9 @@ class Pair:
     a: str
     b: str
     same: bool
-    kind: str  # positives: rewrite, zip4, ordinal; negatives: number, number_dropped, unit,
-    # unit_dropped, street, near_street, direction, place, neighbour
+    kind: str  # positives: rewrite, zip4, ordinal, house_rewrite; negatives: number,
+    # number_dropped, unit, unit_dropped, street, near_street, direction, place, neighbour,
+    # house_name, house_dropped
     half: str  # dev | test
 
 
@@ -110,6 +112,28 @@ def _flipped_direction(road: str, country: str) -> str | None:
     return None
 
 
+HOUSE_NAMES = (
+    "Rose Cottage", "Ivy Cottage", "The Old Rectory", "Manor Farm",
+    "Orchard House", "The Laurels", "Mill House", "Holly Lodge",
+)  # fmt: skip
+
+
+def _house_pairs(r: Record, h: str) -> Iterator[Pair]:
+    """GB homes known by name, not number (no eval record has one): a named house typed two
+    ways (positive), another named house on the same street, and the bare street (negatives)."""
+    c = r.components
+    if r.country != "GB" or not c.get("house_number") or not c.get("road"):
+        return
+    k = int(_key(r.id)[:8], 16)
+    name, other = HOUSE_NAMES[k % len(HOUSE_NAMES)], HOUSE_NAMES[(k + 1) % len(HOUSE_NAMES)]
+    street = compose("GB", {x: v for x, v in c.items() if x not in ("house_number", "unit")})
+    named = f"{name}, {street}"
+    typed = f"{name}, {street}".lower().replace(",", "")
+    yield Pair("GB", named, typed, True, "house_rewrite", h)
+    yield Pair("GB", named, f"{other}, {street}", False, "house_name", h)
+    yield Pair("GB", named, street, False, "house_dropped", h)
+
+
 def _near_street(road: str, rng: random.Random) -> str | None:
     """Another street one letter away ("Hill St" → "Mill St"): the first letter of the longest
     name word changed. Real streets differ like this; a matcher cannot tell it from a typo."""
@@ -163,6 +187,7 @@ def pairs_for(records: list[Record], per_country: int, seed: int) -> Iterator[Pa
         if number and len(c) > 2:
             no_number = {k: v for k, v in c.items() if k != "house_number"}
             yield Pair(cc, r.input, _variant(r, no_number, rng), False, "number_dropped", h)
+        yield from _house_pairs(r, h)
         near = _near_street(c.get("road", ""), rng)
         if near and number:
             yield Pair(cc, r.input, _variant(r, {**c, "road": near}, rng), False, "near_street", h)

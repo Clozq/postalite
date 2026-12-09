@@ -565,6 +565,9 @@ pub fn match_normalized(a: &Normalized, b: &Normalized, options: &MatchOptions) 
     let mut street_agrees = false;
     let mut place_agrees = false;
     let mut name_inexact = false;
+    // With no house number, a house name ("Rose Cottage") is what tells two homes apart.
+    let numbered = !a.all("house_number").is_empty() || !b.all("house_number").is_empty();
+    let mut house_conflict = false;
     for (label, weight) in WEIGHTS {
         let (xa, xb) = (a.all(label), b.all(label));
         let outcome = match (xa.is_empty(), xb.is_empty()) {
@@ -591,6 +594,14 @@ pub fn match_normalized(a: &Normalized, b: &Normalized, options: &MatchOptions) 
         // A unit, house number or PO box on one side only: a building and a flat, a street and a
         // house on it. Never `Same`.
         one_sided_blocks_same |= outcome == Outcome::OneSided && DECISIVE.contains(&label);
+        // Two house names, or a house name and none: with no number, two homes on one street (or
+        // a home and the street), decisive when the names differ; beside a number, never `same`.
+        if label == "house" {
+            let unnumbered = !numbered;
+            decisive_differ |= outcome == Outcome::Differ && unnumbered;
+            one_sided_blocks_same |= outcome == Outcome::OneSided && unnumbered;
+            house_conflict |= outcome == Outcome::Differ;
+        }
         // A street or place name that is only close ("Hill St" / "Mill St", "Via Costa" / "Via
         // Paolo Costa", "Clinton" / "Clifton", "N Main St" / "Main St") may be a typo or another
         // place: it scores, but never makes `same`. Two swapped letters are taken as a typo.
@@ -622,6 +633,7 @@ pub fn match_normalized(a: &Normalized, b: &Normalized, options: &MatchOptions) 
         && place_differs == 0
         && !one_sided_blocks_same
         && !name_inexact
+        && !house_conflict
     {
         Verdict::Same
     } else if score < options.different_threshold {
@@ -953,6 +965,30 @@ mod tests {
             "Aldea, Tlameda Frieira 6, 32236 Padrenda",
         );
         assert_ne!(r.verdict, Verdict::Same, "{r:?}");
+    }
+
+    #[test]
+    fn house_names_tell_homes_apart() {
+        let rose = "Rose Cottage, Church Lane, Little Snoring, NR21 0AA";
+        let ivy = "Ivy Cottage, Church Lane, Little Snoring, NR21 0AA";
+        assert_eq!(m(rose, ivy).verdict, Verdict::Different);
+        assert_ne!(
+            m(rose, "Church Lane, Little Snoring, NR21 0AA").verdict,
+            Verdict::Same
+        );
+        let typed = "rose cottage church lane little snoring nr21 0aa";
+        assert_eq!(m(rose, typed).verdict, Verdict::Same);
+        let a = "The Old Rectory, 4 High Street, Cambridge CB24 5NN";
+        assert_eq!(
+            m(a, "4 High Street, Cambridge CB24 5NN").verdict,
+            Verdict::Same
+        );
+        assert_ne!(
+            m(a, "Manor Farm, 4 High Street, Cambridge CB24 5NN").verdict,
+            Verdict::Same
+        );
+        let homes = [rose, ivy, "Church Lane, Little Snoring, NR21 0AA"];
+        assert_eq!(dedupe(&homes, &MatchOptions::default()).len(), 3);
     }
 
     #[test]
