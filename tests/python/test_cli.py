@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import csv
 import io
+import os
+import shlex
 import subprocess
 import sys
 import time
@@ -116,3 +118,60 @@ def test_module_entry_point_and_stdin() -> None:
     )
     (row,) = rows(done.stdout)
     assert row["postcode"] == "sw1a 2aa"
+
+
+def run_cli(
+    args: list[str], data: bytes, env: dict[str, str] | None = None
+) -> tuple[int, str, str]:
+    done = subprocess.run(
+        [sys.executable, "-m", "postalite", *args],
+        input=data,
+        capture_output=True,
+        env={**os.environ, **(env or {})},
+        check=False,
+    )
+    return done.returncode, done.stdout.decode("utf-8"), done.stderr.decode("utf-8")
+
+
+def test_stdin_with_a_bom_and_utf8_stdout_whatever_the_locale() -> None:
+    data = "﻿address\n東京都千代田区1-1\n".encode()
+    code, out, err = run_cli(["parse", "--column", "address"], data, {"PYTHONIOENCODING": "cp1252"})
+    assert code == 0, err
+    assert rows(out)[0]["address"] == "東京都千代田区1-1"
+
+
+def test_a_latin1_csv_says_so_in_one_line(tmp_path: Path) -> None:
+    src = tmp_path / "in.csv"
+    src.write_bytes(b'address\n"12 Rue de la Paix, Montr\xe9al"\n')
+    code, _, err = run_cli(["expand", "--csv", str(src)], b"")
+    assert code == 2 and err.count("\n") == 1 and "--encoding" in err, err
+    code, out, err = run_cli(["expand", "--csv", str(src), "--encoding", "latin-1"], b"")
+    assert code == 0, err
+    assert rows(out)[0]["address"] == "12 Rue de la Paix, Montréal"
+
+
+def test_out_cannot_overwrite_the_input(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    src = tmp_path / "in.csv"
+    src.write_text("address\n123 Main St\n", encoding="utf-8")
+    assert main(["parse", "--csv", str(src), "--out", str(src)]) == 2
+    assert "--out is the input file" in capsys.readouterr().err
+    assert src.read_text(encoding="utf-8") == "address\n123 Main St\n"
+
+
+def test_ragged_rows(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    src = tmp_path / "in.csv"
+    src.write_text("id,address\n1\n2,123 Main St,extra\n", encoding="utf-8")
+    assert main(["parse", "--csv", str(src), "--column", "address"]) == 2
+    out, err = capsys.readouterr()
+    assert "line 3 has 3 fields but the header has 2" in err
+    assert rows(out)[0]["id"] == "1"  # a short row is padded
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX shell and head")
+def test_closed_pipe_is_quiet(tmp_path: Path) -> None:
+    src = tmp_path / "in.csv"
+    src.write_text("address\n" + "123 Main St\n" * 20_000, encoding="utf-8")
+    cmd = f"{shlex.quote(sys.executable)} -m postalite expand --csv {shlex.quote(str(src))}"
+    script = f"{cmd} | head -1"
+    done = subprocess.run(script, shell=True, capture_output=True, text=True, check=False)
+    assert done.stdout.startswith("address,expansions") and done.stderr == "", done.stderr

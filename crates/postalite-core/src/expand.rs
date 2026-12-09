@@ -11,7 +11,9 @@ pub const MAX_VARIANTS: usize = 16;
 /// Options for [`expand_address`].
 #[derive(Clone, Debug)]
 pub struct ExpandOptions {
-    /// Language codes whose dictionaries to use; empty means every bundled language.
+    /// Language codes whose dictionaries to use. Empty means a guess: English, unless the address
+    /// has a French, Spanish, Catalan, Italian, German or Portuguese street word, for which no
+    /// dictionary is bundled yet (so "rue de la paix" never becomes "rue delaware lane paix").
     pub languages: Vec<String>,
     /// Strip accents to ASCII (default true, like libpostal).
     pub strip_accents: bool,
@@ -38,7 +40,7 @@ pub fn expand_address(text: &str, options: &ExpandOptions) -> Vec<String> {
         return Vec::new();
     }
     let dict = if options.languages.is_empty() {
-        Some(dictionary::english())
+        (!looks_non_english(&cleaned)).then(dictionary::english)
     } else {
         options
             .languages
@@ -54,6 +56,43 @@ pub fn expand_address(text: &str, options: &ExpandOptions) -> Vec<String> {
         .map(|i| candidates(&spans, i, dict))
         .collect();
     best_first(&choices, max)
+}
+
+/// Street words that mark an address as French, Spanish, Catalan, Italian, German or Portuguese,
+/// whole or as a German compound's ending ("hauptstrasse"). Words English addresses also use
+/// ("boulevard", "plaza", "place", "avenue") are left out.
+fn looks_non_english(cleaned: &str) -> bool {
+    const WORDS: [&str; 22] = [
+        "rue",
+        "chemin",
+        "impasse",
+        "allee",
+        "quai",
+        "calle",
+        "avenida",
+        "carrer",
+        "paseo",
+        "camino",
+        "carretera",
+        "via",
+        "viale",
+        "piazza",
+        "piazzale",
+        "corso",
+        "vicolo",
+        "rua",
+        "travessa",
+        "praca",
+        "estrada",
+        "rodovia",
+    ];
+    const ENDINGS: [&str; 5] = ["strasse", "str", "platz", "gasse", "weg"];
+    cleaned.split(' ').any(|w| {
+        WORDS.contains(&w)
+            || ENDINGS
+                .iter()
+                .any(|e| w.ends_with(e) && (w.len() > e.len() || *e != "str"))
+    })
 }
 
 /// A run of tokens matched as one dictionary phrase, or a single plain token.
@@ -283,6 +322,25 @@ mod tests {
         );
         assert_eq!(first("350 5th Ave Fl 34"), "350 5th avenue floor 34");
         assert_eq!(first("Miami FL 33101"), "miami florida 33101");
+    }
+
+    #[test]
+    fn other_languages_keep_their_words_without_a_hint() {
+        assert_eq!(
+            first("12 Rue de la Paix, 75002 Paris"),
+            "12 rue de la paix 75002 paris"
+        );
+        assert_eq!(
+            first("Calle de Alcalá 45, 28014 Madrid"),
+            "calle de alcala 45 28014 madrid"
+        );
+        assert_eq!(
+            first("Hauptstr. 5, 10115 Berlin"),
+            "hauptstr 5 10115 berlin"
+        );
+        assert_eq!(first("Via Roma 1, Milano"), "via roma 1 milano");
+        assert_eq!(first("12 Main St"), "12 main street");
+        assert!(!looks_non_english("10 downing street london"));
     }
 
     #[test]

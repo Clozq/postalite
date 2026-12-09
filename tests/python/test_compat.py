@@ -61,3 +61,9 @@ def test_component_flags_match_libpostal() -> None:
     assert compat_expand.ADDRESS_HOUSE_NUMBER == 1 << 2
     assert compat_expand.ADDRESS_POSTAL_CODE == 1 << 14
     assert compat_expand.ADDRESS_ALL == (1 << 16) - 1
+
+
+def test_french_and_spanish_keep_their_words_without_languages() -> None:
+    assert expand_address("12 Rue de la Paix, 75002 Paris")[0] == "12 rue de la paix 75002 paris"
+    first = expand_address("Calle de Alcalá 45, 28014 Madrid")[0]
+    assert first == "calle de alcala 45 28014 madrid"

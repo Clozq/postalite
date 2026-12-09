@@ -14,10 +14,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
+import os
 import sys
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
-from typing import IO
+from typing import IO, Any
 
 import postalite
 
@@ -74,27 +76,49 @@ COMMANDS = {
 
 
 @contextmanager
-def _open_in(path: str) -> Iterator[IO[str]]:
+def _open_in(path: str, encoding: str) -> Iterator[IO[str]]:
+    """The input as text: a file, or stdin decoded the same way (not the system's encoding)."""
     if path == "-":
-        yield sys.stdin
+        if not hasattr(sys.stdin, "buffer"):  # an embedded or replaced stdin: use it as it is
+            yield sys.stdin
+            return
+        stream = io.TextIOWrapper(sys.stdin.buffer, encoding=encoding, newline="")
+        try:
+            yield stream
+        finally:
+            stream.detach()
         return
     try:
-        with open(path, newline="", encoding="utf-8-sig") as f:
-            yield f
+        f = open(path, newline="", encoding=encoding)  # noqa: SIM115 - closed below
     except OSError as e:
         raise CliError(f"cannot read {path}: {e.strerror or e}") from e
+    except LookupError as e:
+        raise CliError(f"unknown encoding {encoding!r}") from e
+    with f:
+        yield f
 
 
 @contextmanager
 def _open_out(path: str | None) -> Iterator[IO[str]]:
+    """The output as UTF-8 text: a file, or stdout (UTF-8 on every OS, Windows included)."""
     if path is None or path == "-":
-        yield sys.stdout
+        if not hasattr(sys.stdout, "buffer"):
+            yield sys.stdout
+            return
+        sys.stdout.flush()
+        stream = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", newline="")
+        try:
+            yield stream
+        finally:
+            stream.flush()
+            stream.detach()
         return
     try:
-        with open(path, "w", newline="", encoding="utf-8") as f:
-            yield f
+        f = open(path, "w", newline="", encoding="utf-8")  # noqa: SIM115 - closed below
     except OSError as e:
         raise CliError(f"cannot write {path}: {e.strerror or e}") from e
+    with f:
+        yield f
 
 
 def _pick_columns(header: Sequence[str], wanted: Sequence[str] | None, needed: int) -> list[str]:
@@ -109,9 +133,47 @@ def _pick_columns(header: Sequence[str], wanted: Sequence[str] | None, needed: i
     raise CliError(f"say which column with {flag} (columns: {', '.join(header)})")
 
 
+def _same_file(a: str, b: str) -> bool:
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
+def _run_csv(
+    args: argparse.Namespace,
+    fn: Callable[[Sequence[str], str | None], list[str]],
+    result_columns: Sequence[str],
+    needed: int,
+    source: IO[str],
+    writer: Any,
+) -> None:
+    reader = csv.reader(source)
+    header = next(reader, None)
+    if header is None:
+        raise CliError("the CSV is empty")
+    wanted = args.columns or ([args.column] if args.column else None)
+    if wanted is not None and len(wanted) != needed:
+        raise CliError(f"{args.command} needs {needed} column(s)")
+    columns = _pick_columns(header, wanted, needed)
+    at = [header.index(c) for c in columns]
+    writer.writerow([*header, *result_columns])
+    for row in reader:
+        if len(row) > len(header):
+            raise CliError(
+                f"line {reader.line_num} has {len(row)} fields but the header has {len(header)}"
+            )
+        row = row + [""] * (len(header) - len(row))
+        values = [row[i] for i in at]
+        writer.writerow([*row, *fn(values, args.country)])
+
+
 def run(args: argparse.Namespace) -> int:
     fn, result_columns, needed = COMMANDS[args.command]
     country = args.country
+    to_file = args.out not in (None, "-") and args.csv not in (None, "-")
+    if to_file and _same_file(args.csv, args.out):
+        raise CliError("--out is the input file; write the results somewhere else")
     with _open_out(args.out) as out:
         writer = csv.writer(out, lineterminator="\n")
         if args.addresses and args.csv is None:
@@ -123,20 +185,17 @@ def run(args: argparse.Namespace) -> int:
                 values = args.addresses[i : i + needed]
                 writer.writerow([*values, *fn(values, country)])
             return 0
-        with _open_in(args.csv or "-") as source:
-            reader = csv.reader(source)
-            header = next(reader, None)
-            if header is None:
-                raise CliError("the CSV is empty")
-            wanted = args.columns or ([args.column] if args.column else None)
-            if wanted is not None and len(wanted) != needed:
-                raise CliError(f"{args.command} needs {needed} column(s)")
-            columns = _pick_columns(header, wanted, needed)
-            at = [header.index(c) for c in columns]
-            writer.writerow([*header, *result_columns])
-            for row in reader:
-                values = [row[i] if i < len(row) else "" for i in at]
-                writer.writerow([*row, *fn(values, country)])
+        source_path = args.csv or "-"
+        with _open_in(source_path, args.encoding) as source:
+            try:
+                _run_csv(args, fn, result_columns, needed, source, writer)
+            except UnicodeDecodeError as e:
+                raise CliError(
+                    f"{source_path} is not {args.encoding} text ({e.reason}); save it as UTF-8"
+                    " or pass --encoding (for example cp1252 or latin-1)"
+                ) from e
+            except csv.Error as e:
+                raise CliError(f"cannot read the CSV: {e}") from e
     return 0
 
 
@@ -163,6 +222,11 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--column", metavar="NAME", help="the address column")
             p.set_defaults(columns=None)
         p.add_argument("--country", metavar="CC", help="ISO country code hint")
+        p.add_argument(
+            "--encoding",
+            default="utf-8-sig",
+            help="the CSV's text encoding (default UTF-8, with or without a BOM)",
+        )
         p.add_argument("--out", metavar="FILE", help="write the CSV here (default stdout)")
     return ap
 
@@ -174,7 +238,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except CliError as e:
         print(f"postalite: {e}", file=sys.stderr)
         return 2
-    except BrokenPipeError:  # `postalite parse ... | head`
+    except BrokenPipeError:  # `postalite parse ... | head`: stop quietly
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
         return 0
 
 
