@@ -149,9 +149,12 @@ P50_BUDGET_MS = 1.0
 
 def budget_failures(result: dict[str, Any]) -> list[str]:
     """Why postalite's numbers in ``result`` break a budget (empty when within, or not run)."""
-    tool = result["tools"].get("postalite")
-    if not tool or tool.get("status") != "ok":
-        return []
+    if "postalite" not in result["tools"]:
+        return []  # not asked for in this run
+    tool = result["tools"]["postalite"]
+    if tool.get("status") != "ok" or not tool.get("sets"):
+        reason = tool.get("reason", "no sets scored")
+        return [f"postalite was not measured ({tool.get('status')}: {reason})"]
     failures = []
     size = tool.get("install_bytes")
     if size is not None and size > SIZE_BUDGET_BYTES:

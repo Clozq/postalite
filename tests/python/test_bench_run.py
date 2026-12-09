@@ -115,4 +115,6 @@ def test_budgets_fail_the_run_when_broken() -> None:
     assert budget_failures(result(12_000_000, 0.01)) == []
     assert budget_failures(result(60_000_000, 0.01)) == ["install size 60.0 MB > 50 MB"]
     assert budget_failures(result(12_000_000, 1.5)) == ["us/eval: p50 1.500 ms > 1.0 ms"]
-    assert budget_failures({"tools": {"postalite": {"status": "skipped"}}}) == []
+    skipped = {"tools": {"postalite": {"status": "skipped", "reason": "not installed"}}}
+    assert budget_failures(skipped) == ["postalite was not measured (skipped: not installed)"]
+    assert budget_failures({"tools": {"libpostal": {"status": "ok"}}}) == []

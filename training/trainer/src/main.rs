@@ -93,9 +93,15 @@ fn run() -> Result<(), String> {
     };
     let path = get("examples")?;
     let out = get("out")?;
+    let bits = num("bits", 19)?;
+    if !(8..=24).contains(&bits) {
+        return Err(format!(
+            "--bits {bits}: must be 8 to 24 (the model loader's range)"
+        ));
+    }
     let config = TrainConfig {
         labels: LABELS.iter().map(|s| (*s).to_string()).collect(),
-        bits: u32::try_from(num("bits", 19)?).map_err(|e| e.to_string())?,
+        bits: u32::try_from(bits).map_err(|e| e.to_string())?,
         epochs: usize::try_from(num("epochs", 6)?).map_err(|e| e.to_string())?,
         seed: num("seed", 20_261_208)?,
     };

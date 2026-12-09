@@ -1,4 +1,4 @@
-"""postalite itself. Its parser arrives in F06; until then the runner reports itself unavailable."""
+"""postalite itself: the installed package's ``parse_address`` (labels are libpostal's already)."""
 
 from __future__ import annotations
 

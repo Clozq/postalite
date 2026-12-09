@@ -97,6 +97,9 @@ impl Model {
         let transitions = (0..(n + 1) * n)
             .map(|_| r.f32())
             .collect::<Result<Vec<_>, _>>()?;
+        if transitions.iter().any(|t| !t.is_finite()) {
+            return Err(ModelError("transition scores are not finite".into()));
+        }
         let count = (1usize << bits) * n;
         let raw = r.take(count * 2)?;
         let weights = raw
@@ -230,6 +233,10 @@ mod tests {
         bytes.truncate(bytes.len() - 10);
         let err = Model::from_bytes(&bytes).expect_err("truncated");
         assert!(err.to_string().contains("truncated"));
+        let mut other = tiny().to_bytes();
+        other[4] = 9; // version 9
+        let err = Model::from_bytes(&other).expect_err("wrong version");
+        assert!(err.to_string().contains("version 9"));
     }
 
     #[test]

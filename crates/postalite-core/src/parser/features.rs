@@ -51,6 +51,9 @@ pub struct Word {
     /// 5 a whole GB postcode, 6 an ordinal ("3rd"), 0 none.
     pub pattern: u8,
     pub comma_before: bool,
+    /// Commas seen up to and including this token (set by `words`), so clause positions are
+    /// read in constant time instead of re-counted per token.
+    pub commas_upto: usize,
 }
 
 fn char_class(c: char) -> char {
@@ -148,15 +151,22 @@ impl Word {
             pattern: pattern(text.trim_end_matches('.')),
             lower,
             comma_before,
+            commas_upto: usize::from(comma_before),
         }
     }
 }
 
 /// Words for every token of `text`.
 pub fn words(text: &str, tokens: &[Token]) -> Vec<Word> {
+    let mut seen = 0;
     tokens
         .iter()
-        .map(|t| Word::new(&text[t.start..t.end], t.comma_before))
+        .map(|t| {
+            let mut w = Word::new(&text[t.start..t.end], t.comma_before);
+            seen += usize::from(t.comma_before);
+            w.commas_upto = seen;
+            w
+        })
         .collect()
 }
 
@@ -183,12 +193,10 @@ pub fn features(words: &[Word], i: usize, out: &mut Vec<u64>) {
     let shape_or = |j: isize| at(j).map_or("<s>", |x| x.shape.as_str());
 
     // Clause: commas before this token and after it.
-    let clause_start = words[..=i]
-        .iter()
-        .skip(1)
-        .filter(|x| x.comma_before)
-        .count();
-    let clause_end = words[i + 1..].iter().filter(|x| x.comma_before).count();
+    // The first token never has a comma before it (the tokenizer drops leading commas).
+    let total = words.last().map_or(0, |x| x.commas_upto);
+    let clause_start = w.commas_upto;
+    let clause_end = total - w.commas_upto;
     let comma_after = at(ii + 1).is_some_and(|x| x.comma_before);
     let from_start = i.min(5);
     let from_end = (n - 1 - i).min(5);
@@ -286,6 +294,30 @@ mod tests {
         // A fixed hash proves every platform agrees (FNV-1a is defined over bytes).
         assert_eq!(Hasher::new(1).part("st").0, Hasher::new(1).part("st").0);
         assert_ne!(Hasher::new(1).part("st").0, Hasher::new(2).part("st").0);
+    }
+
+    #[test]
+    fn clause_counts_match_a_direct_count() {
+        let text = "Flat 3, 12 High St, Cambridge, CB2 1TN, UK";
+        let ws = words(text, &tokenize(text));
+        for (i, w) in ws.iter().enumerate() {
+            let before = ws[..=i].iter().filter(|x| x.comma_before).count();
+            assert_eq!(w.commas_upto, before);
+        }
+        assert_eq!(ws.last().map(|w| w.commas_upto), Some(4));
+    }
+
+    #[test]
+    fn long_comma_input_is_linear() {
+        // 100k tokens: quadratic clause counting took minutes; linear takes well under a second.
+        let text = "a,".repeat(100_000);
+        let ws = words(&text, &tokenize(&text));
+        let mut out = Vec::new();
+        let start = std::time::Instant::now();
+        for i in 0..ws.len() {
+            features(&ws, i, &mut out);
+        }
+        assert!(start.elapsed().as_secs() < 10);
     }
 
     #[test]
