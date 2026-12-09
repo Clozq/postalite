@@ -36,6 +36,7 @@ DECISIVE_KINDS = (
     "unit",
     "unit_dropped",
     "street",
+    "direction",
     "place",
     "neighbour",
 )

@@ -46,3 +46,6 @@
 {"fn": "match", "a": "350 Fifth Avenue, New York, NY 10118", "b": "350 5th Ave, New York, NY 10118", "expected": "same"}
 {"fn": "match", "a": "12 Oak Street, Portland, OR 97205", "b": "Oak Street, Portland, OR 97205", "expected": "unsure"}
 {"fn": "match", "a": "12 Oak Street, Portland, OR 97205", "b": "12 Oak Street, Portland, ME 04101", "expected": "different"}
+{"fn": "match", "a": "100 N Main St, Springfield, IL 62704", "b": "100 S Main St, Springfield, IL 62704", "expected": "different"}
+{"fn": "match", "a": "100 E 42nd St, New York, NY 10017", "b": "100 W 42nd St, New York, NY 10017", "expected": "different"}
+{"fn": "match", "a": "100 North Main Street, Springfield, IL 62704", "b": "100 N Main St, Springfield, IL 62704", "expected": "same"}

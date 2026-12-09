@@ -7,10 +7,10 @@
     "python": "3.12.12"
   },
   "pairs": {
-    "count": 14735,
-    "sha256": "3169d276614949e4650c2e50e31071bbd9c09b3e200c8867383503b14290b7f0",
-    "dev": 7321,
-    "test": 7414
+    "count": 14855,
+    "sha256": "2b12e3b8ccc9083fb138af79e37d9ce7116f427a1b6b68388e60263bbbe896d9",
+    "dev": 7376,
+    "test": 7479
   },
   "tuned_threshold": 0.5,
   "threshold": 0.7,
@@ -140,7 +140,7 @@
   "decisive_mismatches_called_same": 0,
   "dedupe": {
     "addresses": 100000,
-    "seconds": 1.88,
+    "seconds": 2.02,
     "duplicate_groups": 16853,
     "groups_kept_together": 0.9837,
     "clusters": 76984

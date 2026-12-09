@@ -95,9 +95,10 @@ impl Default for MatchOptions {
     }
 }
 
-/// Default thresholds. The `same` threshold is the one bench/match_report.py tunes on the pair
-/// set's dev half (the lowest in 0.70-1.00 reaching precision 0.99); the structural rules
-/// (decisive components, street and place agreeing, no one-sided unit) do most of the work.
+/// Default thresholds. bench/match_report.py sweeps 0.50-1.00 on the pair set's dev half and
+/// reports the lowest reaching precision 0.99; the structural rules (decisive components, street
+/// and place agreeing, nothing decisive on one side only) do the work, so precision is flat
+/// across that range and the default keeps a margin above it.
 pub const DEFAULT_SAME_THRESHOLD: f32 = 0.70;
 pub const DEFAULT_DIFFERENT_THRESHOLD: f32 = 0.5;
 
@@ -274,6 +275,44 @@ fn region_code(state: &str) -> String {
         .iter()
         .find(|(name, _)| *name == state)
         .map_or_else(|| state.to_string(), |(_, code)| (*code).to_string())
+}
+
+/// The compass word a name word stands for, if any ("n", "north", "nord", "süd" ...).
+fn direction(word: &str) -> Option<&'static str> {
+    Some(match word {
+        "n" | "north" | "nord" | "norte" => "n",
+        "s" | "south" | "sud" | "süd" => "s",
+        "e" | "east" | "est" | "ost" | "este" => "e",
+        "w" | "west" | "ouest" | "oeste" => "w",
+        "ne" | "northeast" => "ne",
+        "nw" | "northwest" => "nw",
+        "se" | "southeast" => "se",
+        "sw" | "southwest" => "sw",
+        _ => return None,
+    })
+}
+
+/// True when two names are the same apart from compass words (allowing a typo in the rest), and
+/// both have compass words that differ: "North Main Street" and "South Main Street", "South
+/// Brunswick" and "North Brunswick" are different places. Every expansion is tried, since "SE"
+/// is also "suite".
+fn directions_differ(a: &[String], b: &[String]) -> bool {
+    fn split(t: &str) -> (Vec<&'static str>, String) {
+        let (mut dirs, mut rest) = (Vec::new(), Vec::new());
+        for w in t.split(' ') {
+            match direction(w) {
+                Some(d) => dirs.push(d),
+                None => rest.push(w),
+            }
+        }
+        (dirs, rest.join(" "))
+    }
+    a.iter().any(|x| {
+        b.iter().any(|y| {
+            let ((da, ra), (db, rb)) = (split(x), split(y));
+            !da.is_empty() && !db.is_empty() && da != db && similarity(&ra, &rb) >= 0.85
+        })
+    })
 }
 
 /// English ordinal words as numbers, so "Fifth Ave" and "5th Ave" agree.
@@ -456,6 +495,9 @@ fn compare(label: &str, a: &[String], b: &[String]) -> Outcome {
     if DECISIVE.contains(&label) {
         return Outcome::Differ;
     }
+    if directions_differ(a, b) {
+        return Outcome::Differ;
+    }
     let (x, y) = (&a[0], &b[0]);
     match label {
         // A street or house name may lose a word ("Main" for "Main Street").
@@ -477,7 +519,9 @@ fn compare(label: &str, a: &[String], b: &[String]) -> Outcome {
 /// their names differ ("Route 22", "Route 23"), or they share little.
 fn clearly_different(a: &[String], b: &[String]) -> bool {
     let (x, y) = (&a[0], &b[0]);
-    digits(x) != digits(y) || (best_similarity(a, b) < 0.6 && !words_contained(x, y))
+    digits(x) != digits(y)
+        || directions_differ(a, b)
+        || (best_similarity(a, b) < 0.6 && !words_contained(x, y))
 }
 
 /// Compares two normalized addresses.
@@ -793,6 +837,44 @@ mod tests {
             "123 Main St, Springfield, IL 62704",
         );
         assert_ne!(r.verdict, Verdict::Same, "{r:?}");
+    }
+
+    #[test]
+    fn compass_words_are_not_typos() {
+        for (a, b) in [
+            (
+                "100 N Main St, Springfield, IL 62704",
+                "100 S Main St, Springfield, IL 62704",
+            ),
+            (
+                "100 E 42nd St, New York, NY 10017",
+                "100 W 42nd St, New York, NY 10017",
+            ),
+            ("12 Rue du Nord, 75010 Paris", "12 Rue du Sud, 75010 Paris"),
+        ] {
+            assert_eq!(m(a, b).verdict, Verdict::Different, "{a} / {b}");
+        }
+        let r = m(
+            "100 Main St, South Brunswick, NJ",
+            "100 Main St, North Brunswick, NJ",
+        );
+        assert_ne!(r.verdict, Verdict::Same, "{r:?}");
+        let v = |t: &[&str]| t.iter().map(|s| (*s).to_string()).collect::<Vec<_>>();
+        let nw = v(&["northwest harbor way"]);
+        assert!(directions_differ(
+            &v(&["suite harbor way", "southeast harbor way"]),
+            &nw
+        ));
+        assert!(directions_differ(
+            &v(&["rue wellington south"]),
+            &v(&["rue wellintgon north"])
+        ));
+        assert!(!directions_differ(&nw, &nw));
+        assert!(!directions_differ(&v(&["harbor way"]), &nw));
+        assert!(!directions_differ(
+            &v(&["north main street"]),
+            &v(&["south oak street"])
+        ));
     }
 
     #[test]

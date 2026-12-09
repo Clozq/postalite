@@ -1,6 +1,6 @@
 # postalite matching report, 2026-12-09 (m3-ultra)
 
-postalite 0.0.1; 14735 pairs (sha256 3169d2766149), 7321 dev / 7414 test. Lowest threshold in 0.50-1.00 reaching precision 0.99 on dev: 0.5; test runs at 0.7, postalite's default. Dev precision reaches it at every threshold tried: the rules (a house number, unit, street or place that differs, or one missing) decide `same`, not the score, and the default keeps a margin.
+postalite 0.0.1; 14855 pairs (sha256 2b12e3b8ccc9), 7376 dev / 7479 test. Lowest threshold in 0.50-1.00 reaching precision 0.99 on dev: 0.5; test runs at 0.7, postalite's default. Dev precision reaches it at every threshold tried: the rules (a house number, unit, street or place that differs, or one missing) decide `same`, not the score, and the default keeps a margin.
 
 | Threshold (dev) | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 |
 |---|---|---|---|---|---|
@@ -22,6 +22,6 @@ postalite 0.0.1; 14735 pairs (sha256 3169d2766149), 7321 dev / 7414 test. Lowest
 | IT | 1.000 | 0.992 | 127 | 0 | 1 |
 | US | 1.000 | 1.000 | 286 | 0 | 0 |
 
-Dedupe: 100,000 addresses in 1.88 s on one core; 0.984 of 16,853 typed duplicates kept together; 76,984 clusters.
+Dedupe: 100,000 addresses in 2.02 s on one core; 0.984 of 16,853 typed duplicates kept together; 76,984 clusters.
 
 Pairs come from the held-out eval sets (bench/pairs.py); their inputs share the eval sets' layouts, so these numbers are an upper bound until the independent set (F11). No country hint is passed.

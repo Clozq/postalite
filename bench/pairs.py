@@ -4,10 +4,11 @@ Positives are an eval record and a typed rewrite of it (``bench.build.messy``: l
 commas, street type, a typo in the street, a dropped city or postcode, unit format, state spelled
 out), plus a ZIP+4 postcode (US) and a spelled-out ordinal street. Hard negatives are the same
 record with the house number moved a little or dropped, the unit changed or dropped, the street
-swapped for another on the same number, the place (city, postcode, state) swapped for another, and
-a neighbour on the same street; half of them are also rewritten, so a negative is not simply a
-different string. Records are split into dev and test halves by id, and a pair only ever uses
-records of one half, so tuning on dev never sees a test address.
+swapped for another on the same number or its compass word turned round ("N" for "S"), the place
+(city, postcode, state) swapped for another, and a neighbour on the same street; half of them are
+also rewritten, so a negative is not simply a different string. Records are split into dev and
+test halves by id, and a pair only ever uses records of one half, so tuning on dev never sees a
+test address.
 
 Nothing here touches training data: every input comes from ``bench/data/<cc>/eval.jsonl``.
 """
@@ -39,7 +40,7 @@ class Pair:
     b: str
     same: bool
     kind: str  # positives: rewrite, zip4, ordinal; negatives: number, number_dropped, unit,
-    # unit_dropped, street, place, neighbour
+    # unit_dropped, street, direction, place, neighbour
     half: str  # dev | test
 
 
@@ -90,6 +91,25 @@ ORDINAL_WORDS = {
 }  # fmt: skip
 
 
+FLIP = {
+    "N": "S", "S": "N", "E": "W", "W": "E", "NE": "SW", "SW": "NE", "NW": "SE", "SE": "NW",
+    "North": "South", "South": "North", "East": "West", "West": "East",
+    "Nord": "Sud", "Sud": "Nord", "Est": "Ouest", "Ouest": "Est",
+    "Norte": "Sur", "Sur": "Norte", "Este": "Oeste", "Oeste": "Este",
+}  # fmt: skip
+
+
+def _flipped_direction(road: str, country: str) -> str | None:
+    """The road with its compass word turned round ("N Main St" → "S Main St"), if it has one.
+    Single letters count only where they are compass points (not the Portuguese "e", "and")."""
+    words = road.split()
+    letters_ok = country in ("US", "CA", "AU", "GB")
+    for i, w in enumerate(words):
+        if w in FLIP and (len(w) > 2 or letters_ok):
+            return " ".join([*words[:i], FLIP[w], *words[i + 1 :]])
+    return None
+
+
 def _spelled_ordinal(road: str) -> str | None:
     words = road.split()
     changed = [ORDINAL_WORDS.get(w.lower(), w) for w in words]
@@ -130,6 +150,10 @@ def pairs_for(records: list[Record], per_country: int, seed: int) -> Iterator[Pa
         if number and len(c) > 2:
             no_number = {k: v for k, v in c.items() if k != "house_number"}
             yield Pair(cc, r.input, _variant(r, no_number, rng), False, "number_dropped", h)
+        flipped = _flipped_direction(c.get("road", ""), cc)
+        if flipped and number:
+            turned = {**c, "road": flipped}
+            yield Pair(cc, r.input, _variant(r, turned, rng), False, "direction", h)
         if c.get("unit"):
             other = _other_unit(c["unit"])
             yield Pair(cc, r.input, _variant(r, {**c, "unit": other}, rng), False, "unit", h)
