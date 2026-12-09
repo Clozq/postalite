@@ -1,6 +1,6 @@
 # Licence of the CA eval sets
 
-`eval.jsonl` and `messy.jsonl` are built from rows of the Overture Maps Foundation addresses theme
+`eval.jsonl`, `messy.jsonl` and `independent.jsonl` are built from rows of the Overture Maps Foundation addresses theme
 (https://overturemaps.org), release 2026-11-18.0, keeping only rows under CC BY 4.0. In this release
 those all come from one source, the Référentiel québécois des adresses (RQA) of the Gouvernement du
 Québec, as collected by OpenAddresses (`ca/qc/province`), so the CA sets cover Québec only. Overture

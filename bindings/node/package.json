@@ -78,7 +78,7 @@
     "build:native": "napi build --platform --release --js index.js --dts index.d.ts",
     "build:wasm": "node scripts/build-wasm.mjs",
     "build": "npm run build:native && npm run build:wasm",
-    "test": "tsc -p test/tsconfig.json && node --test test/golden.test.mjs test/errors.test.mjs test/demo.test.mjs"
+    "test": "tsc -p test/tsconfig.json && node --test test/golden.test.mjs test/errors.test.mjs test/demo.test.mjs test/node-init.test.mjs test/readme.test.mjs"
   },
   "devDependencies": {
     "@napi-rs/cli": "^3.4.0",

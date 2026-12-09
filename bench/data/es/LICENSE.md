@@ -1,6 +1,6 @@
 # Licence of the ES eval sets
 
-`eval.jsonl` and `messy.jsonl` are built from rows of the Overture Maps Foundation addresses theme
+`eval.jsonl`, `messy.jsonl` and `independent.jsonl` are built from rows of the Overture Maps Foundation addresses theme
 (https://overturemaps.org), release 2026-11-18.0, keeping only rows under CC BY 4.0. In this release
 they all come from OpenAddresses' `es/countrywide` dataset, which is CartoCiudad (Instituto Geográfico
 Nacional, Sistema Cartográfico Nacional).

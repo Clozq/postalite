@@ -1,6 +1,6 @@
 # Licence of the GB eval sets
 
-`eval.jsonl` and `messy.jsonl` contain addresses extracted from OpenStreetMap (via Geofabrik's Great
+`eval.jsonl`, `messy.jsonl` and `independent.jsonl` contain addresses extracted from OpenStreetMap (via Geofabrik's Great
 Britain extract; the extract date is in each record's `source`).
 
 © OpenStreetMap contributors. This data is a Derivative Database of OpenStreetMap, made available

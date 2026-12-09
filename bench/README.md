@@ -28,6 +28,7 @@ Install sizes need the model folders named in `BENCH_LIBPOSTAL_PREFIX`, `BENCH_L
 | `br/eval.jsonl` | 2,000 | OpenStreetMap addresses in Brazil (ODbL), with the district (`suburb`) where tagged; no city over a tenth of the set |
 | `in/eval.jsonl` | 900 | OpenStreetMap addresses in India (ODbL), with the district (`suburb`) where tagged; short of 2,000 because OSM has few complete Indian addresses, and their tags are noisy (a locality or landmark tagged as the street) |
 | `<cc>/messy.jsonl` | 200 each | typed variants of eval records: lower case, no commas, street type shortened or spelled out, a typo, a missing city or postcode, another unit format, a state spelled out |
+| `<cc>/independent.jsonl` | 2,000 each (IN 900) | the same held-out records written by OpenCage's address-formatting templates (MIT, `opencage/`), not by `bench/render.py`, the formatter postalite's training data comes from (for US, GB, CA, AU, DE, FR and IT the two layouts often agree; ES, IN and BR differ). Only labels the template writes are kept (no template writes a unit; several leave out the state). Built by `python -m bench.independent`, which reproduces the committed files exactly |
 
 One record per line: `{"id", "country", "input", "components": {label: value}, "source", "licence"}`.
 Labels are `house_number`, `road`, `unit`, `city`, `state`, `postcode`, and `suburb` (a district) in

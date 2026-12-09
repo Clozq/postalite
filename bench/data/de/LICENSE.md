@@ -1,6 +1,6 @@
 # Licence of the DE eval sets
 
-`eval.jsonl` and `messy.jsonl` are built from rows of the Overture Maps Foundation addresses theme
+`eval.jsonl`, `messy.jsonl` and `independent.jsonl` are built from rows of the Overture Maps Foundation addresses theme
 (https://overturemaps.org), release 2026-11-18.0, keeping only rows under Datenlizenz Deutschland –
 Zero 2.0, Datenlizenz Deutschland – Namensnennung 2.0 or CC BY 4.0, and, for the eval sets, only rows
 with a postcode. They are the German states' official address data as collected by OpenAddresses; each

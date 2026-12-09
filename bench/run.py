@@ -255,8 +255,8 @@ def _mb(n: int | None) -> str:
 CAVEATS = (
     "Read with care: eval inputs are written from their components in the same country layouts"
     " postalite's training data uses, so postalite is favoured on clean sets; the messy sets and"
-    " an independent set (planned) are the fairer test. Each set's coverage limits are in"
-    " bench/README.md (CA is Québec only; IN's OSM labels are noisy)."
+    " the independent sets (written by OpenCage's templates) are the fairer test. Each set's"
+    " coverage limits are in bench/README.md (CA is Québec only; IN's OSM labels are noisy)."
 )
 
 

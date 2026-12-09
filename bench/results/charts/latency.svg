@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="140" viewBox="0 0 580 140" role="img" aria-label="Median p50 latency, ms per address (one thread)">
+<title>Median p50 latency, ms per address (one thread)</title>
+<style>text{font:12px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#191919}.muted{fill:#666666}.grid{stroke:#e7e7e7;stroke-width:1}.bg{fill:#ffffff}.postalite{fill:#257de0}.libpostal{fill:#f47230}.usaddress{fill:#00b894}.deepparse{fill:#f2a600}@media (prefers-color-scheme:dark){text{fill:#efefef}.muted{fill:#9c9c9c}.grid{stroke:#303030}.bg{fill:#191919}.postalite{fill:#338ced}.libpostal{fill:#e76624}.usaddress{fill:#00a888}.deepparse{fill:#d28e05}}</style>
+<rect class="bg" width="580" height="140"/>
+<text x="16" y="20">Median p50 latency, ms per address (one thread)</text>
+<text x="82" y="47.0" text-anchor="end">postalite</text>
+<g class="postalite"><title>postalite: 0.007 ms</title><rect x="90.0" y="34.0" width="0.5" height="18.0"/><rect x="90.0" y="34.0" width="1.0" height="18.0" rx="0.5"/></g>
+<text class="muted" x="97.0" y="47.0">0.007 ms</text>
+<text x="82" y="71.0" text-anchor="end">libpostal</text>
+<g class="libpostal"><title>libpostal: 0.035 ms</title><rect x="90.0" y="58.0" width="1.7" height="18.0"/><rect x="90.0" y="58.0" width="3.4" height="18.0" rx="1.7"/></g>
+<text class="muted" x="99.4" y="71.0">0.035 ms</text>
+<text x="82" y="95.0" text-anchor="end">usaddress</text>
+<g class="usaddress"><title>usaddress: 0.050 ms</title><rect x="90.0" y="82.0" width="2.4" height="18.0"/><rect x="90.0" y="82.0" width="4.9" height="18.0" rx="2.4"/></g>
+<text class="muted" x="100.9" y="95.0">0.050 ms</text>
+<text x="82" y="119.0" text-anchor="end">deepparse</text>
+<g class="deepparse"><title>deepparse: 3.923 ms</title><rect x="90.0" y="106.0" width="376.0" height="18.0"/><rect x="90.0" y="106.0" width="380.0" height="18.0" rx="4.0"/></g>
+<text class="muted" x="476.0" y="119.0">3.923 ms</text>
+</svg>

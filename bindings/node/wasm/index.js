@@ -4,16 +4,31 @@
 //   await init();                        // fetches the model (about 2 MB) once
 //   parseAddress("10 Downing St, London SW1A 2AA");
 //
-// Where there is no fetch of local files (Node, some Workers), pass the bytes:
-//   await init({ model: bytesOfParserBinGz, wasm: bytesOfWasm });
+// In Node the files beside this module are read from disk. Where WebAssembly cannot be compiled
+// from bytes (Cloudflare Workers), pass the imported module: await init({ wasm, model: url }).
 import initWasm, * as core from "./pkg/postalite_wasm.js";
 
 let ready = null;
 let moduleLoaded = false; // the generated glue crashes on any call before its init
 
+// Node's fetch cannot read file: URLs, so there the default files are read from disk. The module
+// name sits in a variable so that browser bundlers leave the import alone.
+const NODE_FS = "node:fs/promises";
+const isNode = typeof process !== "undefined" && Boolean(process.versions?.node);
+
+async function readLocal(url) {
+  const { readFile } = await import(/* webpackIgnore: true */ /* @vite-ignore */ NODE_FS);
+  return new Uint8Array(await readFile(url));
+}
+
+function isFileUrl(source) {
+  return isNode && new URL(String(source), import.meta.url).protocol === "file:";
+}
+
 async function bytesOf(source) {
   if (source instanceof Uint8Array) return source;
   if (source instanceof ArrayBuffer) return new Uint8Array(source);
+  if (isFileUrl(source)) return readLocal(new URL(String(source), import.meta.url));
   const response = await fetch(source);
   if (!response.ok) throw new Error(`postalite: cannot load ${source}: HTTP ${response.status}`);
   return new Uint8Array(await response.arrayBuffer());
@@ -54,7 +69,8 @@ export function init(options) {
 }
 
 async function asSource(wasm) {
-  return wasm instanceof URL || typeof wasm === "string" ? fetch(wasm) : wasm;
+  if (!(wasm instanceof URL || typeof wasm === "string")) return wasm; // bytes or a Module
+  return isFileUrl(wasm) ? bytesOf(wasm) : fetch(wasm);
 }
 
 /** True once `init()` has finished. */
