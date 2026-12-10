@@ -76,7 +76,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: ubuntu-latest, wheel: manylinux-x86_64, python: "3.9" }
+          - { runner: ubuntu-22.04, wheel: manylinux-x86_64, python: "3.9" }  # newer images lack 3.9
           - { runner: ubuntu-latest, wheel: manylinux-x86_64, python: "3.13" }
           - { runner: ubuntu-24.04-arm, wheel: manylinux-aarch64, python: "3.12" }
           - { runner: macos-latest, wheel: macos-universal2, python: "3.12" }
