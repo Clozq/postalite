@@ -89,8 +89,8 @@ def test_result_file_records_its_context(tmp_path: Path) -> None:
 
     json_path, md_path = write_result(result, tmp_path / "results")
     assert json_path.name.endswith("-test.json")
-    assert json.loads(json_path.read_text())["seed"] == 7
-    table = md_path.read_text()
+    assert json.loads(json_path.read_text(encoding="utf-8"))["seed"] == 7
+    table = md_path.read_text(encoding="utf-8")
     assert "| oracle | oracle 1.0 |" in table and "missing | skipped" in table
     assert markdown(result) == table
 
