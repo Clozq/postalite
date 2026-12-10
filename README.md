@@ -3,7 +3,7 @@
 A small, modern address parser, normalizer and matcher that speaks libpostal's API and runs in
 Python, Node and the browser.
 
-> Status: early development. Nothing is published yet.
+> Status: 0.1.0, the first release. The API may still change before 1.0.
 
 <!-- benchmark:start -->
 | | postalite | libpostal |

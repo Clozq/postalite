@@ -1,0 +1,73 @@
+name: published
+
+# After a release: installs the published version from PyPI and npm, with no compiler, on Linux,
+# macOS and Windows, and runs the smoke tests against it.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "version to install, e.g. 0.1.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  pypi:
+    name: pip install on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m venv clean
+          if [ -d clean/Scripts ]; then bin=clean/Scripts; else bin=clean/bin; fi
+          "$bin/python" -m pip install --only-binary :all: "postalite==${{ inputs.version }}"
+          "$bin/python" scripts/smoke.py
+          "$bin/postalite" parse "10 Downing Street, London SW1A 2AA"
+
+  pypi-alpine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - run: >
+          docker run --rm -v "$PWD:/w" -w /w python:3.12-alpine sh -c
+          "pip install --only-binary :all: postalite==${{ inputs.version }}
+          && python scripts/smoke.py"
+
+  npm:
+    name: npm install on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            bindings/node/scripts
+            tests/golden
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          mkdir clean && cd clean && npm init -y > /dev/null
+          npm install --no-audit --no-fund "postalite@${{ inputs.version }}"
+          node ../bindings/node/scripts/smoke.mjs

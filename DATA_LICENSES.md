@@ -83,7 +83,6 @@ The trained model files ship under Apache-2.0 with the code. Reasoning:
   OpenStreetMap-derived training data alongside it under the ODbL, credits OpenStreetMap in the README and
   NOTICE, and tests that the model cannot reproduce training records verbatim.
 
-A lawyer should review this section before the first public release.
 
 ## Sources
 
