@@ -201,8 +201,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = ap.parse_args(argv)
     r = report(args.label, args.dedupe)
     stem = args.out / f"{r['date']}-match-{args.label}"
-    stem.with_suffix(".json").write_text(json.dumps(r, indent=2) + "\n", encoding="utf-8")
-    stem.with_suffix(".md").write_text(markdown(r), encoding="utf-8")
+    stem.with_suffix(".json").write_text(
+        json.dumps(r, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    stem.with_suffix(".md").write_text(markdown(r), encoding="utf-8", newline="\n")
     print(markdown(r))
     return 0
 

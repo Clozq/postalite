@@ -45,10 +45,10 @@ def select(records: list[Record], limit: int | None, seed: int) -> list[Record]:
 
 
 def peak_rss_bytes() -> int | None:
-    try:
-        import resource
-    except ImportError:  # Windows
+    if sys.platform == "win32":  # no resource module
         return None
+    import resource
+
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return int(peak if sys.platform == "darwin" else peak * 1024)
 
@@ -187,10 +187,12 @@ def cpu_name() -> str:
 
 def machine() -> dict[str, Any]:
     """What the numbers were measured on. No host name or user name."""
-    try:
-        ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
-    except (AttributeError, ValueError, OSError):
-        ram = None
+    ram = None
+    if sys.platform != "win32":  # no sysconf on Windows
+        try:
+            ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+        except (ValueError, OSError):
+            ram = None
     return {
         "os": f"{platform.system()} {platform.release()}",
         "arch": platform.machine(),
@@ -309,8 +311,8 @@ def write(result: dict[str, Any], out: Path) -> tuple[Path, Path]:
     out.mkdir(parents=True, exist_ok=True)
     stem = f"{result['date'][:10]}-{result['label']}"
     json_path, md_path = out / f"{stem}.json", out / f"{stem}.md"
-    json_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    md_path.write_text(markdown(result), encoding="utf-8")
+    json_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+    md_path.write_text(markdown(result), encoding="utf-8", newline="\n")
     return json_path, md_path
 
 
