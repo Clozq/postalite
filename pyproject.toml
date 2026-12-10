@@ -28,9 +28,9 @@ classifiers = [
 postalite = "postalite.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/postalite/postalite"
-Source = "https://github.com/postalite/postalite"
-Issues = "https://github.com/postalite/postalite/issues"
+Homepage = "https://github.com/Clozq/postalite"
+Source = "https://github.com/Clozq/postalite"
+Issues = "https://github.com/Clozq/postalite/issues"
 
 [dependency-groups]
 dev = ["maturin>=1.7,<2", "ruff", "mypy", "pytest", "pyyaml", "types-pyyaml"]

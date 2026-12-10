@@ -1,7 +1,8 @@
 name: release
 
 # Builds every wheel and the source package, checks their tags and sizes, and installs each
-# into a clean environment on its own OS with no compiler. Publishing is added at release (F12).
+# into a clean environment on its own OS with no compiler. On a v* tag in Clozq/postalite, once
+# every check has passed, publishes to PyPI by trusted publishing (no token).
 on:
   push:
     tags: ["v*"]
@@ -125,3 +126,26 @@ jobs:
           docker run --rm -v "$PWD:/w" -w /w python:3.12-alpine sh -c
           "pip install --only-binary :all: --no-index --find-links dist postalite
           && python scripts/smoke.py"
+
+  publish:
+    name: publish to PyPI
+    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'Clozq/postalite'
+    needs: [wheels, sdist, install, install-musl]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/postalite/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheel-*
+          path: dist
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdist
+          path: dist
+      - run: ls -l dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

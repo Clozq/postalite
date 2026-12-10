@@ -2,7 +2,8 @@ name: node
 
 # Builds the Node package's prebuilt binaries and the WebAssembly build, packs them into one npm
 # tarball, installs it into a clean project on each OS (no compiler) and runs the golden cases.
-# Publishing is added at release (F12).
+# On a v* tag in Clozq/postalite, once every check has passed, publishes the tarball to npm with
+# provenance (repo secret NPM_TOKEN).
 on:
   push:
     tags: ["v*"]
@@ -180,3 +181,27 @@ jobs:
           "mkdir clean && cd clean && npm init -y > /dev/null
           && npm install --no-audit --no-fund ../pkg/postalite-*.tgz
           && node ../bindings/node/scripts/smoke.mjs"
+
+  publish:
+    name: publish to npm
+    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'Clozq/postalite'
+    needs: [check-js, install, install-alpine]
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/postalite
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: pkg
+      - run: npm publish pkg/postalite-*.tgz --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

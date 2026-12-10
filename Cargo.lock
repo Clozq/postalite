@@ -286,7 +286,7 @@ checksum = "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85"
 
 [[package]]
 name = "postalite-core"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -295,7 +295,7 @@ dependencies = [
 
 [[package]]
 name = "postalite-node"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "napi",
  "napi-build",
@@ -305,7 +305,7 @@ dependencies = [
 
 [[package]]
 name = "postalite-python"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "postalite-core",
  "pyo3",
@@ -313,7 +313,7 @@ dependencies = [
 
 [[package]]
 name = "postalite-train"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "flate2",
  "postalite-core",
@@ -323,7 +323,7 @@ dependencies = [
 
 [[package]]
 name = "postalite-wasm"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "postalite-core",
  "serde_json",

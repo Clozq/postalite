@@ -1,6 +1,6 @@
 {
   "name": "postalite",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Small, modern, libpostal-compatible address parsing, normalization and matching for Node, browsers, Deno and Workers",
   "license": "Apache-2.0",
   "keywords": [
@@ -12,10 +12,10 @@
     "deduplication",
     "wasm"
   ],
-  "homepage": "https://github.com/postalite/postalite",
+  "homepage": "https://github.com/Clozq/postalite",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/postalite/postalite.git"
+    "url": "git+https://github.com/Clozq/postalite.git"
   },
   "main": "main.js",
   "types": "main.d.ts",
